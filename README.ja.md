@@ -127,9 +127,9 @@ fixture を使用しています。上部の言語メニューでは English、�
 
 | 契約 | 3.3.0 ソース候補 |
 | --- | --- |
-| 内蔵エンジン | SDAD Protocol `3.3.0`、ソースコミット `0378d7f` |
+| 内蔵エンジン | SDAD Protocol `3.3.0`、リリースコミット `27384dc` |
 | 既定アダプター | `official-sdad-3` |
-| Doctor 互換性検査 | 公開済みの 3.2.1～3.2.4 と 3.3.0 ソース候補から取得した 22 件のレポート |
+| Doctor 互換性検査 | 公開済みの 3.2.1～3.2.4 と 3.3.0 から取得した 22 件のレポート |
 | state schema | 1, 2 |
 | Doctor report schema | 1, 2 |
 | Inspector snapshot schema | 2 |
@@ -180,7 +180,7 @@ sdad-inspector desktop /path/to/your-project
 ```bash
 python scripts/validate_public_repository.py
 python scripts/validate_release.py
-python scripts/validate_sdad_compatibility.py --candidate-runtime sdad_inspector/bundled_engine
+python scripts/validate_sdad_compatibility.py --runtime sdad_inspector/bundled_engine
 python -m unittest discover -s tests -v
 npm --prefix web run typecheck
 npm --prefix web test -- --run

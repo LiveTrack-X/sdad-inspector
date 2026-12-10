@@ -7,7 +7,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from .engine import RELEASE_TREE_SHA256, EngineInfo, _release_tree_digest, bundled_engine_root, probe_engine
+from .engine import RELEASE_TREE_SHA256, RUNTIME_TREE_SHA256, EngineInfo, _release_tree_digest, bundled_engine_root, probe_engine
 from .errors import PackageError
 
 
@@ -56,10 +56,12 @@ def _write_release_marker(destination: Path, engine: EngineInfo) -> None:
     marker = {
         "doctor_version": engine.doctor_version,
         "release_tag": engine.release_tag,
+        "peeled_commit": engine.revision,
         "source": engine.source,
         "tree_sha256": RELEASE_TREE_SHA256[engine.doctor_version],
     }
-    marker["peeled_commit" if engine.release_tag else "source_commit"] = engine.revision
+    if engine.doctor_version in RUNTIME_TREE_SHA256:
+        marker.update(layout="runtime", tree_sha256=RUNTIME_TREE_SHA256[engine.doctor_version])
     (destination / ".sdad-release.json").write_text(
         json.dumps(marker, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
@@ -124,7 +126,7 @@ def stage_release_engine(
         tempfile.mkdtemp(prefix=f".{destination.name}-", dir=destination.parent)
     )
     try:
-        if source_engine.trust == "pinned-commit":
+        if source_engine.doctor_version in RUNTIME_TREE_SHA256:
             # A full development checkout contains more than the shipped runtime.
             # Copy its corresponding files and authenticate the staged digest.
             runtime = bundled_engine_root()

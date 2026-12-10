@@ -126,11 +126,10 @@ and bounded platform claims.
 
 ## Engine identities
 
-The 3.3.0 source candidate defaults to the runtime included in
-`sdad_inspector/bundled_engine`. Its input is Protocol commit
-`0378d7fc64f82754727cd58c75a54de8346e19f8`, an unpublished source pin.
-Inspector authenticates this runtime before invocation. Source inspection can
-select one of the following released checkouts with `--sdad-checkout`.
+Inspector 3.3.0 bundles the executable subset of the released Protocol tag in
+`sdad_inspector/bundled_engine`. Inspector checks the release tag, commit and
+digest for that layout before execution. Use `--sdad-checkout` for a supported
+clean Git checkout or an authenticated full release tree.
 
 | Engine | Annotated tag | Peeled commit | Release contract |
 | --- | --- | --- | --- |
@@ -138,21 +137,19 @@ select one of the following released checkouts with `--sdad-checkout`.
 | SDAD 3.2.2 | `v3.2.2` | `cd1b1ddb3e6bcb19b531034742c7d67b4257768e` | `https://github.com/LiveTrack-X/spec-driven-ai-development/tree/v3.2.2` |
 | SDAD 3.2.3 | `v3.2.3` | `707cc8861df0340b2a2bb7c9761d3529ca387684` | `https://github.com/LiveTrack-X/spec-driven-ai-development/tree/v3.2.3` |
 | SDAD 3.2.4 | `v3.2.4` | `bd5dd30ca88fa4c2f234d0fcdd295ffaa1f15c2d` | `https://github.com/LiveTrack-X/spec-driven-ai-development/tree/v3.2.4` |
+| SDAD 3.3.0 | `v3.3.0` | `27384dc8cae0c2b2944e67c14ce870eaad379f98` | `https://github.com/LiveTrack-X/spec-driven-ai-development/tree/v3.3.0` |
 
-Inspector 3.2.4 bundles the released v3.2.4 engine above; prior
-tags remain supported for explicit source inspection. Historical Inspector 0.0.5
-still bundles v3.2.3. The v3.2.4 annotated tag object is
-`c2e67973c0cda501b9e4081caf4b79c8f82a45a9`; its authenticated normalized tree digest
-is `f584014e894826038ad25ccc88ab95cb74034c1ebb17e7d2d0c53a506731931c`.
-Golden data for these releases comes from clean released-tag checkouts or
-immutable tag archives. Candidate reports come from a clean archive of the
-specified source commit. Their manifest entries are stored under `candidates`.
+The v3.3.0 annotated tag object is `358c9b2d65bff2c7bd056a3849155223f2ad44ec`.
+Its full normalized tree digest is `d37736e35a01fc7a65857dad36f79bb033be5523ab3af3912a04d4054c3b9cea`.
+The bundled runtime has its own digest,
+`64f89e065809df4eb003bb8e7d3502f6b7e054397246e29b24b784231dbf128c`.
+Golden reports come from clean released-tag checkouts or tag archives.
 
 ## Version And Schema Separation
 
 - Doctor version, state schema version, report schema version, and future
   Inspector snapshot schema are independent contracts.
-- The four released engines and the 3.3.0 source candidate recognize state schemas 1 and 2.
+- All five released engines recognize state schemas 1 and 2.
 - Unguarded state-v1 and unguarded missing-state reports retain report schema 1.
 - A matching `--require-version` guard or effective state v2 selects report schema 2.
 - Report schema 2 includes `doctor_version` and `state_version`; report schema 1 does not.
@@ -189,10 +186,10 @@ Recapture fixes Doctor's date dependency to `2026-07-15`, the golden projects'
 declared state date. The live Inspector recovery test uses a disposable copy
 with a current state date and checks the project tree before and after each scan.
 
-Run `python scripts/validate_sdad_compatibility.py --candidate-runtime sdad_inspector/bundled_engine`
-to validate all 22 frozen reports and replay the six candidate reports.
-Add `--sdad-repo <CHECKOUT> --recapture` to also verify the four annotated
-release tags and replay their sixteen reports from a local Protocol repository.
+Run `python scripts/validate_sdad_compatibility.py --runtime sdad_inspector/bundled_engine`
+to validate all 22 frozen reports and replay the six bundled 3.3.0 reports.
+Add `--sdad-repo <CHECKOUT> --recapture` to also verify all five annotated
+release tags and replay their 22 reports from a local Protocol repository.
 
 Unsupported-state, version-mismatch, malformed/truncated JSON, unusual path,
 and handoff relationship fixtures remain an explicitly deferred expansion for

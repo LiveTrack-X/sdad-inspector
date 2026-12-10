@@ -12,21 +12,23 @@ from typing import Any
 from .errors import DoctorOutputError, EngineError, UnsupportedContractError
 from .paths import canonical_directory
 
-SOURCE_PIN_VERSION = "3.3.0"
-SUPPORTED_DOCTOR_VERSIONS = ("3.2.1", "3.2.2", "3.2.3", "3.2.4", SOURCE_PIN_VERSION)
+SUPPORTED_DOCTOR_VERSIONS = ("3.2.1", "3.2.2", "3.2.3", "3.2.4", "3.3.0")
 RELEASE_COMMITS = {
-    SOURCE_PIN_VERSION: "0378d7fc64f82754727cd58c75a54de8346e19f8",
+    "3.3.0": "27384dc8cae0c2b2944e67c14ce870eaad379f98",
     "3.2.4": "bd5dd30ca88fa4c2f234d0fcdd295ffaa1f15c2d",
     "3.2.3": "707cc8861df0340b2a2bb7c9761d3529ca387684",
     "3.2.1": "1ec10141782c33e6c2ea8be641a7ef95206f10bd",
     "3.2.2": "cd1b1ddb3e6bcb19b531034742c7d67b4257768e",
 }
 RELEASE_TREE_SHA256 = {
-    SOURCE_PIN_VERSION: "64f89e065809df4eb003bb8e7d3502f6b7e054397246e29b24b784231dbf128c",
+    "3.3.0": "d37736e35a01fc7a65857dad36f79bb033be5523ab3af3912a04d4054c3b9cea",
     "3.2.4": "f584014e894826038ad25ccc88ab95cb74034c1ebb17e7d2d0c53a506731931c",
     "3.2.3": "04939680bde62bc7f728b119a0a420ed494474d831380a17d65dc0c4521dc06c",
     "3.2.1": "0e2bc4324cf247c173b1b5fdbb711c3ccbd2e46b02e0108b01bb16a4ef8b44cb",
     "3.2.2": "a2658b011844a5ee4f3683a90bac3d8135da56579aecf29ef4f3b031ddf79401",
+}
+RUNTIME_TREE_SHA256 = {
+    "3.3.0": "64f89e065809df4eb003bb8e7d3502f6b7e054397246e29b24b784231dbf128c",
 }
 MAX_DOCTOR_OUTPUT_BYTES = 1024 * 1024
 RELEASE_TEXT_SUFFIXES = {
@@ -189,10 +191,9 @@ def authenticate_release_archive(checkout_value: str | Path) -> EngineInfo:
         )
     version = str(marker_version)
     expected_commit = RELEASE_COMMITS[version]
-    source_pin = version == SOURCE_PIN_VERSION
-    expected_tag = None if source_pin else f"v{version}"
+    expected_tag = f"v{version}"
     marker_tag = marker.get("release_tag")
-    marker_commit = marker.get("source_commit" if source_pin else "peeled_commit")
+    marker_commit = marker.get("peeled_commit")
     if (marker_version, marker_tag, marker_commit) != (
         version,
         expected_tag,
@@ -202,13 +203,18 @@ def authenticate_release_archive(checkout_value: str | Path) -> EngineInfo:
             "The SDAD release marker does not match the supported release contract.",
             details={"observed_version": version, "expected_tag": expected_tag},
         )
+    layout = marker.get("layout", "release")
+    if layout not in ("runtime", "release"):
+        raise EngineError("Unknown SDAD release marker layout.")
+    digests = RUNTIME_TREE_SHA256 if layout == "runtime" else RELEASE_TREE_SHA256
+    expected_digest = digests.get(version)
     tree_digest = _release_tree_digest(checkout)
-    if tree_digest != RELEASE_TREE_SHA256[version]:
+    if tree_digest != expected_digest or marker.get("tree_sha256", tree_digest) != tree_digest:
         raise EngineError(
             "The SDAD release archive does not match the frozen release tree.",
             details={
                 "observed_tree_sha256": tree_digest,
-                "expected_tree_sha256": RELEASE_TREE_SHA256[version],
+                "expected_tree_sha256": expected_digest,
             },
         )
     return EngineInfo(
@@ -217,7 +223,7 @@ def authenticate_release_archive(checkout_value: str | Path) -> EngineInfo:
         release_tag=expected_tag,
         revision=expected_commit,
         source=str(marker.get("source")) if marker.get("source") else None,
-        trust="pinned-runtime" if source_pin else "release-marker",
+        trust="pinned-runtime" if layout == "runtime" else "release-marker",
         clean=True,
     )
 
@@ -278,10 +284,10 @@ def probe_engine(checkout_value: str | Path, *, timeout: float = 10) -> EngineIn
     return EngineInfo(
         checkout=str(checkout),
         doctor_version=version,
-        release_tag=None if version == SOURCE_PIN_VERSION else f"v{version}",
+        release_tag=f"v{version}",
         revision=revision,
         source=_git_value(checkout, "remote", "get-url", "origin"),
-        trust="pinned-commit" if version == SOURCE_PIN_VERSION else "clean-tag-commit",
+        trust="clean-tag-commit",
         clean=True,
     )
 

@@ -139,9 +139,9 @@ SDAD 프레임워크 저장소만 보는 도구가 아니라, SDAD 방식으로 
 
 | 계약 | 3.3.0 소스 후보 |
 | --- | --- |
-| 내장 엔진 | SDAD Protocol `3.3.0`, 소스 커밋 `0378d7f` |
+| 내장 엔진 | SDAD Protocol `3.3.0`, 릴리스 커밋 `27384dc` |
 | 기본 프로토콜 어댑터 | `official-sdad-3` |
-| Doctor 호환성 검증 | 공개된 3.2.1~3.2.4와 고정된 3.3.0 소스에서 얻은 보고서 22개 |
+| Doctor 호환성 검증 | 공개 릴리스 3.2.1~3.2.4 및 3.3.0에서 얻은 보고서 22개 |
 | SDAD state schema | 1, 2 |
 | Doctor report schema | 1, 2 |
 | Inspector snapshot schema | 2 |
@@ -458,7 +458,7 @@ python3.12 scripts/smoke_native.py tests/fixture-projects/state-v2
 ```bash
 python scripts/validate_public_repository.py
 python scripts/validate_release.py
-python scripts/validate_sdad_compatibility.py --candidate-runtime sdad_inspector/bundled_engine
+python scripts/validate_sdad_compatibility.py --runtime sdad_inspector/bundled_engine
 python -m unittest discover -s tests -v
 npm --prefix web run typecheck
 npm --prefix web test -- --run

@@ -191,20 +191,18 @@
           "sha256": "192801a8eea2fb0f7c8b77405831a17c1dd68de68310b7c5afcd1cc6a85c3f5a"
         }
       ]
-    }
-  },
-  "logical_clock": "2026-07-15",
-  "logical_clock_reason": "Golden project state dates; Doctor date dependency only, live freshness is tested separately.",
-  "candidates": {
+    },
     "3.3.0": {
-      "commit": "0378d7fc64f82754727cd58c75a54de8346e19f8",
-      "capture_checkout_mode": "clean archive of pinned source commit",
+      "tag": "v3.3.0",
+      "tag_object": "358c9b2d65bff2c7bd056a3849155223f2ad44ec",
+      "commit": "27384dc8cae0c2b2944e67c14ce870eaad379f98",
+      "capture_checkout_mode": "clean archive of annotated tag",
       "source_clean": true,
       "captured_on": "2026-12-10",
       "reports": [
         {
           "scenario": "exit-0-state-v1-unguarded",
-          "path": "tests/fixtures/sdad/source-3.3.0/exit-0-state-v1-unguarded.json",
+          "path": "tests/fixtures/sdad/v3.3.0/exit-0-state-v1-unguarded.json",
           "command": "doctor <STATE_V1_PROJECT> --json",
           "exit_code": 0,
           "report_schema": 1,
@@ -213,7 +211,7 @@
         },
         {
           "scenario": "exit-0-state-v2-guarded",
-          "path": "tests/fixtures/sdad/source-3.3.0/exit-0-state-v2-guarded.json",
+          "path": "tests/fixtures/sdad/v3.3.0/exit-0-state-v2-guarded.json",
           "command": "doctor <STATE_V2_PROJECT> --require-version 3.3.0 --json",
           "exit_code": 0,
           "report_schema": 2,
@@ -222,7 +220,7 @@
         },
         {
           "scenario": "exit-1-missing-state-unguarded",
-          "path": "tests/fixtures/sdad/source-3.3.0/exit-1-missing-state-unguarded.json",
+          "path": "tests/fixtures/sdad/v3.3.0/exit-1-missing-state-unguarded.json",
           "command": "doctor <MISSING_STATE_PROJECT> --json",
           "exit_code": 1,
           "report_schema": 1,
@@ -231,7 +229,7 @@
         },
         {
           "scenario": "exit-2-invalid-invocation-guarded",
-          "path": "tests/fixtures/sdad/source-3.3.0/exit-2-invalid-invocation-guarded.json",
+          "path": "tests/fixtures/sdad/v3.3.0/exit-2-invalid-invocation-guarded.json",
           "command": "doctor <STATE_V2_PROJECT> --require-version 3.3.0 --json --unknown",
           "exit_code": 2,
           "report_schema": 2,
@@ -240,7 +238,7 @@
         },
         {
           "scenario": "exit-1-strict-missing-todo-heading",
-          "path": "tests/fixtures/sdad/source-3.3.0/exit-1-strict-missing-todo-heading.json",
+          "path": "tests/fixtures/sdad/v3.3.0/exit-1-strict-missing-todo-heading.json",
           "command": "doctor <STATE_V2_MISSING_HEADING_PROJECT> --require-version 3.3.0 --strict --json",
           "exit_code": 1,
           "report_schema": 2,
@@ -249,7 +247,7 @@
         },
         {
           "scenario": "exit-0-strict-restored-todo-heading",
-          "path": "tests/fixtures/sdad/source-3.3.0/exit-0-strict-restored-todo-heading.json",
+          "path": "tests/fixtures/sdad/v3.3.0/exit-0-strict-restored-todo-heading.json",
           "command": "doctor <STATE_V2_RESTORED_HEADING_PROJECT> --require-version 3.3.0 --strict --json",
           "exit_code": 0,
           "report_schema": 2,
@@ -258,5 +256,7 @@
         }
       ]
     }
-  }
+  },
+  "logical_clock": "2026-07-15",
+  "logical_clock_reason": "Golden project state dates; Doctor date dependency only, live freshness is tested separately."
 }

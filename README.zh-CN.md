@@ -120,9 +120,9 @@ TODO 同时带有 `[current]` 和有效 `[phase:…]` 时，界面才突出当�
 
 | 契约 | 3.3.0 源码候选版 |
 | --- | --- |
-| 内置引擎 | SDAD Protocol `3.3.0`，源码提交 `0378d7f` |
+| 内置引擎 | SDAD Protocol `3.3.0`，发布提交 `27384dc` |
 | 默认适配器 | `official-sdad-3` |
-| Doctor 兼容性检查 | 已发布的 3.2.1 至 3.2.4 和 3.3.0 源码候选版共 22 份报告 |
+| Doctor 兼容性检查 | 已发布的 3.2.1 至 3.2.4 和 3.3.0 共 22 份报告 |
 | state schema | 1, 2 |
 | Doctor report schema | 1, 2 |
 | Inspector snapshot schema | 2 |
@@ -168,7 +168,7 @@ sdad-inspector desktop /path/to/your-project
 ```bash
 python scripts/validate_public_repository.py
 python scripts/validate_release.py
-python scripts/validate_sdad_compatibility.py --candidate-runtime sdad_inspector/bundled_engine
+python scripts/validate_sdad_compatibility.py --runtime sdad_inspector/bundled_engine
 python -m unittest discover -s tests -v
 npm --prefix web run typecheck
 npm --prefix web test -- --run

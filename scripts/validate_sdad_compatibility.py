@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate frozen Doctor contracts for released 3.2.x engines and the 3.3.0 source candidate."""
+"""Validate frozen Doctor contracts for the supported SDAD release tags."""
 
 from __future__ import annotations
 
@@ -62,11 +62,11 @@ RELEASES = {
         "tag_object": "66b8ec1c4cfd7c1fe913190d007f3cea85a4b214",
         "commit": "cd1b1ddb3e6bcb19b531034742c7d67b4257768e",
     },
-}
-CANDIDATES = {
     "3.3.0": {
-        "commit": "0378d7fc64f82754727cd58c75a54de8346e19f8",
-        "capture_checkout_mode": "clean archive of pinned source commit",
+        "tag": "v3.3.0",
+        "tag_object": "358c9b2d65bff2c7bd056a3849155223f2ad44ec",
+        "commit": "27384dc8cae0c2b2944e67c14ce870eaad379f98",
+        "capture_checkout_mode": "clean archive of annotated tag",
     },
 }
 MISSING_HEADING = "exit-1-strict-missing-todo-heading"
@@ -110,7 +110,7 @@ SCENARIOS = {
         "diagnostic_kind": "invalid_invocation",
     },
 }
-CANDIDATE_SCENARIOS = {
+SCENARIOS_3_3 = {
     **SCENARIOS,
     MISSING_HEADING: {
         **SCENARIOS["exit-0-state-v2-guarded"],
@@ -147,7 +147,7 @@ def _validate_report(
     errors: list[str],
 ) -> None:
     scenario = entry.get("scenario")
-    contracts = CANDIDATE_SCENARIOS if version in CANDIDATES else SCENARIOS
+    contracts = SCENARIOS_3_3 if version == "3.3.0" else SCENARIOS
     expected = contracts.get(str(scenario))
     if expected is None:
         errors.append(f"{version}: unknown scenario {scenario!r}")
@@ -235,21 +235,13 @@ def validate_manifest() -> int:
     if not isinstance(releases, dict):
         raise ContractError("\n".join(errors))
 
-    candidates = manifest.get("candidates")
-    if not isinstance(candidates, dict):
-        raise ContractError("manifest candidates must be an object")
     _require(set(releases) == set(RELEASES), "manifest release set mismatch", errors)
-    _require(set(candidates) == set(CANDIDATES), "manifest candidate set mismatch", errors)
     report_count = 0
-    for version, expected_release in {**RELEASES, **CANDIDATES}.items():
-        source_candidate = version in CANDIDATES
-        release = (candidates if source_candidate else releases).get(version)
+    for version, expected_release in RELEASES.items():
+        release = releases.get(version)
         if not isinstance(release, dict):
             errors.append(f"{version}: fixture source entry missing")
             continue
-        if source_candidate:
-            _require("tag" not in release and "tag_object" not in release,
-                     f"{version}: source candidate must not claim a release tag", errors)
         for field, expected_value in expected_release.items():
             _require(
                 release.get(field) == expected_value,
@@ -269,7 +261,7 @@ def validate_manifest() -> int:
             errors.append(f"{version}: reports must be a list")
             continue
         scenarios = [entry.get("scenario") for entry in reports if isinstance(entry, dict)]
-        expected_scenarios = CANDIDATE_SCENARIOS if source_candidate else SCENARIOS
+        expected_scenarios = SCENARIOS_3_3 if version == "3.3.0" else SCENARIOS
         _require(set(scenarios) == set(expected_scenarios), f"{version}: scenario set mismatch", errors)
         _require(len(scenarios) == len(expected_scenarios), f"{version}: duplicate scenario", errors)
 
@@ -447,14 +439,14 @@ def recapture_tagged_reports(repo: Path) -> int:
     return compared
 
 
-def recapture_candidate(runtime: Path) -> int:
+def recapture_runtime(runtime: Path) -> int:
     engine = probe_engine(runtime)
-    source = CANDIDATES.get(engine.doctor_version)
+    source = RELEASES.get(engine.doctor_version)
     if source is None or engine.revision != source["commit"]:
-        raise ContractError("candidate runtime must match the pinned local source commit")
+        raise ContractError("runtime must match a supported Protocol release commit")
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    entries = manifest["candidates"][engine.doctor_version]["reports"]
-    with tempfile.TemporaryDirectory(prefix="sdad-candidate-") as temporary:
+    entries = manifest["releases"][engine.doctor_version]["reports"]
+    with tempfile.TemporaryDirectory(prefix="sdad-runtime-") as temporary:
         return compare_reports(engine.doctor_version, entries, runtime / "scripts/sdad.py", Path(temporary))
 
 
@@ -470,8 +462,8 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Re-run all supported scenarios from git archives of the released tags.",
     )
-    parser.add_argument("--candidate-runtime", type=Path,
-                        help="Also recapture source-candidate reports from an authenticated engine root.")
+    parser.add_argument("--runtime", "--candidate-runtime", type=Path,
+                        help="Also replay a released engine’s reports from an authenticated runtime.")
     args = parser.parse_args(argv)
     if args.recapture and args.sdad_repo is None:
         parser.error("--recapture requires --sdad-repo")
@@ -484,7 +476,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.recapture and args.sdad_repo is not None
             else 0
         )
-        candidate_count = recapture_candidate(args.candidate_runtime.resolve()) if args.candidate_runtime else 0
+        runtime_count = recapture_runtime(args.runtime.resolve()) if args.runtime else 0
     except (ContractError, InspectorError, subprocess.TimeoutExpired) as exc:
         print(f"SDAD compatibility contract FAILED:\n{exc}", file=sys.stderr)
         return 1
@@ -493,9 +485,9 @@ def main(argv: list[str] | None = None) -> int:
         suffix += " and local tag objects"
     if recaptured:
         suffix += f"; {recaptured} live tagged reports matched"
-    if candidate_count:
-        suffix += f"; {candidate_count} live candidate reports matched"
-    print(f"SDAD compatibility contract OK: {len(RELEASES)} releases, {len(CANDIDATES)} source candidate, {count} normalized reports{suffix}.")
+    if runtime_count:
+        suffix += f"; {runtime_count} live runtime reports matched"
+    print(f"SDAD compatibility contract OK: {len(RELEASES)} releases, {count} normalized reports{suffix}.")
     return 0
 
 

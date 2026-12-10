@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import shutil
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,6 +17,7 @@ from sdad_inspector.engine import (
     SUPPORTED_DOCTOR_VERSIONS,
     EngineInfo,
     _release_tree_digest,
+    bundled_engine_root,
     probe_engine,
 )
 from sdad_inspector.errors import (
@@ -196,7 +198,7 @@ class WorkspaceCase(unittest.TestCase):
 class AdapterTests(unittest.TestCase):
     def test_all_frozen_reports_normalize_without_erasing_the_raw_contract(self) -> None:
         manifest = json.loads((FIXTURES / "manifest.json").read_text(encoding="utf-8"))
-        sources = {**manifest["releases"], **manifest["candidates"]}
+        sources = manifest["releases"]
         self.assertEqual(set(sources), set(SUPPORTED_DOCTOR_VERSIONS))
         for version, source in sources.items():
             for entry in source["reports"]:
@@ -405,6 +407,21 @@ class CoreInspectionTests(WorkspaceCase):
 
 
 class EngineTrustTests(WorkspaceCase):
+    def test_bundled_subset_authenticates_only_as_runtime_of_the_released_tag(self) -> None:
+        source = bundled_engine_root()
+        engine = probe_engine(source)
+        self.assertEqual((engine.trust, engine.release_tag, engine.revision),
+                         ("pinned-runtime", "v3.3.0", RELEASE_COMMITS["3.3.0"]))
+        copied = shutil.copytree(source, self.root / "runtime")
+        marker_file = copied / ".sdad-release.json"
+        marker = json.loads(marker_file.read_text(encoding="utf-8"))
+        marker.pop("layout")
+        marker_file.write_text(json.dumps(marker), encoding="utf-8")
+        with patch("sdad_inspector.engine._run") as execute:
+            with self.assertRaisesRegex(EngineError, "frozen release tree"):
+                probe_engine(copied)
+            execute.assert_not_called()
+
     def test_release_tree_digest_normalizes_text_eol_but_not_binary(self) -> None:
         text = self.engine / "LICENSE"
         binary = self.engine / "asset.png"
@@ -426,15 +443,15 @@ class EngineTrustTests(WorkspaceCase):
                 (self.engine / ".sdad-release.json").write_text(
                     json.dumps({
                         "doctor_version": version,
-                        "release_tag": None if version == "3.3.0" else f"v{version}",
-                        ("source_commit" if version == "3.3.0" else "peeled_commit"): RELEASE_COMMITS[version],
+                        "release_tag": f"v{version}",
+                        "peeled_commit": RELEASE_COMMITS[version],
                     }),
                     encoding="utf-8",
                 )
                 observed = _release_tree_digest(self.engine)
                 with patch.dict(RELEASE_TREE_SHA256, {version: observed}):
                     engine = probe_engine(self.engine)
-                    self.assertEqual(engine.trust, "pinned-runtime" if version == "3.3.0" else "release-marker")
+                    self.assertEqual(engine.trust, "release-marker")
                     self.assertEqual(engine.doctor_version, version)
                     self.assertEqual(engine.revision, RELEASE_COMMITS[version])
                     script.write_text("raise RuntimeError('must never execute')\n", encoding="utf-8")

@@ -38,25 +38,23 @@ class SdadCompatibilityContractTests(unittest.TestCase):
     def fixture_paths(self) -> list[Path]:
         return [
             ROOT / report["path"]
-            for group in ("releases", "candidates")
-            for release in self.manifest[group].values()
+            for release in self.manifest["releases"].values()
             for report in release["reports"]
         ]
 
     def test_manifest_has_exact_release_and_scenario_sets(self) -> None:
         self.assertEqual(set(self.manifest["releases"]), set(MODULE.RELEASES))
-        self.assertEqual(set(self.manifest["candidates"]), set(MODULE.CANDIDATES))
-        sources = {**MODULE.RELEASES, **MODULE.CANDIDATES}
+        sources = MODULE.RELEASES
         self.assertEqual(set(sources), set(SUPPORTED_DOCTOR_VERSIONS))
         self.assertEqual(set(RELEASE_TREE_SHA256), set(SUPPORTED_DOCTOR_VERSIONS))
         self.assertEqual(
             {version: source["commit"] for version, source in sources.items()},
             RELEASE_COMMITS,
         )
-        for release in self.manifest["releases"].values():
+        for version, release in self.manifest["releases"].items():
             self.assertEqual(
                 {report["scenario"] for report in release["reports"]},
-                set(MODULE.SCENARIOS),
+                set(MODULE.SCENARIOS_3_3 if version == "3.3.0" else MODULE.SCENARIOS),
             )
 
     def test_frozen_manifest_and_reports_validate(self) -> None:
@@ -76,7 +74,7 @@ class SdadCompatibilityContractTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(
             output.getvalue(),
-            "SDAD compatibility contract OK: 4 releases, 1 source candidate, 22 normalized reports.\n",
+            "SDAD compatibility contract OK: 5 releases, 22 normalized reports.\n",
         )
 
     def test_rescan_after_restoring_todo_heading_by_project_owner(self) -> None:
