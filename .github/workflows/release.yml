@@ -44,7 +44,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      matrix:
+      matrix: &desktop_platforms
         include:
           - os: windows-latest
             platform: windows
@@ -59,7 +59,8 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Install Linux display dependencies
+      - &install_linux_display
+        name: Install Linux display dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
@@ -85,10 +86,12 @@ jobs:
           SOURCE_RUN: ${{ needs.candidate.outputs.run_id }}
           SOURCE_ATTEMPT: ${{ needs.candidate.outputs.attempt }}
         run: python scripts/release_candidate.py verify --directory release-candidate --commit "$SOURCE_COMMIT" --repository "$SOURCE_REPOSITORY" --run-id "$SOURCE_RUN" --attempt "$SOURCE_ATTEMPT"
-      - name: Inspect, extract, and smoke the single executable
+      - &smoke_desktop
+        name: Inspect, extract, and smoke the single executable
         if: runner.os != 'Linux'
         run: python scripts/smoke_release_archive.py . --artifact-dir release-candidate --verify-receipts
-      - name: Inspect, extract, and smoke the single executable under Xvfb
+      - &smoke_linux
+        name: Inspect, extract, and smoke the single executable under Xvfb
         if: runner.os == 'Linux'
         run: xvfb-run -a python scripts/smoke_release_archive.py . --artifact-dir release-candidate --verify-receipts
 
@@ -174,3 +177,41 @@ jobs:
           RELEASE_VERSION: ${{ steps.metadata.outputs.version }}
           RELEASE_NOTES: ${{ steps.metadata.outputs.notes }}
         run: gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+
+  published-smoke:
+    name: ${{ matrix.platform }} public release download and execution
+    needs: [candidate, release]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix: *desktop_platforms
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - *install_linux_display
+      - name: Download published files from the public release URL
+        shell: bash
+        run: |
+          base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          version="${GITHUB_REF_NAME#v}"
+          mkdir release-candidate
+          cd release-candidate
+          for file in "SDAD-Inspector-$version-windows-x64.zip" "SDAD-Inspector-$version-macos-arm64.tar.gz" "SDAD-Inspector-$version-linux-x64.tar.gz" SHA256SUMS candidate-manifest.json; do
+            curl --fail --location --silent --show-error --retry 4 --retry-all-errors "$base/$file" --output "$file"
+          done
+          if command -v sha256sum >/dev/null; then
+            sha256sum -c SHA256SUMS
+          else
+            shasum -a 256 -c SHA256SUMS
+          fi
+      - name: Match the public archives to the verified candidate
+        env:
+          SOURCE_COMMIT: ${{ needs.candidate.outputs.commit }}
+          SOURCE_RUN: ${{ needs.candidate.outputs.run_id }}
+          SOURCE_ATTEMPT: ${{ needs.candidate.outputs.attempt }}
+        shell: bash
+        run: python scripts/release_candidate.py verify --directory release-candidate --commit "$SOURCE_COMMIT" --repository "$GITHUB_REPOSITORY" --run-id "$SOURCE_RUN" --attempt "$SOURCE_ATTEMPT"
+      - *smoke_desktop
+      - *smoke_linux
