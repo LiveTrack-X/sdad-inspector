@@ -4,7 +4,9 @@
 
 # SDAD Inspector
 
-<!-- inspector-source-version -->Source version: `v3.2.4`<!-- /inspector-source-version -->
+<!-- inspector-source-version -->Source version: `v3.3.0`<!-- /inspector-source-version -->
+
+아직 공개되지 않은 3.3.0 소스 후보에서는 Doctor가 TODO에서 빠진 제목을 정확히 표시합니다. Rule 5에서 현재 프로젝트의 에이전트 지침 파일 하나를 선택하면 고칠 만한 표현과 줄 번호를 확인할 수 있습니다. 이 검토는 읽기 전용이며 제안의 적용과 보호 작업 승인 여부는 소유자가 결정합니다. [3.3.0 후보 변경 내역](docs/releases/v3.3.0.md)
 
 **공개 릴리스:** Inspector `3.2.4`는 SDAD Protocol `3.2.4`를 포함합니다. 아래 다운로드 안내는 이 릴리스 기준입니다. 이전 Inspector `0.0.5`와 번들 SDAD `3.2.3`은 그대로 보존됩니다. [버전 운영 규칙](docs/VERSIONING.md)과 [3.2.4 변경 기록](docs/releases/v3.2.4.md)을 참고하세요.
 
@@ -135,11 +137,11 @@ README 맨 위의 한 줄 제품 배너는 저장소 소개용입니다. 프로�
 SDAD 프레임워크 저장소만 보는 도구가 아니라, SDAD 방식으로 운영하는 실제 제품
 저장소를 읽는 도구입니다.
 
-| 계약 | 3.2.4 범위 |
+| 계약 | 3.3.0 소스 후보 |
 | --- | --- |
-| 번들 실행 기준 | Official SDAD Protocol `v3.2.4` |
+| 내장 엔진 | SDAD Protocol `3.3.0`, 소스 커밋 `0378d7f` |
 | 기본 프로토콜 어댑터 | `official-sdad-3` |
-| Doctor 호환성 fixture | 릴리스된 `v3.2.1`, `v3.2.2`, `v3.2.3`, `v3.2.4` |
+| Doctor 호환성 검증 | 공개된 3.2.1~3.2.4와 고정된 3.3.0 소스에서 얻은 보고서 22개 |
 | SDAD state schema | 1, 2 |
 | Doctor report schema | 1, 2 |
 | Inspector snapshot schema | 2 |
@@ -153,12 +155,7 @@ Inspector UI와 loopback 서버는 특정 SDAD 버전의 파일 규칙을 직접
 report/state 스키마 정규화, 제어 파일 경로, 근거 문서와 선택적 Rule 5 기능을
 Inspector snapshot schema 2로 변환합니다. UI는 이 정규화된 snapshot만 읽습니다.
 
-`0.0.5` 포터블 앱에는 검증된 `official-sdad-3` 어댑터와 SDAD 3.2.3 엔진만
-포함됩니다. Inspector 3.2.4는 같은 어댑터와 SDAD 3.2.4를 기본 빌드 대상으로
-사용하며, 소스 검사에서는 지원되는 이전 엔진을 명시적으로 선택할 수 있습니다.
-따라서 구조가 확장 가능하다는 사실을 “모든 SDAD 변형 지원”으로
-해석하면 안 됩니다. 다른 SDAD 계열은 다음 조건을 갖춘 별도 어댑터와 호환성
-fixture가 필요합니다.
+3.3.0 소스에는 인증된 Doctor가 포함되어 있습니다. 이전 버전과 비교할 때는 소스 검사 명령에 `--sdad-checkout /path/to/checkout`을 붙여 인증된 3.2.1~3.2.4 체크아웃을 지정할 수 있습니다. 스냅샷에는 실제 사용한 엔진이 기록됩니다. 다른 SDAD 계열을 연결하려면 다음 조건을 갖춘 어댑터가 필요합니다.
 
 - `ProtocolAdapter` 계약을 구현한, 운영자가 설치한 Python 코드
 - 지원 엔진·report/state 스키마와 제어 경로의 명시적 선언
@@ -334,13 +331,7 @@ Windows 탐색기는 실행 파일의 전체 경로를 기준으로 아이콘을
 필요한 도구는 Python 3.10+, Node.js 22+, Git입니다. 네이티브 릴리스 빌드는
 CPython 3.12를 정확히 사용합니다.
 
-```bash
-git clone https://github.com/LiveTrack-X/sdad-inspector.git
-cd sdad-inspector
-git clone --branch v3.2.4 --depth 1 \
-  https://github.com/LiveTrack-X/spec-driven-ai-development.git \
-  .runtime/sdad-v3.2.4
-```
+아래 명령은 3.3.0 소스 체크아웃의 루트에서 실행합니다.
 
 ### Windows PowerShell
 
@@ -350,7 +341,7 @@ python -m venv .venv
 python -m pip install -e ".[desktop,build]"
 npm --prefix web ci
 npm --prefix web run build
-sdad-inspector desktop "C:\path\to\your-project" --sdad-checkout .runtime\sdad-v3.2.4
+sdad-inspector desktop "C:\path\to\your-project"
 ```
 
 ### macOS / Linux
@@ -361,7 +352,7 @@ source .venv/bin/activate
 python -m pip install -e ".[desktop,build]"
 npm --prefix web ci
 npm --prefix web run build
-sdad-inspector desktop /path/to/your-project --sdad-checkout .runtime/sdad-v3.2.4
+sdad-inspector desktop /path/to/your-project
 ```
 
 프로젝트 경로를 생략하면 가장 최근의 유효한 프로젝트를 다시 엽니다. 기록이 없는
@@ -370,8 +361,7 @@ sdad-inspector desktop /path/to/your-project --sdad-checkout .runtime/sdad-v3.2.
 ### 브라우저 UI
 
 ```bash
-sdad-inspector serve /path/to/your-project \
-  --sdad-checkout .runtime/sdad-v3.2.4
+sdad-inspector serve /path/to/your-project
 ```
 
 서버는 `127.0.0.1`에만 바인딩되고 매 실행마다 새 세션 토큰을 사용합니다. Host와
@@ -380,8 +370,7 @@ Origin을 확인하고 API 응답에 `no-store`를 적용합니다.
 ### Snapshot JSON
 
 ```bash
-sdad-inspector inspect /path/to/your-project \
-  --sdad-checkout .runtime/sdad-v3.2.4 --pretty
+sdad-inspector inspect /path/to/your-project --pretty
 ```
 
 ### Redacted HTML 보고서
@@ -390,7 +379,6 @@ sdad-inspector inspect /path/to/your-project \
 
 ```bash
 sdad-inspector report /path/to/your-project \
-  --sdad-checkout .runtime/sdad-v3.2.4 \
   --output /path/outside-project/sdad-report.html \
   --redact-paths --redact-evidence
 ```
@@ -461,8 +449,8 @@ SDAD 엔진으로 실행합니다.
 
 ```bash
 npm --prefix web run build
-python3.12 scripts/build_native.py --sdad-checkout .runtime/sdad-v3.2.4
-python3.12 scripts/smoke_native.py .
+python3.12 scripts/build_native.py
+python3.12 scripts/smoke_native.py tests/fixture-projects/state-v2
 ```
 
 저장소 루트의 전체 공개 릴리스 게이트:
@@ -470,14 +458,15 @@ python3.12 scripts/smoke_native.py .
 ```bash
 python scripts/validate_public_repository.py
 python scripts/validate_release.py
+python scripts/validate_sdad_compatibility.py --candidate-runtime sdad_inspector/bundled_engine
 python -m unittest discover -s tests -v
 npm --prefix web run typecheck
 npm --prefix web test -- --run
 npm --prefix web run build
-python scripts/validate_browser_contract.py --sdad-checkout .runtime/sdad-v3.2.4
-python scripts/validate_static_report.py --sdad-checkout .runtime/sdad-v3.2.4
-python scripts/validate_native_contract.py --sdad-checkout .runtime/sdad-v3.2.4
-python scripts/build_native.py --check --sdad-checkout .runtime/sdad-v3.2.4
+python scripts/validate_browser_contract.py
+python scripts/validate_static_report.py
+python scripts/validate_native_contract.py
+python scripts/build_native.py --check
 ```
 
 일반 `cross-platform.yml`은 Windows, macOS, Linux에서 소스·UI·네이티브 빌드와

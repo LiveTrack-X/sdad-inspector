@@ -49,6 +49,10 @@ export function getInspectionProgress(): Promise<InspectionProgress> {
   return request<InspectionProgress>("/api/progress");
 }
 
+export function auditInstructions(project_root: string, path: string): Promise<import("./types").InstructionAuditReport> {
+  return request("/api/instruction-audit", { method: "POST", body: JSON.stringify({ project_root, path }) });
+}
+
 export function getLiveDocuments(): Promise<LiveDocuments> {
   return request<LiveDocuments>("/api/documents");
 }

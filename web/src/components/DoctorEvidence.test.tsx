@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { doctorResult } from "../doctorResult";
 import { I18nProvider } from "../i18n";
@@ -27,6 +27,29 @@ function surface(snapshot: Snapshot, selectedId = "overview") {
 }
 
 describe("Doctor observation boundaries", () => {
+  it.each(["overview", "findings-warnings"])("shows the exact missing heading and opens its readable source in %s", selectedId => {
+    const snapshot = structuredClone(snapshotFixture);
+    const path = snapshot.protocol.todo_path;
+    snapshot.doctor.exit_code = 1;
+    snapshot.doctor.summary.warnings = 1;
+    snapshot.doctor.findings = [{ id: "todo.structure.missing-section", severity: "warning", path, line: null,
+      message: "A required TODO section is missing.", evidence: "Missing required TODO headings: ## Active Work",
+      remediation: "Add the exact TODO headings listed in the evidence." }];
+    const onSelect = vi.fn();
+    function view(docs = liveDocumentsFixture) {
+      return <I18nProvider><Overview snapshot={snapshot} selectedId={selectedId}
+        selection={selectionFor(snapshot, selectedId, key => key)} busy={false} progress={null}
+        onSelect={onSelect} liveDocuments={docs} activity={null} packetWork={[]} rule5={null}/></I18nProvider>;
+    }
+    const page = render(view());
+    expect(screen.getByText("Missing required TODO headings: ## Active Work")).toBeVisible();
+    const source = screen.getByRole("button", { name: `Open in Markdown reader · ${path}` });
+    fireEvent.click(source);
+    expect(onSelect).toHaveBeenCalledWith("todo");
+    page.rerender(view({ ...liveDocumentsFixture, project_root: "different-project" }));
+    expect(screen.queryByRole("button", { name: `Open in Markdown reader · ${path}` })).toBeNull();
+    expect(screen.getByText("Missing required TODO headings: ## Active Work")).toBeVisible();
+  });
   it.each(unavailableCases)("does not turn %s into zero findings or a successful check", (_name, change) => {
     const snapshot = structuredClone(snapshotFixture);
     change(snapshot);

@@ -101,10 +101,13 @@ class DesktopResourceTests(WorkspaceCase):
             resource_root(frozen_file), (self.root / "bundle" / "_MEI12345").resolve()
         )
 
-    def test_source_mode_requires_an_explicit_release_engine(self) -> None:
+    def test_source_mode_uses_the_bundled_runtime_and_accepts_an_override(self) -> None:
         module_file = self.root / "repo" / "sdad_inspector" / "desktop.py"
         with self.assertRaises(InspectorError):
             resolve_resources(module_file=module_file)
+        bundled = module_file.parent / "bundled_engine"
+        bundled.mkdir(parents=True)
+        self.assertEqual(resolve_resources(module_file=module_file)[1], bundled)
         web, engine = resolve_resources(
             sdad_checkout=self.engine,
             web_root=self.web,
@@ -112,6 +115,13 @@ class DesktopResourceTests(WorkspaceCase):
         )
         self.assertEqual(web, self.web)
         self.assertEqual(engine, self.engine)
+
+    def test_source_desktop_can_open_the_project_picker(self) -> None:
+        from sdad_inspector.cli import main
+
+        with patch("sdad_inspector.desktop.run_desktop", return_value=0) as launch:
+            self.assertEqual(main(["desktop"]), 0)
+        self.assertIsNone(launch.call_args.args[0])
 
     def test_window_icon_matches_each_platform_asset(self) -> None:
         module_file = self.root / "repo" / "sdad_inspector" / "desktop.py"

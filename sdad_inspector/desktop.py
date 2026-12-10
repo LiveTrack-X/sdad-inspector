@@ -7,7 +7,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from .engine import EngineInfo
+from .engine import EngineInfo, bundled_engine_root
 from .dialogs import read_clipboard_text
 from .errors import InspectorError
 from .preferences import RecentProjectsStore
@@ -33,11 +33,11 @@ def resolve_resources(
     engine = (
         Path(sdad_checkout).expanduser()
         if sdad_checkout is not None
-        else root / "sdad-engine"
+        else bundled_engine_root(module_file)
     )
     if sdad_checkout is None and not engine.is_dir():
         raise InspectorError(
-            "Source mode requires an explicit --sdad-checkout; the bundled release engine was not found.",
+            "The bundled Doctor was not found. Reinstall Inspector or select an authenticated SDAD checkout.",
             details={"expected": str(engine)},
         )
     return web, engine

@@ -1,7 +1,7 @@
 # SDAD Integration Contract
 
 Status: Active
-Observed: 2026-07-18
+Updated: 2026-12-10
 
 ## Project Attachment Contract
 
@@ -124,7 +124,13 @@ unsupported engine versions fail closed before Doctor execution. Every new
 adapter needs its own immutable engine identity, schema fixtures, no-write tests,
 and bounded platform claims.
 
-## Released Engine Identities
+## Engine identities
+
+The 3.3.0 source candidate defaults to the runtime included in
+`sdad_inspector/bundled_engine`. Its input is Protocol commit
+`0378d7fc64f82754727cd58c75a54de8346e19f8`, an unpublished source pin.
+Inspector authenticates this runtime before invocation. Source inspection can
+select one of the following released checkouts with `--sdad-checkout`.
 
 | Engine | Annotated tag | Peeled commit | Release contract |
 | --- | --- | --- | --- |
@@ -138,15 +144,15 @@ tags remain supported for explicit source inspection. Historical Inspector 0.0.5
 still bundles v3.2.3. The v3.2.4 annotated tag object is
 `c2e67973c0cda501b9e4081caf4b79c8f82a45a9`; its authenticated normalized tree digest
 is `f584014e894826038ad25ccc88ab95cb74034c1ebb17e7d2d0c53a506731931c`.
-Golden data comes from clean released-tag checkouts or immutable tag archives.
-A dirty development tree is never a golden source. Prior identities and raw
-fixture captures are preserved; matching release numbers do not rewrite them.
+Golden data for these releases comes from clean released-tag checkouts or
+immutable tag archives. Candidate reports come from a clean archive of the
+specified source commit. Their manifest entries are stored under `candidates`.
 
 ## Version And Schema Separation
 
 - Doctor version, state schema version, report schema version, and future
   Inspector snapshot schema are independent contracts.
-- All four engines recognize state schemas 1 and 2.
+- The four released engines and the 3.3.0 source candidate recognize state schemas 1 and 2.
 - Unguarded state-v1 and unguarded missing-state reports retain report schema 1.
 - A matching `--require-version` guard or effective state v2 selects report schema 2.
 - Report schema 2 includes `doctor_version` and `state_version`; report schema 1 does not.
@@ -161,27 +167,32 @@ versions as well as authenticated content. See [versioning](VERSIONING.md).
 
 ## Compatibility Fixture Set
 
-For each released engine the golden corpus contains:
+Each of the five engine versions has four golden reports:
 
 1. exit 0, valid state v1, unguarded, report schema 1;
 2. exit 0, valid state v2, matching guard, report schema 2;
 3. exit 1, missing state, unguarded, report schema 1;
 4. exit 2, invalid guarded invocation, report schema 2.
 
-Machine-specific project roots are normalized to `<PROJECT_ROOT>`; no finding,
-check, severity, diagnostic kind, schema field, or message is rewritten. The
-manifest records the source tag, peeled commit, command shape, exit code, and
-SHA-256 for every normalized file.
+Two additional strict cases bring the total to 22. Given a TODO missing
+`## Active Work`, Doctor 3.3.0 returns exit 1 with the finding
+`todo.structure.missing-section` and names the exact heading. Restoring that
+heading and rescanning returns exit 0 with zero findings on the fixture.
+Inspector preserves the finding's project-relative path, evidence and suggested
+remediation. File editing and project validation remain separate actions.
 
-Recapture fixes only Doctor's date dependency to `2026-07-15`, the golden
-projects' declared state date. The tagged source and CLI arguments remain
-unchanged. This makes the sixteen compatibility cases reproducible after their
-recording date; it does not prove current state freshness. The initial 3.2.3
-wall-clock capture correctly reported the old fixture state as stale.
+Only the machine-specific project root is normalized to `<PROJECT_ROOT>`.
+The manifest records the source commit, release tag identity where applicable,
+command shape, exit code and SHA-256 for each normalized report.
 
-Offline integrity is checked with `python scripts/validate_sdad_compatibility.py`. A clean
-local SDAD checkout can additionally reproduce all reports from immutable tag
-archives with `python scripts/validate_sdad_compatibility.py --sdad-repo <CHECKOUT> --recapture`.
+Recapture fixes Doctor's date dependency to `2026-07-15`, the golden projects'
+declared state date. The live Inspector recovery test uses a disposable copy
+with a current state date and checks the project tree before and after each scan.
+
+Run `python scripts/validate_sdad_compatibility.py --candidate-runtime sdad_inspector/bundled_engine`
+to validate all 22 frozen reports and replay the six candidate reports.
+Add `--sdad-repo <CHECKOUT> --recapture` to also verify the four annotated
+release tags and replay their sixteen reports from a local Protocol repository.
 
 Unsupported-state, version-mismatch, malformed/truncated JSON, unusual path,
 and handoff relationship fixtures remain an explicitly deferred expansion for
@@ -189,8 +200,7 @@ the headless core; they are not silently claimed by this corpus.
 
 ## Snapshot Integration Decision
 
-The compatibility corpus does not propose or depend on a new SDAD snapshot CLI. The Inspector
-will invoke released Doctor JSON and combine it with separately bounded,
+Inspector invokes the authenticated Doctor and combines its JSON with bounded,
 read-only control-file metadata in Inspector-owned snapshot schema 2. Schema 2
 adds the required `protocol` descriptor while preserving raw Doctor JSON and the
 actual exit code as separate evidence. Inspector snapshot schema, Doctor report
@@ -199,10 +209,12 @@ independent contracts.
 
 ## Claim Boundary And Owner Gates
 
-Passing the compatibility corpus proves only that the recorded tagged Doctor outputs are
-internally consistent with this compatibility contract on the local capture
-environment. It does not prove an Inspector runtime, repository no-write
-behavior, UI correctness, package behavior, or Windows/macOS/Linux support.
+The frozen corpus checks Doctor's report contract. Runtime, viewer and package
+results have their own checks. The optional instruction review in Rule 5 uses
+the selected 3.3 engine to inspect one supported agent file in the open project.
+It reports matching lines and wording suggestions. The service verifies the
+selected project before reading the file. The owner chooses whether to adopt
+a suggestion and separately authorizes protected actions.
 
 Release, signing, publishing, and auto-fix/write remain owner gates. Doctor
 green is structural evidence only and cannot satisfy those gates or grant owner acceptance.

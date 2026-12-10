@@ -583,11 +583,6 @@ code { font-family: var(--mono); }
 .doctor-counts.attention { color: var(--error); }
 .doctor-summary > p:last-of-type { margin: 0; color: var(--text-body); font-size: 13px; line-height: 1.5; }
 
-.finding-list { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
-.finding-list li { display: flex; gap: 10px; padding: 10px; border: 1px solid var(--error); border-radius: 5px; background: var(--error-wash); color: var(--error); }
-.finding-list li > div { display: grid; min-width: 0; gap: 4px; }
-.finding-list span { color: var(--text-body); font-size: 12px; line-height: 1.4; }
-.finding-list code { overflow: hidden; color: var(--secondary); text-overflow: ellipsis; font-size: 11px; }
 
 .relationship-list { border-top: 1px solid var(--divider); }
 .relationship-row {
@@ -676,7 +671,10 @@ code { font-family: var(--mono); }
 .context-finding-list dl { margin: 11px 0 0; border-top: 1px solid var(--divider); }
 .context-finding-list dl > div { display: grid; grid-template-columns: minmax(105px, .65fr) minmax(0, 1.6fr); padding: 7px 0; border-bottom: 1px solid var(--divider); }
 .context-finding-list dt { color: var(--secondary); font-size: 10px; }
-.context-finding-list dd { margin: 0; color: var(--text-body); font-size: 10px; line-height: 1.45; }
+.context-finding-list dd { margin: 0; overflow-wrap: anywhere; color: var(--text-body); font-size: 12px; line-height: 1.45; }
+.finding-source { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; color: var(--cobalt); text-align: left; }
+.finding-source code { overflow-wrap: anywhere; }
+.finding-source:hover code, .finding-source:focus-visible code { text-decoration: underline; }
 .context-empty { display: flex; align-items: center; gap: 9px; padding: 17px 0; color: var(--verified); }
 .context-empty p { margin: 0; color: var(--text-body); font-size: 12px; }
 
@@ -915,7 +913,7 @@ body { font-size: 15px; }
 .packet-section, .overview-section { padding-top: 25px; padding-bottom: 25px; }
 .packet-section .objective { font-size: 15px; line-height: 1.65; }
 .packet-section h2, .overview-section h2 { font-size: 16px; }
-.doctor-summary > p:last-of-type, .finding-list span, .empty-copy { font-size: 14px; }
+.doctor-summary > p:last-of-type, .empty-copy { font-size: 14px; }
 .relationship-row { min-height: 54px; font-size: 14px; }
 .relationship-row code, .command-list code { font-size: 12px; }
 .relationship-status, .command-list span, .command-list li::before, .not-executed { font-size: 11px; }
@@ -1277,6 +1275,16 @@ body { font-size: 15px; }
 .development-note { margin-top: 16px; }
 
 /* Rule 5 proposal extraction and local export */
+.instruction-audit { margin: 0 26px 18px; padding: 14px; border: 1px solid var(--divider-strong); border-radius: 8px; }
+.instruction-audit h2 { margin: 0; font-size: 16px; }
+.instruction-audit p { margin: 7px 0; color: var(--text-body); font-size: 13px; line-height: 1.5; }
+.instruction-audit p:empty { margin: 0; }
+.instruction-audit-controls { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px; }
+.instruction-audit-controls label { display: grid; min-width: 0; gap: 4px; color: var(--secondary); font-size: 12px; }
+.instruction-audit-controls select, .instruction-audit-controls button { max-width: 100%; min-height: 34px; padding: 4px 9px; border: 1px solid var(--divider-strong); border-radius: 4px; color: var(--text-body); background: var(--surface-soft); }
+.instruction-audit-controls button { color: var(--cobalt); font-weight: 600; }
+.instruction-audit-findings { padding-inline-start: 1.5rem; }
+.instruction-audit-findings li { margin: 8px 0; overflow-wrap: anywhere; }
 .rule5-header { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 14px; padding: 24px 26px 18px; }
 .rule5-header h1 { margin: 0; color: var(--text-strong); font-size: clamp(23px, 2.2vw, 30px); }
 .rule5-header > div > p:last-child { max-width: 760px; margin: 8px 0 0; color: var(--secondary); font-size: 14px; line-height: 1.55; }

@@ -10,6 +10,15 @@ from unittest.mock import patch
 from sdad_inspector import native_entry
 
 
+class BundledReaderTests(unittest.TestCase):
+    def test_upstream_write_operations_do_not_reach_the_internal_reader(self):
+        with patch.object(native_entry.runpy, "run_path") as run:
+            for args in (["collect-verification"], []):
+                with self.subTest(args=args), self.assertRaises(native_entry.InspectorError):
+                    native_entry.run_bundled_engine(args)
+            run.assert_not_called()
+
+
 class FrozenWindowsIconTests(unittest.TestCase):
     def test_frozen_windows_refreshes_running_executable(self) -> None:
         with (

@@ -18,7 +18,7 @@ import type { PacketWorkItem } from "../packetWork";
 import { packetStatusMeaning } from "../packetStatus";
 import { documentPathForSelection, documentSelectionId } from "../selection";
 import { formatAbsolute } from "../time";
-import type { DevelopmentActivity, FieldSelection, InspectionProgress as Progress, LiveDocuments, Rule5Candidates, Snapshot } from "../types";
+import type { DevelopmentActivity, FieldSelection, Finding, InspectionProgress as Progress, LiveDocuments, Rule5Candidates, Snapshot } from "../types";
 import { DevelopmentFlowView, PacketHistoryPanel, PacketWorkPanel } from "./DevelopmentFlow";
 import { VerificationRecords } from "./VerificationRecords";
 import { InspectionProgress } from "./InspectionProgress";
@@ -186,7 +186,37 @@ function DocumentView({ snapshot, selectedId, liveDocuments, onSelect }: { snaps
   );
 }
 
-function FindingsView({ snapshot, selectedId, title }: { snapshot: Snapshot; selectedId: string; title: string }) {
+type FindingSources = Pick<Props, "snapshot" | "liveDocuments" | "onSelect">;
+
+function FindingList({ findings, snapshot, liveDocuments, onSelect }: FindingSources & { findings: Finding[] }) {
+  const { t } = useI18n();
+  const documents = liveDocuments?.project_root === snapshot.project.root ? liveDocuments.documents : [];
+  return (
+    <ul className="context-finding-list" aria-label={t("doctorFindings")}>
+      {findings.map((finding, index) => {
+        const readable = documents.some((doc) => doc.path === finding.path && doc.exists && doc.content !== null && !doc.error);
+        const location = finding.line ? `${finding.path}:${finding.line}` : finding.path;
+        return <li className={`severity-${finding.severity}`} key={`${finding.id}-${finding.path}-${finding.line}-${index}`}>
+          <div className="finding-title-row"><strong>{finding.id}</strong><span>{finding.severity}</span></div>
+          <p>{finding.message}</p>
+          {readable ? (
+            <button type="button" className="finding-source" title={t("clickToRead")}
+              aria-label={`${t("clickToRead")} · ${location}`}
+              onClick={() => onSelect(documentSelectionId(snapshot, finding.path))}>
+              <FileText size={16} aria-hidden="true" /><code>{location}</code>
+            </button>
+          ) : <code>{location}</code>}
+          <dl>
+            <div><dt>{t("findingEvidence")}</dt><dd>{finding.evidence}</dd></div>
+            <div><dt>{t("findingRemediation")}</dt><dd>{finding.remediation}</dd></div>
+          </dl>
+        </li>;
+      })}
+    </ul>
+  );
+}
+
+function FindingsView({ snapshot, selectedId, title, liveDocuments, onSelect }: FindingSources & { selectedId: string; title: string }) {
   const { t } = useI18n();
   const doctor = doctorResult(snapshot);
   const severity = selectedId === "findings-errors" ? "error" : selectedId === "findings-warnings" ? "warning" : selectedId === "findings-notes" ? "note" : null;
@@ -208,19 +238,7 @@ function FindingsView({ snapshot, selectedId, title }: { snapshot: Snapshot; sel
       <section className="context-section" aria-labelledby="selected-findings-heading">
         <h2 id="selected-findings-heading">{severity ? title : t("allSeverities")}</h2>
         {findings.length ? (
-          <ul className="context-finding-list">
-            {findings.map((finding) => (
-              <li className={`severity-${finding.severity}`} key={`${finding.id}-${finding.path}-${finding.line ?? 0}`}>
-                <div className="finding-title-row"><strong>{finding.id}</strong><span>{finding.severity}</span></div>
-                <p>{finding.message}</p>
-                <code>{finding.path}{finding.line ? `:${finding.line}` : ""}</code>
-                <dl>
-                  <div><dt>{t("findingEvidence")}</dt><dd>{finding.evidence}</dd></div>
-                  <div><dt>{t("findingRemediation")}</dt><dd>{finding.remediation}</dd></div>
-                </dl>
-              </li>
-            ))}
-          </ul>
+          <FindingList findings={findings} snapshot={snapshot} liveDocuments={liveDocuments} onSelect={onSelect} />
         ) : doctor.passed ? (
           <div className="context-empty"><CheckCircle size={23} /><p>{t("noFindingsForSelection")}</p></div>
         ) : null}
@@ -300,6 +318,7 @@ function EvidenceView({ snapshot, selectedId, selection, liveDocuments }: { snap
       : "markdown";
   const facts: Fact[] = selectedId === "evidence-doctor" ? [
     { label: t("engineVersion"), value: snapshot.protocol.engine_display_name, mono: true },
+    { label: t("engineRevision"), value: snapshot.engine.revision, mono: true },
     { label: t("reportSchema"), value: snapshot.contracts.report_schema_version, mono: true },
     { label: t("doctorExitCode"), value: snapshot.doctor.exit_code, mono: true },
     { label: t("observedValue"), value: snapshot.doctor.completed ? t("completed") : snapshot.inspection_status, mono: true },
@@ -345,8 +364,8 @@ function ContextView({ snapshot, selectedId, selection, liveDocuments, activity,
   if (selectedId === "state") return <StateView snapshot={snapshot} />;
   if (documentPathForSelection(snapshot, selectedId)) return <DocumentView snapshot={snapshot} selectedId={selectedId} liveDocuments={liveDocuments} onSelect={onSelect} />;
   if (selectedId === "development") return <DevelopmentFlowView snapshot={snapshot} documents={liveDocuments} activity={activity} work={packetWork} onSelect={onSelect} />;
-  if (selectedId === "rule5") return <Rule5View data={rule5} />;
-  if (selectedId === "findings" || selectedId.startsWith("findings-")) return <FindingsView snapshot={snapshot} selectedId={selectedId} title={selection.label} />;
+  if (selectedId === "rule5") return <Rule5View data={rule5} snapshot={snapshot} />;
+  if (selectedId === "findings" || selectedId.startsWith("findings-")) return <FindingsView snapshot={snapshot} selectedId={selectedId} title={selection.label} liveDocuments={liveDocuments} onSelect={onSelect} />;
   if (selectedId === "handoff") return <HandoffView snapshot={snapshot} />;
   if (selectedId === "evidence" || selectedId.startsWith("evidence-")) return <EvidenceView snapshot={snapshot} selectedId={selectedId} selection={selection} liveDocuments={liveDocuments} />;
   return <PacketOverview snapshot={snapshot} liveDocuments={liveDocuments} activity={activity} onSelect={onSelect} packetWork={packetWork} />;
@@ -380,7 +399,7 @@ function PacketCurrentWork({ snapshot, liveDocuments, onSelect, packetWork }: Pa
   );
 }
 
-function PacketChecks({ snapshot, onSelect }: Pick<PacketOverviewProps, 'snapshot' | 'onSelect'>) {
+function PacketChecks({ snapshot, liveDocuments, onSelect }: FindingSources) {
   const { t } = useI18n();
   const errors = snapshot.doctor.summary.errors;
   const warnings = snapshot.doctor.summary.warnings;
@@ -398,14 +417,7 @@ function PacketChecks({ snapshot, onSelect }: Pick<PacketOverviewProps, 'snapsho
         <p>{t(!doctor.available ? "doctorResultUnavailable" : doctor.passed ? "doctorNoFindings" : "doctorUnsuccessful")}</p>
         {snapshot.doctor.diagnostic_error && <p>{snapshot.doctor.diagnostic_error.message}</p>}
         {snapshot.doctor.findings.length > 0 && (
-          <ul className="finding-list" aria-label={t("doctorFindings")}>
-            {snapshot.doctor.findings.map((finding) => (
-              <li key={`${finding.id}-${finding.path}-${finding.line ?? 0}`}>
-                <WarningCircle size={18} />
-                <div><strong>{finding.id}</strong><span>{finding.message}</span><code>{finding.path}{finding.line ? `:${finding.line}` : ""}</code></div>
-              </li>
-            ))}
-          </ul>
+          <FindingList findings={snapshot.doctor.findings} snapshot={snapshot} liveDocuments={liveDocuments} onSelect={onSelect} />
         )}
       </section>
 
@@ -450,7 +462,7 @@ function PacketChecks({ snapshot, onSelect }: Pick<PacketOverviewProps, 'snapsho
 function PacketOverview(props: PacketOverviewProps) {
   return <>
     <PacketCurrentWork {...props}/>
-    <PacketChecks snapshot={props.snapshot} onSelect={props.onSelect}/>
+    <PacketChecks snapshot={props.snapshot} liveDocuments={props.liveDocuments} onSelect={props.onSelect}/>
     <PacketHistoryPanel snapshot={props.snapshot} activity={props.activity}/>
   </>;
 }
@@ -476,7 +488,7 @@ export function Overview({ snapshot, selectedId, selection, busy, progress, onSe
         {/* This stable slot keeps the one continuity instance alive across view changes. */}
         <div className="overview-continuity" hidden={!overviewActive}>{continuity}</div>
         <div hidden={!overviewActive}>{overviewActive && <>
-          <PacketChecks snapshot={snapshot} onSelect={onSelect}/>
+          <PacketChecks snapshot={snapshot} liveDocuments={liveDocuments} onSelect={onSelect}/>
           <PacketHistoryPanel snapshot={snapshot} activity={activity}/>
         </>}</div>
         {!overviewActive && <ContextView snapshot={snapshot} selectedId={selectedId} selection={selection} liveDocuments={liveDocuments} activity={activity} onSelect={onSelect} packetWork={packetWork} rule5={rule5} />}

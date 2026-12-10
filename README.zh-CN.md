@@ -4,7 +4,9 @@
 
 # SDAD Inspector
 
-<!-- inspector-source-version -->Source version: `v3.2.4`<!-- /inspector-source-version -->
+<!-- inspector-source-version -->Source version: `v3.3.0`<!-- /inspector-source-version -->
+
+尚未发布的 3.3.0 源码候选版会在 Doctor 中显示 TODO 缺失的具体标题。在 Rule 5 中选择当前项目的一份代理指令文件，即可查看建议调整的表述及其行号。审查为只读操作，是否采纳建议及是否批准受保护操作均由所有者决定。[3.3.0 候选版说明](docs/releases/v3.3.0.md)
 
 **公开版本：** Inspector `3.2.4` 内置 SDAD Protocol `3.2.4`。以下下载说明针对该版本。历史 Inspector `0.0.5` 及内置 SDAD `3.2.3` 保持不变。请参阅[版本管理规则](docs/VERSIONING.md)及 [3.2.4 发布说明](docs/releases/v3.2.4.md)。
 
@@ -114,15 +116,13 @@ TODO 同时带有 `[current]` 和有效 `[phase:…]` 时，界面才突出当�
 
 ## 可检查哪些 SDAD 项目
 
-默认目标是 [SDAD Protocol](https://github.com/LiveTrack-X/spec-driven-ai-development)
-`v3.2.4`。这是当前公开版本的默认值，历史 0.0.5 仍内置 3.2.3。
-从源码检查项目时，仍可明确选择受支持的旧引擎。
+3.3.0 源码内置经过验证的 Doctor。若要与旧版比较，可在源码检查命令中添加 `--sdad-checkout /path/to/checkout`，指定经过验证的 3.2.1 至 3.2.4 检出目录。快照会记录实际使用的引擎版本。
 
-| 契约 | 3.2.4 范围 |
+| 契约 | 3.3.0 源码候选版 |
 | --- | --- |
-| 内置运行基准 | Official SDAD Protocol `v3.2.4` |
+| 内置引擎 | SDAD Protocol `3.3.0`，源码提交 `0378d7f` |
 | 默认适配器 | `official-sdad-3` |
-| Doctor fixture | `v3.2.1`, `v3.2.2`, `v3.2.3`, `v3.2.4` |
+| Doctor 兼容性检查 | 已发布的 3.2.1 至 3.2.4 和 3.3.0 源码候选版共 22 份报告 |
 | state schema | 1, 2 |
 | Doctor report schema | 1, 2 |
 | Inspector snapshot schema | 2 |
@@ -149,17 +149,18 @@ SHA-256 digest、大小、下载主机以及压缩包内唯一的预期文件，
 
 ```bash
 python -m venv .venv
+source .venv/bin/activate
 python -m pip install -e ".[desktop,build]"
 npm --prefix web ci
 npm --prefix web run build
-sdad-inspector desktop --sdad-checkout .runtime/sdad-v3.2.4
+sdad-inspector desktop
 ```
 
 省略项目路径时，程序会重新打开最新的有效项目；如果没有历史记录，则在 GUI 中
 显示首次运行选择窗口。也可以明确传入路径：
 
 ```bash
-sdad-inspector desktop /path/to/your-project --sdad-checkout .runtime/sdad-v3.2.4
+sdad-inspector desktop /path/to/your-project
 ```
 
 主要验证命令：
@@ -167,12 +168,13 @@ sdad-inspector desktop /path/to/your-project --sdad-checkout .runtime/sdad-v3.2.
 ```bash
 python scripts/validate_public_repository.py
 python scripts/validate_release.py
+python scripts/validate_sdad_compatibility.py --candidate-runtime sdad_inspector/bundled_engine
 python -m unittest discover -s tests -v
 npm --prefix web run typecheck
 npm --prefix web test -- --run
 npm --prefix web run build
-python scripts/validate_browser_contract.py --sdad-checkout .runtime/sdad-v3.2.4
-python scripts/validate_native_contract.py --sdad-checkout .runtime/sdad-v3.2.4
+python scripts/validate_browser_contract.py
+python scripts/validate_native_contract.py
 ```
 
 ## 后续发布维护

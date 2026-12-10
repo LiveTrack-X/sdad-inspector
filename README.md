@@ -4,7 +4,9 @@
 
 # SDAD Inspector
 
-<!-- inspector-source-version -->Source version: `v3.2.4`<!-- /inspector-source-version -->
+<!-- inspector-source-version -->Source version: `v3.3.0`<!-- /inspector-source-version -->
+
+The unpublished 3.3.0 source candidate shows the exact missing TODO heading in Doctor. In Rule 5, select an installed agent instruction file for an optional, read-only wording review. Suggestions leave project files and owner approvals untouched. [3.3.0 candidate notes](docs/releases/v3.3.0.md)
 
 **Published release:** Inspector `3.2.4` bundles SDAD Protocol `3.2.4`. The download instructions below describe this release. Historical Inspector `0.0.5` and its bundled SDAD `3.2.3` remain unchanged. See the [versioning policy](docs/VERSIONING.md) and [3.2.4 release notes](docs/releases/v3.2.4.md).
 
@@ -149,11 +151,11 @@ Inspector can attach to a product repository that follows
 has `sdad-state.yaml` at its root. It is not limited to inspecting the SDAD
 framework repository itself.
 
-| Contract | 3.2.4 scope |
+| Contract | 3.3.0 source candidate |
 | --- | --- |
-| Bundled runtime baseline | Official SDAD Protocol `v3.2.4` |
+| Bundled runtime | SDAD Protocol `3.3.0`, source commit `0378d7f` |
 | Built-in protocol adapter | `official-sdad-3` |
-| Doctor compatibility fixtures | released `v3.2.1`, `v3.2.2`, `v3.2.3`, `v3.2.4` |
+| Doctor compatibility fixtures | 22 reports across released 3.2.1–3.2.4 and the pinned 3.3.0 source |
 | SDAD state schema | 1, 2 |
 | Doctor report schema | 1, 2 |
 | Inspector snapshot schema | 2 |
@@ -168,12 +170,7 @@ the engine, invokes Doctor, normalizes report/state schemas, selects control
 paths and evidence documents, and exposes optional Rule 5 behavior through
 Inspector snapshot schema 2. The UI reads only that normalized snapshot.
 
-The 0.0.5 portable app bundles only the tested `official-sdad-3` adapter and SDAD
-3.2.3 engine. Inspector 3.2.4 uses the same adapter with SDAD
-3.2.4 as its default build engine; explicitly selected supported older engines
-remain available for source inspection. An extensible boundary is not a claim that every SDAD variant is
-already supported. A different family needs its own adapter, immutable engine
-identity, schema fixtures, no-write tests, and bounded platform evidence.
+The 3.3.0 source ships its authenticated Doctor runtime. For a historical comparison, pass `--sdad-checkout /path/to/checkout` to a source inspection command and select an authenticated 3.2.1–3.2.4 checkout. The snapshot records the engine actually used.
 
 Source-mode hosts can implement `ProtocolAdapter`, register an already imported
 instance with `register_protocol_adapter(...)`, and select it through
@@ -313,13 +310,7 @@ Icon display is separate from executable behavior and SHA-256 verification.
 Requirements: Python 3.10+, Node.js 22+, and Git. Release builds require exact
 CPython 3.12.
 
-```bash
-git clone https://github.com/LiveTrack-X/sdad-inspector.git
-cd sdad-inspector
-git clone --branch v3.2.4 --depth 1 \
-  https://github.com/LiveTrack-X/spec-driven-ai-development.git \
-  .runtime/sdad-v3.2.4
-```
+Run these commands from the root of the 3.3.0 source checkout.
 
 Windows PowerShell:
 
@@ -329,7 +320,7 @@ python -m venv .venv
 python -m pip install -e ".[desktop,build]"
 npm --prefix web ci
 npm --prefix web run build
-sdad-inspector desktop "C:\path\to\your-project" --sdad-checkout .runtime\sdad-v3.2.4
+sdad-inspector desktop "C:\path\to\your-project"
 ```
 
 macOS or Linux:
@@ -340,15 +331,14 @@ source .venv/bin/activate
 python -m pip install -e ".[desktop,build]"
 npm --prefix web ci
 npm --prefix web run build
-sdad-inspector desktop /path/to/your-project --sdad-checkout .runtime/sdad-v3.2.4
+sdad-inspector desktop /path/to/your-project
 ```
 
 Omit the project path to reopen the newest valid recent project, or to show the
 in-app chooser after the GUI loads on first use. For browser development, run:
 
 ```bash
-sdad-inspector serve /path/to/your-project \
-  --sdad-checkout .runtime/sdad-v3.2.4
+sdad-inspector serve /path/to/your-project
 ```
 
 The service binds only to `127.0.0.1`, creates a new session token for every
@@ -359,7 +349,7 @@ run, validates Host and Origin, and applies `no-store` to API responses.
 ```mermaid
 flowchart LR
     Repo["Selected SDAD repository\nread-only bounded files"] --> Adapter["ProtocolAdapter\nofficial-sdad-3"]
-    Engine["Authenticated SDAD 3.2.4\nDoctor runtime"] --> Adapter
+    Engine["Authenticated SDAD 3.3.0\nDoctor runtime"] --> Adapter
     Adapter --> Snapshot["Inspector snapshot schema 2"]
     Snapshot --> Service["Token-authenticated\n127.0.0.1 service"]
     Service --> UI["React UI\nbrowser or pywebview"]
@@ -401,8 +391,8 @@ authenticated engine whose version equals the Inspector product version:
 
 ```bash
 npm --prefix web run build
-python3.12 scripts/build_native.py --sdad-checkout .runtime/sdad-v3.2.4
-python3.12 scripts/smoke_native.py .
+python3.12 scripts/build_native.py
+python3.12 scripts/smoke_native.py tests/fixture-projects/state-v2
 ```
 
 Public release gates from the repository root:
@@ -410,14 +400,15 @@ Public release gates from the repository root:
 ```bash
 python scripts/validate_public_repository.py
 python scripts/validate_release.py
+python scripts/validate_sdad_compatibility.py --candidate-runtime sdad_inspector/bundled_engine
 python -m unittest discover -s tests -v
 npm --prefix web run typecheck
 npm --prefix web test -- --run
 npm --prefix web run build
-python scripts/validate_browser_contract.py --sdad-checkout .runtime/sdad-v3.2.4
-python scripts/validate_static_report.py --sdad-checkout .runtime/sdad-v3.2.4
-python scripts/validate_native_contract.py --sdad-checkout .runtime/sdad-v3.2.4
-python scripts/build_native.py --check --sdad-checkout .runtime/sdad-v3.2.4
+python scripts/validate_browser_contract.py
+python scripts/validate_static_report.py
+python scripts/validate_native_contract.py
+python scripts/build_native.py --check
 ```
 
 The regular cross-platform workflow builds and directly smoke-launches Windows,

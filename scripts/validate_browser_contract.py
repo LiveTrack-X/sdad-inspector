@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import http.client
 import json
 import shutil
@@ -17,35 +16,10 @@ FIXTURE_PROJECT = ROOT / "tests" / "fixture-projects" / "state-v2"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.fixture_integrity import fixture_fingerprint  # noqa: E402
+from sdad_inspector.engine import bundled_engine_root
 from sdad_inspector.preferences import RecentProjectsStore  # noqa: E402
 from sdad_inspector.server import InspectorService, create_server  # noqa: E402
-
-EXCLUDED_PARTS = {
-    ".git",
-    ".runtime",
-    ".npm-cache",
-    "node_modules",
-    "dist",
-    "__pycache__",
-}
-
-
-def project_fingerprint(project_root: Path) -> dict[str, tuple[int, int, str]]:
-    result: dict[str, tuple[int, int, str]] = {}
-    for path in project_root.rglob("*"):
-        if not path.is_file():
-            continue
-        relative = path.relative_to(project_root)
-        if any(part in EXCLUDED_PARTS for part in relative.parts):
-            continue
-        stat = path.stat()
-        result[relative.as_posix()] = (
-            stat.st_size,
-            stat.st_mtime_ns,
-            hashlib.sha256(path.read_bytes()).hexdigest(),
-        )
-    return result
-
 
 def request(
     server,
@@ -86,19 +60,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--sdad-checkout",
         type=Path,
-        default=ROOT / ".runtime" / "sdad-v3.2.4",
-        help="Path to a clean authenticated SDAD v3.2.4 checkout.",
+        default=bundled_engine_root(),
+        help="Override the bundled Doctor with an authenticated checkout.",
     )
     args = parser.parse_args(argv)
     engine = args.sdad_checkout.resolve()
     web = ROOT / "web" / "dist"
-    require(engine.is_dir(), "Clean v3.2.4 runtime archive is missing.")
+    require(engine.is_dir(), "Authenticated Doctor directory is missing.")
     require((web / "index.html").is_file(), "Run npm --prefix web run build first.")
     require(FIXTURE_PROJECT.is_dir(), "Synthetic state-v2 fixture project is missing.")
     project_data = tempfile.TemporaryDirectory(prefix="sdad-inspector-project-")
     project_root = (Path(project_data.name) / "project").resolve()
     shutil.copytree(FIXTURE_PROJECT, project_root)
-    before = project_fingerprint(project_root)
+    before = fixture_fingerprint(project_root)
     app_data = tempfile.TemporaryDirectory(prefix="sdad-inspector-contract-")
     service = InspectorService(
         project_root,
@@ -492,7 +466,7 @@ def main(argv: list[str] | None = None) -> int:
         thread.join(timeout=5)
         app_data.cleanup()
 
-    after = project_fingerprint(project_root)
+    after = fixture_fingerprint(project_root)
     require(before == after, "Browser contract validation modified a project file.")
     project_data.cleanup()
     print(

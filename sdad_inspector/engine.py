@@ -12,14 +12,17 @@ from typing import Any
 from .errors import DoctorOutputError, EngineError, UnsupportedContractError
 from .paths import canonical_directory
 
-SUPPORTED_DOCTOR_VERSIONS = ("3.2.1", "3.2.2", "3.2.3", "3.2.4")
+SOURCE_PIN_VERSION = "3.3.0"
+SUPPORTED_DOCTOR_VERSIONS = ("3.2.1", "3.2.2", "3.2.3", "3.2.4", SOURCE_PIN_VERSION)
 RELEASE_COMMITS = {
+    SOURCE_PIN_VERSION: "0378d7fc64f82754727cd58c75a54de8346e19f8",
     "3.2.4": "bd5dd30ca88fa4c2f234d0fcdd295ffaa1f15c2d",
     "3.2.3": "707cc8861df0340b2a2bb7c9761d3529ca387684",
     "3.2.1": "1ec10141782c33e6c2ea8be641a7ef95206f10bd",
     "3.2.2": "cd1b1ddb3e6bcb19b531034742c7d67b4257768e",
 }
 RELEASE_TREE_SHA256 = {
+    SOURCE_PIN_VERSION: "64f89e065809df4eb003bb8e7d3502f6b7e054397246e29b24b784231dbf128c",
     "3.2.4": "f584014e894826038ad25ccc88ab95cb74034c1ebb17e7d2d0c53a506731931c",
     "3.2.3": "04939680bde62bc7f728b119a0a420ed494474d831380a17d65dc0c4521dc06c",
     "3.2.1": "0e2bc4324cf247c173b1b5fdbb711c3ccbd2e46b02e0108b01bb16a4ef8b44cb",
@@ -47,7 +50,7 @@ RELEASE_TEXT_NAMES = {".gitattributes", ".gitignore", "LICENSE"}
 class EngineInfo:
     checkout: str
     doctor_version: str
-    release_tag: str
+    release_tag: str | None
     revision: str
     source: str | None
     trust: str
@@ -63,6 +66,13 @@ class DoctorRun:
     argv_shape: list[str]
     report: dict[str, Any]
     stderr_present: bool
+
+
+def bundled_engine_root(module_file: str | Path | None = None) -> Path:
+    package = Path(module_file or __file__).resolve().parent
+    if getattr(sys, "frozen", False):
+        return package.parent / "sdad-engine"
+    return package / "bundled_engine"
 
 
 def _run(
@@ -179,9 +189,10 @@ def authenticate_release_archive(checkout_value: str | Path) -> EngineInfo:
         )
     version = str(marker_version)
     expected_commit = RELEASE_COMMITS[version]
-    expected_tag = f"v{version}"
+    source_pin = version == SOURCE_PIN_VERSION
+    expected_tag = None if source_pin else f"v{version}"
     marker_tag = marker.get("release_tag")
-    marker_commit = marker.get("peeled_commit")
+    marker_commit = marker.get("source_commit" if source_pin else "peeled_commit")
     if (marker_version, marker_tag, marker_commit) != (
         version,
         expected_tag,
@@ -206,7 +217,7 @@ def authenticate_release_archive(checkout_value: str | Path) -> EngineInfo:
         release_tag=expected_tag,
         revision=expected_commit,
         source=str(marker.get("source")) if marker.get("source") else None,
-        trust="release-marker",
+        trust="pinned-runtime" if source_pin else "release-marker",
         clean=True,
     )
 
@@ -250,7 +261,7 @@ def probe_engine(checkout_value: str | Path, *, timeout: float = 10) -> EngineIn
     version = reverse_commits.get(revision or "")
     if version is None:
         raise EngineError(
-            "The selected checkout is not at the supported released commit.",
+            "The selected checkout is not at a supported pinned commit.",
             details={
                 "observed_revision": revision,
                 "supported_revisions": sorted(RELEASE_COMMITS.values()),
@@ -259,7 +270,7 @@ def probe_engine(checkout_value: str | Path, *, timeout: float = 10) -> EngineIn
     if status is None or status:
         raise EngineError(
             "The selected SDAD checkout is dirty or its clean state cannot be proven.",
-            details={"release_tag": f"v{version}"},
+            details={"expected_revision": revision},
         )
     version_result = _run(_engine_argv(script, "--version"), timeout=timeout)
     if version_result.returncode != 0 or version_result.stdout.strip() != version:
@@ -267,10 +278,10 @@ def probe_engine(checkout_value: str | Path, *, timeout: float = 10) -> EngineIn
     return EngineInfo(
         checkout=str(checkout),
         doctor_version=version,
-        release_tag=f"v{version}",
+        release_tag=None if version == SOURCE_PIN_VERSION else f"v{version}",
         revision=revision,
         source=_git_value(checkout, "remote", "get-url", "origin"),
-        trust="clean-tag-commit",
+        trust="pinned-commit" if version == SOURCE_PIN_VERSION else "clean-tag-commit",
         clean=True,
     )
 

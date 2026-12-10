@@ -22,6 +22,10 @@ INTERNAL_CONTEXT_FLAG = "--sdad-internal-context"
 
 
 def run_bundled_engine(arguments: Sequence[str], *, context: bool = False) -> int:
+    # This private bridge serves Inspector reads from the one-file executable.
+    # The upstream CLI also ships commands that collect evidence or edit files.
+    if not context and (not arguments or arguments[0] not in {"--version", "doctor", "instruction-audit"}):
+        raise InspectorError("Unsupported internal Inspector operation.")
     engine_root = resource_root() / "sdad-engine"
     authenticate_release_archive(engine_root)
     script = engine_root / "scripts" / ("sdad_context.py" if context else "sdad.py")

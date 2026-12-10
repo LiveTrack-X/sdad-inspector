@@ -4,7 +4,9 @@
 
 # SDAD Inspector
 
-<!-- inspector-source-version -->Source version: `v3.2.4`<!-- /inspector-source-version -->
+<!-- inspector-source-version -->Source version: `v3.3.0`<!-- /inspector-source-version -->
+
+未公開の 3.3.0 ソース候補では、Doctor が TODO に足りない見出しを明示します。Rule 5 で開いているプロジェクトのエージェント指示ファイルを一つ選ぶと、見直せる表現と行番号を確認できます。この検査は読み取り専用で、提案の採用と保護対象の操作の承認は所有者が判断します。[3.3.0 候補版の変更点](docs/releases/v3.3.0.md)
 
 **公開リリース:** Inspector `3.2.4` は SDAD Protocol `3.2.4` を含みます。以下はこのリリースのダウンロード手順です。過去の Inspector `0.0.5` と内蔵 SDAD `3.2.3` は変更しません。[バージョン運用規則](docs/VERSIONING.md)と [3.2.4 リリースノート](docs/releases/v3.2.4.md)を参照してください。
 
@@ -121,15 +123,13 @@ fixture を使用しています。上部の言語メニューでは English、�
 
 ## 対応する SDAD
 
-標準の対象は [SDAD Protocol](https://github.com/LiveTrack-X/spec-driven-ai-development)
-`v3.2.4` です。現在の公開版の既定値で、過去の 0.0.5 の内蔵エンジンは
-3.2.3 のままです。ソース検査では、対応する旧エンジンを明示的に選択できます。
+3.3.0 のソースには認証済みの Doctor が含まれます。旧版との比較では、ソースの検査コマンドに `--sdad-checkout /path/to/checkout` を付け、認証済みの 3.2.1～3.2.4 を指定できます。実際に使用した版はスナップショットに記録されます。
 
-| 契約 | 3.2.4 の範囲 |
+| 契約 | 3.3.0 ソース候補 |
 | --- | --- |
-| バンドル実行基準 | Official SDAD Protocol `v3.2.4` |
+| 内蔵エンジン | SDAD Protocol `3.3.0`、ソースコミット `0378d7f` |
 | 既定アダプター | `official-sdad-3` |
-| Doctor fixture | `v3.2.1`, `v3.2.2`, `v3.2.3`, `v3.2.4` |
+| Doctor 互換性検査 | 公開済みの 3.2.1～3.2.4 と 3.3.0 ソース候補から取得した 22 件のレポート |
 | state schema | 1, 2 |
 | Doctor report schema | 1, 2 |
 | Inspector snapshot schema | 2 |
@@ -161,17 +161,18 @@ CPython 3.12 と、製品バージョンに一致する認証済みエンジン�
 
 ```bash
 python -m venv .venv
+source .venv/bin/activate
 python -m pip install -e ".[desktop,build]"
 npm --prefix web ci
 npm --prefix web run build
-sdad-inspector desktop --sdad-checkout .runtime/sdad-v3.2.4
+sdad-inspector desktop
 ```
 
 プロジェクトパスを省略すると、最新の有効な履歴を開くか、初回用のアプリ内
 選択画面を表示します。明示する場合:
 
 ```bash
-sdad-inspector desktop /path/to/your-project --sdad-checkout .runtime/sdad-v3.2.4
+sdad-inspector desktop /path/to/your-project
 ```
 
 主要な検証:
@@ -179,12 +180,13 @@ sdad-inspector desktop /path/to/your-project --sdad-checkout .runtime/sdad-v3.2.
 ```bash
 python scripts/validate_public_repository.py
 python scripts/validate_release.py
+python scripts/validate_sdad_compatibility.py --candidate-runtime sdad_inspector/bundled_engine
 python -m unittest discover -s tests -v
 npm --prefix web run typecheck
 npm --prefix web test -- --run
 npm --prefix web run build
-python scripts/validate_browser_contract.py --sdad-checkout .runtime/sdad-v3.2.4
-python scripts/validate_native_contract.py --sdad-checkout .runtime/sdad-v3.2.4
+python scripts/validate_browser_contract.py
+python scripts/validate_native_contract.py
 ```
 
 ## 今後のリリース保守

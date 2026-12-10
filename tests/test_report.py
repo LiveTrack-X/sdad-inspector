@@ -61,6 +61,17 @@ class StaticReportTests(WorkspaceCase):
         self.assertIn("&lt;PROJECT_ROOT&gt;", document)
         self.assertIn("evidence_redacted", document)
 
+    def test_finding_evidence_is_visible_and_obeys_report_redaction(self) -> None:
+        snapshot = self.snapshot()
+        evidence = "Missing required TODO headings: ## Active Work <sample>"
+        finding = {"id": "todo.structure.missing-section", "severity": "warning", "evidence": evidence}
+        snapshot["doctor"]["findings"] = [finding]
+        snapshot["evidence"]["doctor_report"]["findings"] = [finding]
+        visible = render_static_report(snapshot).split("<details>")[0]
+        self.assertIn("## Active Work &lt;sample&gt;", visible)
+        self.assertNotIn("## Active Work", render_static_report(snapshot, redact_evidence=True))
+        self.assertEqual(snapshot["doctor"]["findings"][0]["evidence"], evidence)
+
     def test_output_is_outside_project_atomic_and_does_not_modify_project(self) -> None:
         snapshot = self.snapshot()
         output = self.root / "reports" / "inspection.html"

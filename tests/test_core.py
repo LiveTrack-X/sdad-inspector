@@ -195,10 +195,12 @@ class WorkspaceCase(unittest.TestCase):
 
 class AdapterTests(unittest.TestCase):
     def test_all_frozen_reports_normalize_without_erasing_the_raw_contract(self) -> None:
-        for version in SUPPORTED_DOCTOR_VERSIONS:
-            paths = sorted((FIXTURES / f"v{version}").glob("*.json"))
-            self.assertEqual(len(paths), 4, f"Missing frozen reports for {version}")
-            for path in paths:
+        manifest = json.loads((FIXTURES / "manifest.json").read_text(encoding="utf-8"))
+        sources = {**manifest["releases"], **manifest["candidates"]}
+        self.assertEqual(set(sources), set(SUPPORTED_DOCTOR_VERSIONS))
+        for version, source in sources.items():
+            for entry in source["reports"]:
+                path = ROOT / entry["path"]
                 with self.subTest(version=version, fixture=path.name):
                     report = json.loads(path.read_text(encoding="utf-8"))
                     normalized = adapt_doctor_report(
@@ -209,6 +211,7 @@ class AdapterTests(unittest.TestCase):
                     self.assertEqual(
                         normalized["summary"]["errors"], report["summary"]["errors"]
                     )
+                    self.assertEqual(normalized["findings"], report["findings"])
 
     def test_unknown_report_schema_fails_closed(self) -> None:
         with self.assertRaises(UnsupportedContractError):
@@ -423,15 +426,15 @@ class EngineTrustTests(WorkspaceCase):
                 (self.engine / ".sdad-release.json").write_text(
                     json.dumps({
                         "doctor_version": version,
-                        "release_tag": f"v{version}",
-                        "peeled_commit": RELEASE_COMMITS[version],
+                        "release_tag": None if version == "3.3.0" else f"v{version}",
+                        ("source_commit" if version == "3.3.0" else "peeled_commit"): RELEASE_COMMITS[version],
                     }),
                     encoding="utf-8",
                 )
                 observed = _release_tree_digest(self.engine)
                 with patch.dict(RELEASE_TREE_SHA256, {version: observed}):
                     engine = probe_engine(self.engine)
-                    self.assertEqual(engine.trust, "release-marker")
+                    self.assertEqual(engine.trust, "pinned-runtime" if version == "3.3.0" else "release-marker")
                     self.assertEqual(engine.doctor_version, version)
                     self.assertEqual(engine.revision, RELEASE_COMMITS[version])
                     script.write_text("raise RuntimeError('must never execute')\n", encoding="utf-8")

@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { CheckCircle, DownloadSimple, FileText, FunnelSimple, Info, WarningCircle } from "@phosphor-icons/react";
 import { ApiError, exportRule5Candidate, previewRule5Candidate } from "../api";
 import { useI18n } from "../i18n";
-import type { Rule5Candidate, Rule5Candidates, Rule5Preview } from "../types";
+import type { Rule5Candidate, Rule5Candidates, Rule5Preview, Snapshot } from "../types";
+import { InstructionAudit } from "./InstructionAudit";
 import { MarkdownViewer } from "./MarkdownViewer";
 
 const REQUIRED: Array<keyof Rule5Candidate> = [
@@ -18,7 +19,7 @@ function isComplete(candidate: Rule5Candidate | null): boolean {
   return Boolean(candidate && REQUIRED.every((field) => String(candidate[field]).trim()));
 }
 
-export function Rule5View({ data }: { data: Rule5Candidates | null }) {
+export function Rule5View({ data, snapshot }: { data: Rule5Candidates | null; snapshot: Snapshot }) {
   const { t } = useI18n();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Rule5Candidate | null>(null);
@@ -75,6 +76,9 @@ export function Rule5View({ data }: { data: Rule5Candidates | null }) {
         <div><p className="section-kicker">Rule 5</p><h1>{t("rule5Title")}</h1><p>{t("rule5Description")}</p></div>
       </header>
       <div className="rule5-caveat"><Info size={19} /><p>{t("rule5CandidateCaveat")}</p></div>
+      {snapshot.protocol.adapter_id === "official-sdad-3" && snapshot.engine.doctor_version === "3.3.0" && snapshot.inspection_status === "completed" && (
+        <InstructionAudit key={JSON.stringify([snapshot.project.root, snapshot.inspection_id])} projectRoot={snapshot.project.root} />
+      )}
       {!data ? <div className="document-empty">{t("inspectingRepository")}</div> : !data.candidates.length ? <div className="document-empty">{t("rule5NoCandidates")}</div> : (
         <div className="rule5-layout">
           <aside className="rule5-candidates" aria-label={t("rule5Candidates")}>

@@ -16,6 +16,16 @@ export interface ValidationDeclaration {
   executed: false;
 }
 
+export interface InstructionAuditReport {
+  schema_version: 1;
+  advisory_only: true;
+  project_root: string;
+  path: string;
+  finding_count: number;
+  truncated: boolean;
+  findings: { line: number; rule: string; reason: string; suggestion: string }[];
+}
+
 export interface Snapshot {
   snapshot_schema_version: number;
   inspector_version: string;
@@ -46,7 +56,7 @@ export interface Snapshot {
   engine: {
     checkout: string;
     doctor_version: string;
-    release_tag: string;
+    release_tag: string | null;
     revision: string;
     source: string | null;
     trust: string;

@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import shutil
 import sys
 import tempfile
@@ -14,17 +13,9 @@ FIXTURE_PROJECT = ROOT / "tests" / "fixture-projects" / "state-v2"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.fixture_integrity import fixture_fingerprint  # noqa: E402
+from sdad_inspector.engine import bundled_engine_root
 from sdad_inspector.report import generate_static_report  # noqa: E402
-
-EXCLUDED_PARTS = {
-    ".git",
-    ".runtime",
-    ".npm-cache",
-    "node_modules",
-    "dist",
-    "__pycache__",
-}
-
 
 class SurfaceParser(HTMLParser):
     def __init__(self) -> None:
@@ -37,23 +28,6 @@ class SurfaceParser(HTMLParser):
         self.attributes.update(name.casefold() for name, _ in attrs)
 
 
-def fingerprint(project_root: Path) -> dict[str, tuple[int, int, str]]:
-    result: dict[str, tuple[int, int, str]] = {}
-    for path in project_root.rglob("*"):
-        if not path.is_file():
-            continue
-        relative = path.relative_to(project_root)
-        if any(part in EXCLUDED_PARTS for part in relative.parts):
-            continue
-        stat = path.stat()
-        result[relative.as_posix()] = (
-            stat.st_size,
-            stat.st_mtime_ns,
-            hashlib.sha256(path.read_bytes()).hexdigest(),
-        )
-    return result
-
-
 def require(condition: bool, message: str) -> None:
     if not condition:
         raise RuntimeError(message)
@@ -64,19 +38,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--sdad-checkout",
         type=Path,
-        default=ROOT / ".runtime" / "sdad-v3.2.4",
-        help="Path to a clean authenticated SDAD v3.2.4 checkout.",
+        default=bundled_engine_root(),
+        help="Override the bundled Doctor with an authenticated checkout.",
     )
     args = parser.parse_args(argv)
     engine = args.sdad_checkout.resolve()
-    require(engine.is_dir(), "Clean v3.2.4 runtime archive is missing.")
+    require(engine.is_dir(), "Authenticated Doctor directory is missing.")
     require(FIXTURE_PROJECT.is_dir(), "Synthetic state-v2 fixture project is missing.")
     with tempfile.TemporaryDirectory(prefix="sdad-inspector-report-") as directory:
         temporary_root = Path(directory)
         project_root = (temporary_root / "project").resolve()
         shutil.copytree(FIXTURE_PROJECT, project_root)
         output = temporary_root / "inspection.html"
-        before = fingerprint(project_root)
+        before = fixture_fingerprint(project_root)
         result = generate_static_report(
             project_root,
             engine,
@@ -99,7 +73,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         require("src" not in parser.attributes and "href" not in parser.attributes, "Report can fetch a resource.")
         require("Content-Security-Policy" in document, "Report CSP is missing.")
-        after = fingerprint(project_root)
+        after = fixture_fingerprint(project_root)
         require(before == after, "Static report validation modified the inspected project.")
     print(
         "Static report OK: escaped offline HTML, paths/evidence redacted, "

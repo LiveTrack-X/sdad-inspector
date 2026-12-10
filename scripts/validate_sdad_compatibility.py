@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Validate the frozen SDAD 3.2.1/3.2.2/3.2.3/3.2.4 compatibility fixture contract."""
+"""Validate frozen Doctor contracts for released 3.2.x engines and the 3.3.0 source candidate."""
 
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -15,6 +16,10 @@ from typing import Any
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from sdad_inspector.engine import probe_engine
+from sdad_inspector.errors import InspectorError
+
 MANIFEST_PATH = ROOT / "tests" / "fixtures" / "sdad" / "manifest.json"
 # Golden projects declare this date. Freeze only Doctor's date dependency so
 # recapture tests report compatibility, not elapsed wall time since recording.
@@ -58,6 +63,15 @@ RELEASES = {
         "commit": "cd1b1ddb3e6bcb19b531034742c7d67b4257768e",
     },
 }
+CANDIDATES = {
+    "3.3.0": {
+        "commit": "0378d7fc64f82754727cd58c75a54de8346e19f8",
+        "capture_checkout_mode": "clean archive of pinned source commit",
+    },
+}
+MISSING_HEADING = "exit-1-strict-missing-todo-heading"
+RECOVERED_HEADING = "exit-0-strict-restored-todo-heading"
+TODO_PATH = "docs/TODO-Open-Items.md"
 SCENARIOS = {
     "exit-0-state-v1-unguarded": {
         "exit_code": 0,
@@ -96,6 +110,16 @@ SCENARIOS = {
         "diagnostic_kind": "invalid_invocation",
     },
 }
+CANDIDATE_SCENARIOS = {
+    **SCENARIOS,
+    MISSING_HEADING: {
+        **SCENARIOS["exit-0-state-v2-guarded"],
+        "strict": True,
+        "exit_code": 1,
+        "summary": {"errors": 0, "warnings": 1},
+    },
+    RECOVERED_HEADING: {**SCENARIOS["exit-0-state-v2-guarded"], "strict": True},
+}
 
 
 class ContractError(RuntimeError):
@@ -123,7 +147,8 @@ def _validate_report(
     errors: list[str],
 ) -> None:
     scenario = entry.get("scenario")
-    expected = SCENARIOS.get(str(scenario))
+    contracts = CANDIDATE_SCENARIOS if version in CANDIDATES else SCENARIOS
+    expected = contracts.get(str(scenario))
     if expected is None:
         errors.append(f"{version}: unknown scenario {scenario!r}")
         return
@@ -142,7 +167,7 @@ def _validate_report(
         errors,
     )
     _require(report.get("root") == expected["root"], f"{prefix}: root was not normalized", errors)
-    _require(report.get("strict") is False, f"{prefix}: unexpected strict value", errors)
+    _require(report.get("strict") is expected.get("strict", False), f"{prefix}: unexpected strict value", errors)
     _require(report.get("summary") == expected["summary"], f"{prefix}: summary mismatch", errors)
     _require(report.get("checks") == expected["checks"], f"{prefix}: check contract mismatch", errors)
 
@@ -179,6 +204,16 @@ def _validate_report(
             f"{prefix}: missing-state finding contract mismatch",
             errors,
         )
+    elif scenario == MISSING_HEADING:
+        findings = report.get("findings")
+        _require(
+            isinstance(findings, list) and len(findings) == 1 and isinstance(findings[0], dict)
+            and findings[0].get("id") == "todo.structure.missing-section"
+            and findings[0].get("severity") == "warning"
+            and findings[0].get("path") == TODO_PATH
+            and findings[0].get("evidence") == "Missing required TODO headings: ## Active Work",
+            f"{prefix}: missing TODO heading evidence mismatch", errors,
+        )
     else:
         _require(report.get("findings") == [], f"{prefix}: unexpected findings", errors)
 
@@ -200,13 +235,21 @@ def validate_manifest() -> int:
     if not isinstance(releases, dict):
         raise ContractError("\n".join(errors))
 
+    candidates = manifest.get("candidates")
+    if not isinstance(candidates, dict):
+        raise ContractError("manifest candidates must be an object")
     _require(set(releases) == set(RELEASES), "manifest release set mismatch", errors)
+    _require(set(candidates) == set(CANDIDATES), "manifest candidate set mismatch", errors)
     report_count = 0
-    for version, expected_release in RELEASES.items():
-        release = releases.get(version)
+    for version, expected_release in {**RELEASES, **CANDIDATES}.items():
+        source_candidate = version in CANDIDATES
+        release = (candidates if source_candidate else releases).get(version)
         if not isinstance(release, dict):
-            errors.append(f"{version}: release entry missing")
+            errors.append(f"{version}: fixture source entry missing")
             continue
+        if source_candidate:
+            _require("tag" not in release and "tag_object" not in release,
+                     f"{version}: source candidate must not claim a release tag", errors)
         for field, expected_value in expected_release.items():
             _require(
                 release.get(field) == expected_value,
@@ -226,8 +269,9 @@ def validate_manifest() -> int:
             errors.append(f"{version}: reports must be a list")
             continue
         scenarios = [entry.get("scenario") for entry in reports if isinstance(entry, dict)]
-        _require(set(scenarios) == set(SCENARIOS), f"{version}: scenario set mismatch", errors)
-        _require(len(scenarios) == len(SCENARIOS), f"{version}: duplicate scenario", errors)
+        expected_scenarios = CANDIDATE_SCENARIOS if source_candidate else SCENARIOS
+        _require(set(scenarios) == set(expected_scenarios), f"{version}: scenario set mismatch", errors)
+        _require(len(scenarios) == len(expected_scenarios), f"{version}: duplicate scenario", errors)
 
         for entry in reports:
             if not isinstance(entry, dict):
@@ -256,7 +300,6 @@ def validate_manifest() -> int:
                 continue
             _validate_report(version, entry, report, errors)
 
-    _require(report_count == len(RELEASES) * len(SCENARIOS), f"expected {len(RELEASES) * len(SCENARIOS)} reports, found {report_count}", errors)
     if errors:
         raise ContractError("\n".join(f"- {error}" for error in errors))
     return report_count
@@ -321,7 +364,7 @@ def _archive_tag(repo: Path, tag: str, destination: Path) -> None:
         bundle.extractall(destination)
 
 
-def _scenario_arguments(version: str, scenario: str) -> list[str]:
+def _scenario_arguments(version: str, scenario: str, project: Path | None = None) -> list[str]:
     projects = ROOT / "tests" / "fixture-projects"
     if scenario == "exit-0-state-v1-unguarded":
         return ["doctor", str(projects / "state-v1"), "--json"]
@@ -344,54 +387,75 @@ def _scenario_arguments(version: str, scenario: str) -> list[str]:
             "--json",
             "--unknown",
         ]
+    if scenario in (MISSING_HEADING, RECOVERED_HEADING) and project is not None:
+        return ["doctor", str(project), "--require-version", version, "--strict", "--json"]
     raise ContractError(f"cannot recapture unknown scenario: {scenario}")
 
 
-def capture_command(script: Path, version: str, scenario: str) -> list[str]:
-    return [sys.executable, "-c", CAPTURE_WRAPPER, str(script), CAPTURE_DATE,
-            *_scenario_arguments(version, scenario)]
+def capture_report(
+    script: Path, version: str, scenario: str, project: Path | None = None,
+) -> tuple[int, dict[str, Any]]:
+    result = subprocess.run(
+        [sys.executable, "-I", "-S", "-B", "-X", "utf8", "-c", CAPTURE_WRAPPER, str(script),
+         CAPTURE_DATE, *_scenario_arguments(version, scenario, project)],
+        capture_output=True, text=True, encoding="utf-8", check=False, timeout=30,
+    )
+    if result.stderr:
+        raise ContractError(f"{version}/{scenario}: recapture wrote stderr: {result.stderr.strip()}")
+    try:
+        report = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise ContractError(f"{version}/{scenario}: recapture emitted invalid JSON") from exc
+    if report.get("root") is not None:
+        report["root"] = "<PROJECT_ROOT>"
+    return result.returncode, report
+
+
+def compare_reports(version: str, entries: list[dict[str, Any]], script: Path, temporary: Path) -> int:
+    errors: list[str] = []
+    baseline = ROOT / "tests/fixture-projects/state-v2"
+    project = temporary / "todo-heading"
+    for entry in entries:
+        scenario = entry["scenario"]
+        if scenario in (MISSING_HEADING, RECOVERED_HEADING):
+            if not project.exists():
+                shutil.copytree(baseline, project)
+            content = (baseline / TODO_PATH).read_text(encoding="utf-8")
+            if scenario == MISSING_HEADING:
+                content = content.replace("## Active Work\n", "", 1)
+            (project / TODO_PATH).write_text(content, encoding="utf-8")
+        code, observed = capture_report(script, version, scenario, project)
+        prefix = f"{version}/{scenario}"
+        _require(code == entry["exit_code"], f"{prefix}: recapture exit {code}, expected {entry['exit_code']}", errors)
+        expected = json.loads(_safe_fixture_path(entry["path"], errors).read_text(encoding="utf-8"))
+        _require(observed == expected, f"{prefix}: recapture differs from golden report", errors)
+    if errors:
+        raise ContractError("\n".join(f"- {error}" for error in errors))
+    return len(entries)
 
 
 def recapture_tagged_reports(repo: Path) -> int:
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     compared = 0
-    errors: list[str] = []
     with tempfile.TemporaryDirectory(prefix="sdad-packet-0-") as temporary:
         temp_root = Path(temporary)
         for version, release in manifest["releases"].items():
             engine_root = temp_root / f"engine-{version}"
             _archive_tag(repo, release["tag"], engine_root)
             script = engine_root / "scripts" / "sdad.py"
-            for entry in release["reports"]:
-                scenario = entry["scenario"]
-                result = subprocess.run(
-                    capture_command(script, version, scenario),
-                    text=True,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.PIPE,
-                    check=False,
-                )
-                prefix = f"{version}/{scenario}"
-                _require(
-                    result.returncode == entry["exit_code"],
-                    f"{prefix}: recapture exit {result.returncode}, expected {entry['exit_code']}",
-                    errors,
-                )
-                _require(result.stderr == "", f"{prefix}: recapture wrote stderr", errors)
-                try:
-                    observed = json.loads(result.stdout)
-                except json.JSONDecodeError as exc:
-                    errors.append(f"{prefix}: recapture emitted invalid JSON: {exc}")
-                    continue
-                if observed.get("root") is not None:
-                    observed["root"] = "<PROJECT_ROOT>"
-                expected_path = _safe_fixture_path(entry["path"], errors)
-                expected = json.loads(expected_path.read_text(encoding="utf-8"))
-                _require(observed == expected, f"{prefix}: recapture differs from golden report", errors)
-                compared += 1
-    if errors:
-        raise ContractError("\n".join(f"- {error}" for error in errors))
+            compared += compare_reports(version, release["reports"], script, temp_root)
     return compared
+
+
+def recapture_candidate(runtime: Path) -> int:
+    engine = probe_engine(runtime)
+    source = CANDIDATES.get(engine.doctor_version)
+    if source is None or engine.revision != source["commit"]:
+        raise ContractError("candidate runtime must match the pinned local source commit")
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    entries = manifest["candidates"][engine.doctor_version]["reports"]
+    with tempfile.TemporaryDirectory(prefix="sdad-candidate-") as temporary:
+        return compare_reports(engine.doctor_version, entries, runtime / "scripts/sdad.py", Path(temporary))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -406,6 +470,8 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Re-run all supported scenarios from git archives of the released tags.",
     )
+    parser.add_argument("--candidate-runtime", type=Path,
+                        help="Also recapture source-candidate reports from an authenticated engine root.")
     args = parser.parse_args(argv)
     if args.recapture and args.sdad_repo is None:
         parser.error("--recapture requires --sdad-repo")
@@ -418,7 +484,8 @@ def main(argv: list[str] | None = None) -> int:
             if args.recapture and args.sdad_repo is not None
             else 0
         )
-    except ContractError as exc:
+        candidate_count = recapture_candidate(args.candidate_runtime.resolve()) if args.candidate_runtime else 0
+    except (ContractError, InspectorError, subprocess.TimeoutExpired) as exc:
         print(f"SDAD compatibility contract FAILED:\n{exc}", file=sys.stderr)
         return 1
     suffix = ""
@@ -426,7 +493,9 @@ def main(argv: list[str] | None = None) -> int:
         suffix += " and local tag objects"
     if recaptured:
         suffix += f"; {recaptured} live tagged reports matched"
-    print(f"SDAD compatibility contract OK: {len(RELEASES)} releases, {count} normalized reports{suffix}.")
+    if candidate_count:
+        suffix += f"; {candidate_count} live candidate reports matched"
+    print(f"SDAD compatibility contract OK: {len(RELEASES)} releases, {len(CANDIDATES)} source candidate, {count} normalized reports{suffix}.")
     return 0
 
 

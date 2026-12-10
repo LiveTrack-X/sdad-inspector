@@ -6,6 +6,7 @@ import sys
 from collections.abc import Sequence
 
 from . import __version__
+from .engine import bundled_engine_root
 from .errors import InspectorError
 from .protocols import DEFAULT_PROTOCOL_ADAPTER_ID
 from .report import generate_static_report
@@ -23,7 +24,7 @@ def _parser() -> argparse.ArgumentParser:
     inspect = subcommands.add_parser("inspect", help="emit normalized snapshot JSON")
     inspect.add_argument("project_root", help="SDAD project root to inspect")
     inspect.add_argument(
-        "--sdad-checkout", required=True, help="clean released SDAD checkout or release archive"
+        "--sdad-checkout", default=bundled_engine_root(), help="override the bundled Doctor with an authenticated SDAD checkout"
     )
     inspect.add_argument("--timeout", type=float, default=30.0)
     inspect.add_argument(
@@ -36,7 +37,7 @@ def _parser() -> argparse.ArgumentParser:
     serve = subcommands.add_parser("serve", help="run the loopback browser application")
     serve.add_argument("project_root", help="SDAD project root to inspect")
     serve.add_argument(
-        "--sdad-checkout", required=True, help="clean released SDAD checkout or release archive"
+        "--sdad-checkout", default=bundled_engine_root(), help="override the bundled Doctor with an authenticated SDAD checkout"
     )
     serve.add_argument("--web-root", default="web/dist", help="built frontend directory")
     serve.add_argument("--port", type=int, default=0, help="loopback port; 0 chooses a free port")
@@ -49,7 +50,7 @@ def _parser() -> argparse.ArgumentParser:
     report = subcommands.add_parser("report", help="write an offline sanitized HTML report")
     report.add_argument("project_root", help="SDAD project root to inspect")
     report.add_argument(
-        "--sdad-checkout", required=True, help="clean released SDAD checkout or release archive"
+        "--sdad-checkout", default=bundled_engine_root(), help="override the bundled Doctor with an authenticated SDAD checkout"
     )
     report.add_argument("--output", required=True, help="HTML output outside the inspected project")
     report.add_argument("--redact-paths", action="store_true")
@@ -61,10 +62,10 @@ def _parser() -> argparse.ArgumentParser:
         help="explicitly installed protocol adapter ID",
     )
     desktop = subcommands.add_parser("desktop", help="run the optional native preview")
-    desktop.add_argument("project_root", help="SDAD project root to inspect")
+    desktop.add_argument("project_root", nargs="?", help="SDAD project root to inspect")
     desktop.add_argument(
         "--sdad-checkout",
-        help="clean released SDAD checkout; required in source mode",
+        help="override the bundled Doctor with an authenticated SDAD checkout",
     )
     desktop.add_argument("--web-root", help="built frontend directory")
     desktop.add_argument("--hidden", action="store_true", help=argparse.SUPPRESS)

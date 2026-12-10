@@ -7,7 +7,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from .engine import RELEASE_TREE_SHA256, EngineInfo, _release_tree_digest, probe_engine
+from .engine import RELEASE_TREE_SHA256, EngineInfo, _release_tree_digest, bundled_engine_root, probe_engine
 from .errors import PackageError
 
 
@@ -56,10 +56,10 @@ def _write_release_marker(destination: Path, engine: EngineInfo) -> None:
     marker = {
         "doctor_version": engine.doctor_version,
         "release_tag": engine.release_tag,
-        "peeled_commit": engine.revision,
         "source": engine.source,
         "tree_sha256": RELEASE_TREE_SHA256[engine.doctor_version],
     }
+    marker["peeled_commit" if engine.release_tag else "source_commit"] = engine.revision
     (destination / ".sdad-release.json").write_text(
         json.dumps(marker, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
@@ -124,7 +124,18 @@ def stage_release_engine(
         tempfile.mkdtemp(prefix=f".{destination.name}-", dir=destination.parent)
     )
     try:
-        _copy_release_tree(source, temporary)
+        if source_engine.trust == "pinned-commit":
+            # A full development checkout contains more than the shipped runtime.
+            # Copy its corresponding files and authenticate the staged digest.
+            runtime = bundled_engine_root()
+            for file in runtime.rglob("*"):
+                relative = file.relative_to(runtime)
+                if file.is_file() and (file.suffix == ".py" or relative.as_posix() == "LICENSE"):
+                    target = temporary / relative
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(source / relative, target)
+        else:
+            _copy_release_tree(source, temporary)
         _write_release_marker(temporary, source_engine)
         staged_engine = probe_engine(temporary)
         artifacts = _runtime_artifacts(temporary)

@@ -35,6 +35,8 @@ def prepare_report_snapshot(
 ) -> dict[str, Any]:
     prepared = json.loads(json.dumps(snapshot, ensure_ascii=False))
     if redact_evidence:
+        for finding in prepared["doctor"].get("findings", []):
+            finding.pop("evidence", None)
         prepared["evidence"] = {
             "doctor_report": {"redacted": True},
             "doctor_exit_code": snapshot["doctor"]["exit_code"],
@@ -139,7 +141,9 @@ def render_static_report(
         + "</span><code>"
         + _escape(item.get("path", ""))
         + (":" + _escape(item["line"]) if item.get("line") else "")
-        + "</code><p>"
+        + "</code>"
+        + ("<p><b>Evidence</b> " + _escape(item["evidence"]) + "</p>" if item.get("evidence") else "")
+        + "<p>"
         + _escape(item.get("remediation", ""))
         + "</p></li>"
         for item in doctor.get("findings", [])
@@ -148,7 +152,7 @@ def render_static_report(
     gates = "".join(
         '<li><span class="gate-square"></span><span>'
         + _escape(gate)
-        + "</span><strong>Stopped</strong></li>"
+        + "</span><strong>Declared</strong></li>"
         for gate in state.get("owner_gates", [])
     ) or '<li class="empty">No owner gate is declared.</li>'
     limitations = "".join(
@@ -206,7 +210,7 @@ def render_static_report(
       </dl></section>
     </div>
     <section class="doctor-summary {'passed' if doctor_passed else 'attention'}"><h2>Doctor Summary — {_escape(doctor_summary)}</h2><p class="doctor-note">{_escape(doctor_message)}</p>{diagnostic_message}<ul class="findings">{findings}</ul></section>
-    <section><h2>Stopped Owner Gates</h2><ul class="gates">{gates}</ul></section>
+    <section><h2>Declared owner gates</h2><ul class="gates">{gates}</ul></section>
     <section><h2>Declared Validation Commands — presented, not executed</h2><ol class="validations">{validations}</ol></section>
     <section><h2>Limitations</h2><ul class="limits">{limitations}</ul></section>
     <details><summary>Normalized snapshot (escaped JSON)</summary><pre>{raw_snapshot}</pre></details>

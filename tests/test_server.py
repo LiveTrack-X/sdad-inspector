@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from sdad_inspector.preferences import RecentProjectsStore
+from sdad_inspector.engine import bundled_engine_root, probe_engine
 from sdad_inspector.report import render_static_report
 from sdad_inspector.server import InspectorService, create_server
 
@@ -93,6 +94,32 @@ class LoopbackServerTests(WorkspaceCase):
         status, _, body = self.request("/api/corrections", token=self.token)
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(body)["drafts"], [{**draft, "revision": 1}])
+        self.assertEqual(tree_fingerprint(self.project), before)
+
+    def test_selected_instruction_audit_uses_the_engine_and_leaves_the_project_unchanged(self) -> None:
+        service = self.server.service
+        payload = {"project_root": str(service.project_root), "path": "AGENTS.md"}
+        endpoint = "/api/instruction-audit"
+        options = {"method": "POST", "token": self.token, "origin": True}
+        (self.project / "AGENTS.md").write_text("# Instructions\nAlways delegate every task.\n", encoding="utf-8")
+        before = tree_fingerprint(self.project)
+        self.assertEqual(self.request(endpoint, method="POST", payload=payload)[0], 403)
+        status, _, body = self.request(endpoint, **options, payload=payload)
+        self.assertEqual((status, json.loads(body)["error"]["code"]), (422, "unsupported_contract"))
+        service.engine = probe_engine(bundled_engine_root())
+        status, _, body = self.request(endpoint, **options, payload=payload)
+        self.assertEqual(status, 200, body)
+        report = json.loads(body)
+        self.assertIs(report["advisory_only"], True)
+        self.assertEqual(report["path"], "AGENTS.md")
+        self.assertEqual(report["finding_count"], 1)
+        self.assertEqual((report["findings"][0]["line"], report["findings"][0]["rule"]), (2, "forced-delegation"))
+        for change, error in (({"project_root": "different"}, "instruction_audit_project"),
+                              ({"path": "CLAUDE.md"}, "instruction_audit_missing"),
+                              ({"path": "../AGENTS.md"}, "instruction_audit_unavailable")):
+            with self.subTest(change=change):
+                status, _, body = self.request(endpoint, **options, payload={**payload, **change})
+                self.assertEqual((status, json.loads(body)["error"]["code"]), (422, error))
         self.assertEqual(tree_fingerprint(self.project), before)
 
     def test_correction_store_inside_inspected_root_is_rejected(self) -> None:

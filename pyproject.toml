@@ -22,6 +22,10 @@ sdad-inspector = "sdad_inspector.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["sdad_inspector*"]
+exclude = ["sdad_inspector.bundled_engine*"]
+
+[tool.setuptools.package-data]
+sdad_inspector = ["bundled_engine/.sdad-release.json", "bundled_engine/LICENSE", "bundled_engine/scripts/*.py", "bundled_engine/scripts/sdad_validator/*.py", "bundled_engine/scripts/sdad_validator/checks/*.py"]
 
 [tool.setuptools.dynamic]
 version = {attr = "sdad_inspector.version.__version__"}

@@ -19,7 +19,7 @@ const source = `${snapshot.protocol.todo_path}:5`;
 function fixture(s:Snapshot=snapshot,d:LiveDocuments=docs,visible=true,before='Build the live workspace.',targetSource=source) {
   return <I18nProvider><TargetCorrectionProvider snapshot={s} documents={d}>{visible && <TargetCorrection source={targetSource} before={before}/>}</TargetCorrectionProvider></I18nProvider>;
 }
-function open() {fireEvent.click(screen.getByText('Correct this item',{selector:'summary'}));}
+function open() {fireEvent.click(screen.getByText(targetCorrectionCopy.en.open,{selector:'summary'}));}
 function type(text='Keep the saved value after restart.') {fireEvent.change(screen.getByRole('textbox'),{target:{value:text}});}
 const changedDocs=(before='Build the live workspace.') => ({...docs,read_at:'2026-09-20T00:00:00Z',documents:docs.documents.map(d=>d.path===snapshot.protocol.todo_path?{...d,content:d.content?.replace('Build the live workspace.',before) + '\nUnrelated note.',sha256:'new-revision'}:d)});
 function previous() {
@@ -29,9 +29,20 @@ function previous() {
 }
 
 describe('source-targeted correction copy', () => {
+  it.each(['What would deploying this do?', 'Could you fix saving?'])('preserves the request %s without selecting an action from its wording', async request => {
+    render(fixture()); open(); type(request);
+    fireEvent.click(screen.getByRole('button', {name: targetCorrectionCopy.en.copy}));
+    expect(await screen.findByText(targetCorrectionCopy.en.copied)).toBeVisible();
+    const copied = vi.mocked(navigator.clipboard.writeText).mock.calls[0][0];
+    expect(copied).toContain(`Your request:\n${request}`);
+    expect(copied).toContain('without changing the project');
+    expect(copied).toContain('change only the named scope');
+    expect(copied).toContain('Release and deployment require their own authorization');
+    expect(fetch).not.toHaveBeenCalled();
+  });
   it('copies the selected item and source with project context and no fabricated request linkage',async () => {
     render(fixture());open();type();
-    fireEvent.click(screen.getByRole('button',{name:'Copy correction request'}));
+    fireEvent.click(screen.getByRole('button',{name:targetCorrectionCopy.en.copy}));
     expect(await screen.findByText('Copied · delivery unconfirmed')).toBeVisible();
     const text = vi.mocked(navigator.clipboard.writeText).mock.calls[0][0];
     for(const value of [source,snapshot.project.root,snapshot.state.active_packet!.id,'Build the live workspace.','Keep the saved value after restart.',docs.read_at]) expect(text).toContain(value);
@@ -54,7 +65,7 @@ describe('source-targeted correction copy', () => {
     const view=render(fixture());open();type();
     view.rerender(fixture(snapshot,changedDocs()));open();
     expect(screen.getByRole('textbox')).toHaveValue('');
-    expect(screen.getByRole('button',{name:'Copy correction request'})).toBeDisabled();
+    expect(screen.getByRole('button',{name:targetCorrectionCopy.en.copy})).toBeDisabled();
     const recovery=previous();
     expect(recovery.getByText('The selected item text is unchanged; other source content or its revision may have changed.')).toBeVisible();
     expect(recovery.getByText('Keep the saved value after restart.')).toBeVisible();
@@ -62,7 +73,7 @@ describe('source-targeted correction copy', () => {
     fireEvent.click(recovery.getByRole('button',{name:'Use this draft with the current source'}));
     expect(screen.getByRole('textbox')).toHaveValue('Keep the saved value after restart.');
     expect(navigator.clipboard.writeText).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button',{name:'Copy correction request'}));
+    fireEvent.click(screen.getByRole('button',{name:targetCorrectionCopy.en.copy}));
     await waitFor(()=>expect(navigator.clipboard.writeText).toHaveBeenCalledOnce());
     const copied=vi.mocked(navigator.clipboard.writeText).mock.calls[0][0];
     expect(copied).toContain('SHA-256: new-revision');
@@ -84,7 +95,7 @@ describe('source-targeted correction copy', () => {
     type('');
     fireEvent.click(recovery.getByRole('button',{name:'Use this draft with the current source'}));
     expect(screen.getByRole('textbox')).toHaveValue('Original correction.');
-    fireEvent.click(screen.getByRole('button',{name:'Copy correction request'}));
+    fireEvent.click(screen.getByRole('button',{name:targetCorrectionCopy.en.copy}));
     await waitFor(()=>expect(navigator.clipboard.writeText).toHaveBeenCalledOnce());
     const copied=vi.mocked(navigator.clipboard.writeText).mock.calls[0][0];
     expect(copied).toContain('Use a remote store.');
@@ -114,7 +125,7 @@ describe('source-targeted correction copy', () => {
     view.rerender(fixture(snapshot,shifted,true,'Build the live workspace.',movedSource));open();
     expect(screen.getByRole('textbox')).toHaveValue('');
     expect(screen.queryByRole('region',{name:'Previous draft'})).not.toBeInTheDocument();
-    expect(screen.getByRole('button',{name:'Copy correction request'})).toBeDisabled();
+    expect(screen.getByRole('button',{name:targetCorrectionCopy.en.copy})).toBeDisabled();
     fireEvent.click(screen.getByText('Other saved drafts in this document',{selector:'summary'}));
     const recovery=within(screen.getByRole('region',{name:'Other saved drafts in this document'}));
     fireEvent.click(recovery.getByText(/Previous draft 1/,{selector:'summary'}));
@@ -123,7 +134,7 @@ describe('source-targeted correction copy', () => {
     expect(recovery.getByText(/no correspondence is assumed/)).toBeVisible();
     expect(screen.getByRole('textbox')).toHaveValue('');
     fireEvent.click(recovery.getByRole('button',{name:'Use this draft with the current source'}));
-    fireEvent.click(screen.getByRole('button',{name:'Copy correction request'}));
+    fireEvent.click(screen.getByRole('button',{name:targetCorrectionCopy.en.copy}));
     await waitFor(()=>expect(navigator.clipboard.writeText).toHaveBeenCalledOnce());
     const copied=vi.mocked(navigator.clipboard.writeText).mock.calls[0][0];
     expect(copied).toContain(`Source: ${movedSource}`);
@@ -137,18 +148,18 @@ describe('source-targeted correction copy', () => {
     const recovery=previous();
     expect(recovery.getByText('Keep the saved value after restart.')).toBeVisible();
     expect(recovery.getByRole('button',{name:'Use this draft with the current source'})).toBeDisabled();
-    expect(screen.getByRole('button',{name:'Copy correction request'})).toBeDisabled();
+    expect(screen.getByRole('button',{name:targetCorrectionCopy.en.copy})).toBeDisabled();
     expect(fetch).not.toHaveBeenCalled();
   });
   it.each(['stale','other-project','missing','truncated'] as const)('blocks copy for %s evidence',kind => {
     const s=kind==='stale'?{...snapshot,inspection_status:'stale' as const}:snapshot;
     const d=kind==='other-project'?{...docs,project_root:'C:/other'}:kind==='missing'?{...docs,documents:[]}:kind==='truncated'?{...docs,documents:docs.documents.map(d=>({...d,truncated:true}))}:docs;
-    render(fixture(s,d));open();type();expect(screen.getByRole('button',{name:'Copy correction request'})).toBeDisabled();
+    render(fixture(s,d));open();type();expect(screen.getByRole('button',{name:targetCorrectionCopy.en.copy})).toBeDisabled();
     expect(navigator.clipboard.writeText).not.toHaveBeenCalled();
   });
   it('keeps failed clipboard text editable without a copied claim',async () => {
     vi.mocked(navigator.clipboard.writeText).mockRejectedValue(new Error('denied'));
-    render(fixture());open();type();fireEvent.click(screen.getByRole('button',{name:'Copy correction request'}));
+    render(fixture());open();type();fireEvent.click(screen.getByRole('button',{name:targetCorrectionCopy.en.copy}));
     expect(await screen.findByText('Copy failed. Your text is retained.')).toBeVisible();
     expect(screen.getByRole('textbox')).toHaveValue('Keep the saved value after restart.');
     expect(screen.queryByText('Copied · delivery unconfirmed')).not.toBeInTheDocument();
@@ -176,9 +187,9 @@ it('exposes request comparison immediately on Overview and connects the declared
   expect(within(panel).getByText('Preserve account preferences.',{selector:'p'})).toBeVisible();
   expect(within(panel).getByText('Save in this browser.')).toBeVisible();
   const objective=screen.getByRole('region',{name:snapshot.state.active_packet!.id});
-  fireEvent.click(within(objective).getByText('Correct this item',{selector:'summary'}));
+  fireEvent.click(within(objective).getByText(targetCorrectionCopy.en.open,{selector:'summary'}));
   fireEvent.change(within(objective).getByRole('textbox'),{target:{value:'Make the request comparison primary.'}});
-  fireEvent.click(within(objective).getByRole('button',{name:'Copy correction request'}));
+  fireEvent.click(within(objective).getByRole('button',{name:targetCorrectionCopy.en.copy}));
   await waitFor(()=>expect(navigator.clipboard.writeText).toHaveBeenCalledOnce());
   expect(vi.mocked(navigator.clipboard.writeText).mock.calls[0][0]).toContain('sdad-state.yaml#active_packet.objective');
 });

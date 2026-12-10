@@ -13,7 +13,7 @@ if str(ROOT) not in sys.path:
 
 from scripts.release_metadata import VERSION, windows_resource
 from sdad_inspector.desktop import resource_root
-from sdad_inspector.engine import probe_engine
+from sdad_inspector.engine import bundled_engine_root, probe_engine
 from sdad_inspector.packaging import stage_release_engine
 
 
@@ -32,7 +32,7 @@ def _tree_fingerprint(root: Path) -> str:
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Validate native preview contracts.")
-    parser.add_argument("--sdad-checkout", default=".runtime/sdad-v3.2.4")
+    parser.add_argument("--sdad-checkout", default=bundled_engine_root())
     return parser
 
 
@@ -61,8 +61,8 @@ def main() -> int:
         "portable-smoke",
         "actions/upload-artifact@v7",
         "actions/download-artifact@v8",
-        "python scripts/validate_browser_contract.py --sdad-checkout .ci/sdad-v3.2.4",
-        "python scripts/validate_static_report.py --sdad-checkout .ci/sdad-v3.2.4",
+        "python scripts/validate_browser_contract.py",
+        "python scripts/validate_static_report.py",
         "scripts/smoke_release_archive.py",
         "scripts/validate_windows_branding.py",
         "retention-days: 3",

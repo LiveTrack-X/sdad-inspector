@@ -198,6 +198,15 @@ class InspectorService:
                 raise InspectorError("The inspection changed; refresh before saving an observation.")
             return self._resume_store.apply(snapshot, action)
 
+    def instruction_audit(self, payload: dict[str, Any]) -> dict[str, Any]:
+        from .instruction_audit import AuditProjectChangedError, audit_instruction
+
+        with self._operation_lock:
+            root = self.project_root
+            if payload.get("project_root") != str(root):
+                raise AuditProjectChangedError("The selected project changed. Reopen the instruction audit.")
+            return audit_instruction(root, self.engine, self.protocol_adapter, payload.get("path"), timeout=min(self.timeout, 10))
+
     def document_page(self, payload: dict[str, Any]) -> dict[str, Any]:
         from .document_pages import DocumentPageError, read_document_page
 
@@ -645,6 +654,9 @@ class InspectorRequestHandler(BaseHTTPRequestHandler):
         if payload is None:
             return
         try:
+            if path == "/api/instruction-audit":
+                self._send_json(HTTPStatus.OK, self.server.service.instruction_audit(payload))
+                return
             if path == "/api/documents/page":
                 self._send_json(HTTPStatus.OK, self.server.service.document_page(payload))
                 return

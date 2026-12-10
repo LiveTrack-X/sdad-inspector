@@ -14,7 +14,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.release_metadata import VERSION, windows_resource
-from sdad_inspector.engine import RELEASE_TREE_SHA256, probe_engine
+from sdad_inspector.engine import RELEASE_TREE_SHA256, bundled_engine_root, probe_engine
 from sdad_inspector.errors import InspectorError, PackageError
 from sdad_inspector.packaging import stage_release_engine
 
@@ -101,7 +101,7 @@ def check_prerequisites(checkout: str | Path) -> dict[str, object]:
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Build an unsigned SDAD Inspector preview.")
-    parser.add_argument("--sdad-checkout", required=True)
+    parser.add_argument("--sdad-checkout", default=bundled_engine_root())
     parser.add_argument("--output-root", default="build/native")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--skip-frontend", action="store_true")
@@ -124,8 +124,7 @@ def main() -> int:
             _run([npm, "--prefix", "web", "run", "build"])
 
         output_root = (ROOT / arguments.output_root).resolve(strict=False)
-        version = str(evidence["release_tag"]).removeprefix("v")
-        stage_name = f"sdad-engine-{version}-{RELEASE_TREE_SHA256[version][:12]}"
+        stage_name = f"sdad-engine-{VERSION}-{RELEASE_TREE_SHA256[VERSION][:12]}"
         stage = stage_release_engine(
             arguments.sdad_checkout,
             output_root / stage_name,
