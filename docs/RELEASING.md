@@ -1,9 +1,14 @@
 # Maintaining a release candidate
 
-Current published release: [Inspector **3.2.4**](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.2.4),
-with default bundled SDAD **3.2.4**. Historical Inspector **0.0.5** bundles SDAD
-**3.2.3**; its tag, archives and release notes remain unchanged. Read the
-[versioning policy](VERSIONING.md) before preparing a paired release.
+[Inspector 3.3.0](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.0)
+bundles SDAD Protocol 3.3.0. Earlier Inspector releases retain their original
+archives and Protocol versions. See the [versioning policy](VERSIONING.md) before
+preparing a paired release.
+
+For 3.3.0, the [candidate build and smoke tests](https://github.com/LiveTrack-X/sdad-inspector/actions/runs/48535746740)
+record the three platform archives from commit `68b3da4`. The
+[publication and public download tests](https://github.com/LiveTrack-X/sdad-inspector/actions/runs/48536827203)
+verified the published hashes and launched each platform's downloaded executable.
 
 `sdad_inspector/version.py` is the current Inspector version authority. Setuptools,
 the runtime, release checks and CI outputs derive their values from it. To prepare
@@ -51,6 +56,11 @@ be reported separately, never as a successfully published pair.
    the archives/checksums/candidate manifest, uploads without replacement, then
    publishes the draft. Existing Releases are refused; no automatic approval,
    tag movement, release overwrite, or signing claim is introduced.
+
+6. After publication, the Windows, macOS and Linux jobs download their exact
+   archives and `SHA256SUMS` from the public release. They verify the downloaded
+   archive, extract its single executable and run the receipt smoke against it.
+   Record the job results before updating published download guides.
 
 The promoted release has five assets: three platform archives, `SHA256SUMS`, and
 the additional `candidate-manifest.json` provenance record. The updater selects

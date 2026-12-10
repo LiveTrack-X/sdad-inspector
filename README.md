@@ -6,9 +6,9 @@
 
 <!-- inspector-source-version -->Source version: `v3.3.0`<!-- /inspector-source-version -->
 
-The unpublished 3.3.0 source candidate shows the exact missing TODO heading in Doctor. In Rule 5, select an installed agent instruction file for an optional, read-only wording review. Suggestions leave project files and owner approvals untouched. [3.3.0 candidate notes](docs/releases/v3.3.0.md)
+Inspector 3.3.0 shows the exact missing TODO heading in Doctor. In Rule 5, select an installed agent instruction file for an optional, read-only wording review. Suggestions leave project files and owner approvals untouched. [3.3.0 release notes](docs/releases/v3.3.0.md)
 
-**Published release:** Inspector `3.2.4` bundles SDAD Protocol `3.2.4`. The download instructions below describe this release. Historical Inspector `0.0.5` and its bundled SDAD `3.2.3` remain unchanged. See the [versioning policy](docs/VERSIONING.md) and [3.2.4 release notes](docs/releases/v3.2.4.md).
+**Published release:** Inspector `3.3.0` bundles SDAD Protocol `3.3.0`. The download instructions below describe this release. Historical Inspector `0.0.5` and its bundled SDAD `3.2.3` remain unchanged. See the [versioning policy](docs/VERSIONING.md) and [3.3.0 release notes](docs/releases/v3.3.0.md).
 
 [![Cross-platform checks](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml/badge.svg)](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml)
 [![Latest release](https://img.shields.io/github/v/release/LiveTrack-X/sdad-inspector?label=release)](https://github.com/LiveTrack-X/sdad-inspector/releases/latest)
@@ -27,13 +27,13 @@ files. Preferences, saved comparison metadata and correction drafts use
 Inspector-owned app data. The product updater also replaces the portable
 Inspector executable being updated.
 
-> **3.2.4 is a regular GitHub Release, but remains unsigned.** It is not an
+> **3.3.0 is a regular GitHub Release, but remains unsigned.** It is not an
 > installer and has no code signing or notarization. Your operating system may
 > warn or block it. Verify `SHA256SUMS` before running it. If your organization
 > does not allow unsigned software, do not bypass that policy; use the source
 > workflow instead.
 
-> **Release/source note:** `v3.2.4` is built from the matching immutable tag.
+> **Release/source note:** `v3.3.0` promotes the archives built and tested on the commit identified by the immutable tag.
 > The release archives, checksums, and attestations are produced only after the
 > tagged Windows, macOS, and Linux jobs pass.
 
@@ -41,9 +41,9 @@ Inspector executable being updated.
 
 You do not need to install Python or Node.js on the destination computer. Every
 archive contains exactly one **single portable executable** with the runtime,
-UI, and authenticated SDAD 3.2.4 engine embedded.
+UI, and authenticated SDAD 3.3.0 engine embedded.
 
-1. Open the [`v3.2.4` release](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.2.4).
+1. Open the [`v3.3.0` release](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.0).
 2. Download the archive for your machine and `SHA256SUMS`.
 3. Verify the archive hash using the command below.
 4. Extract and run the only executable in the archive.
@@ -51,9 +51,9 @@ UI, and authenticated SDAD 3.2.4 engine embedded.
 
 | Computer | Download | Executable inside |
 | --- | --- | --- |
-| Windows x64 | `SDAD-Inspector-3.2.4-windows-x64.zip` | `SDAD-Inspector.exe` |
-| macOS Apple Silicon | `SDAD-Inspector-3.2.4-macos-arm64.tar.gz` | `SDAD-Inspector` |
-| Linux x64 | `SDAD-Inspector-3.2.4-linux-x64.tar.gz` | `SDAD-Inspector` |
+| Windows x64 | [`SDAD-Inspector-3.3.0-windows-x64.zip`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.0/SDAD-Inspector-3.3.0-windows-x64.zip) | `SDAD-Inspector.exe` |
+| macOS Apple Silicon | [`SDAD-Inspector-3.3.0-macos-arm64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.0/SDAD-Inspector-3.3.0-macos-arm64.tar.gz) | `SDAD-Inspector` |
+| Linux x64 | [`SDAD-Inspector-3.3.0-linux-x64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.0/SDAD-Inspector-3.3.0-linux-x64.tar.gz) | `SDAD-Inspector` |
 
 Do not assume that an architecture missing from this table, such as Intel macOS,
 is covered by the published evidence. Source execution may work, but that is not
@@ -64,7 +64,7 @@ the same claim as a released and smoke-tested portable asset.
 Windows PowerShell, with the archive and `SHA256SUMS` in the same folder:
 
 ```powershell
-$archive = Get-Item .\SDAD-Inspector-3.2.4-windows-x64.zip
+$archive = Get-Item .\SDAD-Inspector-3.3.0-windows-x64.zip
 $expected = (Select-String .\SHA256SUMS -Pattern $archive.Name).Line.Split()[0]
 $actual = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLower()
 $actual -eq $expected
@@ -151,7 +151,7 @@ Inspector can attach to a product repository that follows
 has `sdad-state.yaml` at its root. It is not limited to inspecting the SDAD
 framework repository itself.
 
-| Contract | 3.3.0 source candidate |
+| Contract | 3.3.0 |
 | --- | --- |
 | Bundled runtime | SDAD Protocol `3.3.0`, release commit `27384dc` |
 | Built-in protocol adapter | `official-sdad-3` |
@@ -269,7 +269,7 @@ The current CPython 3.12 one-file release does not need an adjacent `_internal`
 folder.
 
 1. Do not mix an old launcher or `_internal` folder with the current release.
-2. Download the official `v3.2.4` asset into a new folder.
+2. Download the official `v3.3.0` asset into a new folder.
 3. Verify `SHA256SUMS`.
 4. Extract and run the archive's only executable.
 
@@ -278,16 +278,16 @@ shortcut points to an old copy.
 
 ### Windows Explorer still shows the old Python icon
 
-The v3.2.4 EXE embeds the SDAD Inspector icon and product metadata. Explorer can
+The v3.3.0 EXE embeds the SDAD Inspector icon and product metadata. Explorer can
 cache icons by full path, so manually replacing a different
 `SDAD-Inspector.exe` at the same location may leave old artwork visible before
 the first launch.
 
-1. Run v3.2.4 once. Normal frozen Windows startup notifies the shell about the
+1. Run v3.3.0 once. Normal frozen Windows startup notifies the shell about the
    exact running EXE path and refreshes icon associations.
 2. Select the desktop and press <kbd>F5</kbd>.
 3. Open **Properties → Details** and confirm product name `SDAD Inspector` and
-   product version `3.2.4`.
+   product version `3.3.0`.
 4. For a pre-launch comparison, extract the release into a new folder whose path
    has no previous icon-cache history.
 
@@ -378,7 +378,7 @@ update is separate from engine acquisition and project migration.
   verbatim repository-evidence boundary
 - [`docs/VERSIONING.md`](docs/VERSIONING.md) — shared release numbers, distinct
   product/engine identities, and publication boundaries
-- [`docs/releases/v3.2.4.md`](docs/releases/v3.2.4.md) — current published release
+- [`docs/releases/v3.3.0.md`](docs/releases/v3.3.0.md) — current published release
 - [`docs/releases/v0.0.5.md`](docs/releases/v0.0.5.md) — previous published release scope,
   startup, localization, display preferences, update cleanup, and limitations
 - [`docs/releases/v0.0.2.md`](docs/releases/v0.0.2.md) — icon and evidence patch
@@ -416,13 +416,13 @@ macOS, and Linux candidates. A separate clean runner downloads each archive,
 checks its single member, and launches it again. These short-lived CI artifacts
 are not releases.
 
-For the next authorized release, the tag workflow promotes the exact same-commit
+The tag workflow promotes the exact same-commit
 main candidate, verifies its version and archive hashes, and repeats downloaded
 portable smokes without rebuilding. It publishes the three archives,
 `SHA256SUMS`, and a candidate provenance manifest with GitHub attestations only
 after all gates pass. Existing tags and Releases are never replaced. See
 [release maintenance](docs/RELEASING.md) for the version authority, retention and
-retry rules. Consult the published `v3.2.4` release and candidate manifest for
+retry rules. Consult the published `v3.3.0` release and candidate manifest for
 its exact hosted results; `v0.0.5` artifacts and historical results remain unchanged.
 
 ## Current limitations

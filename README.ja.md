@@ -6,9 +6,9 @@
 
 <!-- inspector-source-version -->Source version: `v3.3.0`<!-- /inspector-source-version -->
 
-未公開の 3.3.0 ソース候補では、Doctor が TODO に足りない見出しを明示します。Rule 5 で開いているプロジェクトのエージェント指示ファイルを一つ選ぶと、見直せる表現と行番号を確認できます。この検査は読み取り専用で、提案の採用と保護対象の操作の承認は所有者が判断します。[3.3.0 候補版の変更点](docs/releases/v3.3.0.md)
+Inspector 3.3.0 では、Doctor が TODO に足りない見出しを明示します。Rule 5 で開いているプロジェクトのエージェント指示ファイルを一つ選ぶと、見直せる表現と行番号を確認できます。この検査は読み取り専用で、提案の採用と保護対象の操作の承認は所有者が判断します。[3.3.0 の変更点](docs/releases/v3.3.0.md)
 
-**公開リリース:** Inspector `3.2.4` は SDAD Protocol `3.2.4` を含みます。以下はこのリリースのダウンロード手順です。過去の Inspector `0.0.5` と内蔵 SDAD `3.2.3` は変更しません。[バージョン運用規則](docs/VERSIONING.md)と [3.2.4 リリースノート](docs/releases/v3.2.4.md)を参照してください。
+**公開リリース:** Inspector `3.3.0` は SDAD Protocol `3.3.0` を含みます。以下はこのリリースのダウンロード手順です。過去の Inspector `0.0.5` と内蔵 SDAD `3.2.3` は変更しません。[バージョン運用規則](docs/VERSIONING.md)と [3.3.0 リリースノート](docs/releases/v3.3.0.md)を参照してください。
 
 [![Cross-platform checks](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml/badge.svg)](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml)
 [![Latest release](https://img.shields.io/github/v/release/LiveTrack-X/sdad-inspector?label=release)](https://github.com/LiveTrack-X/sdad-inspector/releases/latest)
@@ -24,22 +24,22 @@ SDAD Inspector は、SDAD リポジトリの「いま」を一つの画面で確
 しません。設定、比較メタデータ、訂正下書きは Inspector 専用のアプリデータに保存
 され、製品更新時にはポータブル実行ファイルも置き換えられます。
 
-> **3.2.4 は通常の GitHub Release ですが、未署名です。** インストーラーでは
+> **3.3.0 は通常の GitHub Release ですが、未署名です。** インストーラーでは
 > なく、コード署名と notarization はありません。実行前に `SHA256SUMS` を確認
 > してください。組織のポリシーが未署名ソフトウェアを禁止する場合は、保護を
 > 回避せず、ソースから実行してください。
 
-> **リリースとソース:** `v3.2.4` の実行ファイルは同じ immutable タグから
-> ビルドされます。Windows、macOS、Linux のタグ検証がすべて成功した後にのみ、
+> **リリースとソース:** `v3.3.0` では、immutable タグと同一のコミットでビルド・検証した
+> アーカイブを公開します。Windows、macOS、Linux のタグ検証がすべて成功した後にのみ、
 > アーカイブ、チェックサム、attestation を公開します。
 
 ## 3 分で始める
 
 配布先のコンピューターに Python や Node.js をインストールする必要はありません。
-各アーカイブには、ランタイム、UI、認証済み SDAD 3.2.4 エンジンを含む
+各アーカイブには、ランタイム、UI、認証済み SDAD 3.3.0 エンジンを含む
 **single portable executable** が一つだけ入っています。
 
-1. [`v3.2.4` Release](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.2.4) を開きます。
+1. [`v3.3.0` Release](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.0) を開きます。
 2. 自分の環境用アーカイブと `SHA256SUMS` をダウンロードします。
 3. 下記のコマンドで SHA-256 を確認します。
 4. 展開して、唯一の実行ファイルを起動します。
@@ -47,9 +47,9 @@ SDAD Inspector は、SDAD リポジトリの「いま」を一つの画面で確
 
 | 環境 | ダウンロード | アーカイブ内の実行ファイル |
 | --- | --- | --- |
-| Windows x64 | `SDAD-Inspector-3.2.4-windows-x64.zip` | `SDAD-Inspector.exe` |
-| macOS Apple Silicon | `SDAD-Inspector-3.2.4-macos-arm64.tar.gz` | `SDAD-Inspector` |
-| Linux x64 | `SDAD-Inspector-3.2.4-linux-x64.tar.gz` | `SDAD-Inspector` |
+| Windows x64 | [`SDAD-Inspector-3.3.0-windows-x64.zip`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.0/SDAD-Inspector-3.3.0-windows-x64.zip) | `SDAD-Inspector.exe` |
+| macOS Apple Silicon | [`SDAD-Inspector-3.3.0-macos-arm64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.0/SDAD-Inspector-3.3.0-macos-arm64.tar.gz) | `SDAD-Inspector` |
+| Linux x64 | [`SDAD-Inspector-3.3.0-linux-x64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.0/SDAD-Inspector-3.3.0-linux-x64.tar.gz) | `SDAD-Inspector` |
 
 Intel Mac など表にないアーキテクチャは、公開アセットとして検証済みとは主張
 しません。ソース実行が可能でも、配布アセットのビルドとスモークテストの証拠とは
@@ -60,7 +60,7 @@ Intel Mac など表にないアーキテクチャは、公開アセットとし�
 Windows PowerShell:
 
 ```powershell
-$archive = Get-Item .\SDAD-Inspector-3.2.4-windows-x64.zip
+$archive = Get-Item .\SDAD-Inspector-3.3.0-windows-x64.zip
 $expected = (Select-String .\SHA256SUMS -Pattern $archive.Name).Line.Split()[0]
 $actual = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLower()
 $actual -eq $expected
@@ -125,7 +125,7 @@ fixture を使用しています。上部の言語メニューでは English、�
 
 3.3.0 のソースには認証済みの Doctor が含まれます。旧版との比較では、ソースの検査コマンドに `--sdad-checkout /path/to/checkout` を付け、認証済みの 3.2.1～3.2.4 を指定できます。実際に使用した版はスナップショットに記録されます。
 
-| 契約 | 3.3.0 ソース候補 |
+| 契約 | 3.3.0 |
 | --- | --- |
 | 内蔵エンジン | SDAD Protocol `3.3.0`、リリースコミット `27384dc` |
 | 既定アダプター | `official-sdad-3` |
@@ -197,7 +197,7 @@ Windows リソースと README の管理対象ソースバージョン行だけ�
 で整合性を確認します。公開済みダウンロード URL と過去のリリースノートは
 書き換えません。番号の共通化と各製品の公開条件は[バージョン運用規則](docs/VERSIONING.md)に記載します。
 
-次の承認済みリリースでは、タグと同じコミットの `main` 候補を選択し、バージョンと
+リリース時には、タグと同じコミットの `main` 候補を選択し、バージョンと
 アーカイブのハッシュを確認して、ダウンロード後の 3 OS スモークを再実行します。
 実行ファイルは再ビルドせず、3 個のアーカイブ、`SHA256SUMS`、候補の出所を示す
 manifest の計 5 資産を attestation とともに公開します。既存のタグや Release は
@@ -205,7 +205,7 @@ manifest の計 5 資産を attestation とともに公開します。既存の�
 [リリース保守手順](docs/RELEASING.md)と[プラットフォーム契約](docs/CROSS_PLATFORM.md)
 を参照してください。
 
-正確なホスト検証結果は、公開済み `v3.2.4` リリースと候補 manifest で確認できます。
+正確なホスト検証結果は、公開済み `v3.3.0` リリースと候補 manifest で確認できます。
 公開済み `v0.0.5` のアーカイブや過去の検証結果は変更しません。
 
 ## 制限

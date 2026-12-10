@@ -6,9 +6,9 @@
 
 <!-- inspector-source-version -->Source version: `v3.3.0`<!-- /inspector-source-version -->
 
-尚未发布的 3.3.0 源码候选版会在 Doctor 中显示 TODO 缺失的具体标题。在 Rule 5 中选择当前项目的一份代理指令文件，即可查看建议调整的表述及其行号。审查为只读操作，是否采纳建议及是否批准受保护操作均由所有者决定。[3.3.0 候选版说明](docs/releases/v3.3.0.md)
+Inspector 3.3.0 会在 Doctor 中显示 TODO 缺失的具体标题。在 Rule 5 中选择当前项目的一份代理指令文件，即可查看建议调整的表述及其行号。审查为只读操作，是否采纳建议及是否批准受保护操作均由所有者决定。[3.3.0 发布说明](docs/releases/v3.3.0.md)
 
-**公开版本：** Inspector `3.2.4` 内置 SDAD Protocol `3.2.4`。以下下载说明针对该版本。历史 Inspector `0.0.5` 及内置 SDAD `3.2.3` 保持不变。请参阅[版本管理规则](docs/VERSIONING.md)及 [3.2.4 发布说明](docs/releases/v3.2.4.md)。
+**公开版本：** Inspector `3.3.0` 内置 SDAD Protocol `3.3.0`。以下下载说明针对该版本。历史 Inspector `0.0.5` 及内置 SDAD `3.2.3` 保持不变。请参阅[版本管理规则](docs/VERSIONING.md)及 [3.3.0 发布说明](docs/releases/v3.3.0.md)。
 
 [![Cross-platform checks](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml/badge.svg)](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml)
 [![Latest release](https://img.shields.io/github/v/release/LiveTrack-X/sdad-inspector?label=release)](https://github.com/LiveTrack-X/sdad-inspector/releases/latest)
@@ -23,20 +23,20 @@ SDAD Inspector 是一个本地桌面查看器，用来在一个界面中了解 S
 SPEC、state、TODO 或 findings。设置、比较元数据及纠正草稿保存在 Inspector 专用
 应用数据中，产品更新时也会替换便携式可执行文件。
 
-> **3.2.4 是正式 GitHub Release，但仍未签名。** 它不是安装程序，也没有代码
+> **3.3.0 是正式 GitHub Release，但仍未签名。** 它不是安装程序，也没有代码
 > 签名或公证。运行前请核对 `SHA256SUMS`。如果组织策略不允许未签名软件，请不要
 > 绕过系统保护，应改用源码运行方式。
 
-> **发布版与源码：** `v3.2.4` 可执行文件由同一个 immutable 标签构建。只有
+> **发布版与源码：** `v3.3.0` 发布的是在 immutable 标签对应的同一提交上构建和验证的压缩包。只有
 > Windows、macOS 和 Linux 的标签验证全部通过后，才会发布压缩包、校验和与
 > attestation。
 
 ## 三分钟开始使用
 
 目标电脑无需安装 Python 或 Node.js。每个压缩包只包含一个 **single portable
-executable**，其中已经嵌入运行时、UI 和经过认证的 SDAD 3.2.4 引擎。
+executable**，其中已经嵌入运行时、UI 和经过认证的 SDAD 3.3.0 引擎。
 
-1. 打开 [`v3.2.4` Release](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.2.4)。
+1. 打开 [`v3.3.0` Release](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.0)。
 2. 下载适合当前电脑的压缩包和 `SHA256SUMS`。
 3. 使用下面的命令验证 SHA-256。
 4. 解压并运行其中唯一的可执行文件。
@@ -44,9 +44,9 @@ executable**，其中已经嵌入运行时、UI 和经过认证的 SDAD 3.2.4 �
 
 | 电脑 | 下载文件 | 压缩包内的可执行文件 |
 | --- | --- | --- |
-| Windows x64 | `SDAD-Inspector-3.2.4-windows-x64.zip` | `SDAD-Inspector.exe` |
-| macOS Apple Silicon | `SDAD-Inspector-3.2.4-macos-arm64.tar.gz` | `SDAD-Inspector` |
-| Linux x64 | `SDAD-Inspector-3.2.4-linux-x64.tar.gz` | `SDAD-Inspector` |
+| Windows x64 | [`SDAD-Inspector-3.3.0-windows-x64.zip`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.0/SDAD-Inspector-3.3.0-windows-x64.zip) | `SDAD-Inspector.exe` |
+| macOS Apple Silicon | [`SDAD-Inspector-3.3.0-macos-arm64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.0/SDAD-Inspector-3.3.0-macos-arm64.tar.gz) | `SDAD-Inspector` |
+| Linux x64 | [`SDAD-Inspector-3.3.0-linux-x64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.0/SDAD-Inspector-3.3.0-linux-x64.tar.gz) | `SDAD-Inspector` |
 
 不要把表格以外的架构（例如 Intel Mac）视为已经通过公开发布验证。源码可能可以
 运行，但这不等同于便携式发布资产已经完成构建和冒烟测试。
@@ -56,7 +56,7 @@ executable**，其中已经嵌入运行时、UI 和经过认证的 SDAD 3.2.4 �
 Windows PowerShell：
 
 ```powershell
-$archive = Get-Item .\SDAD-Inspector-3.2.4-windows-x64.zip
+$archive = Get-Item .\SDAD-Inspector-3.3.0-windows-x64.zip
 $expected = (Select-String .\SHA256SUMS -Pattern $archive.Name).Line.Split()[0]
 $actual = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLower()
 $actual -eq $expected
@@ -118,7 +118,7 @@ TODO 同时带有 `[current]` 和有效 `[phase:…]` 时，界面才突出当�
 
 3.3.0 源码内置经过验证的 Doctor。若要与旧版比较，可在源码检查命令中添加 `--sdad-checkout /path/to/checkout`，指定经过验证的 3.2.1 至 3.2.4 检出目录。快照会记录实际使用的引擎版本。
 
-| 契约 | 3.3.0 源码候选版 |
+| 契约 | 3.3.0 |
 | --- | --- |
 | 内置引擎 | SDAD Protocol `3.3.0`，发布提交 `27384dc` |
 | 默认适配器 | `official-sdad-3` |
@@ -184,13 +184,13 @@ python scripts/validate_native_contract.py
 源码版本行，并使用 `--check` 检查一致性。已发布的下载链接和历史说明不会被改写。
 共同版本号与各产品独立的发布条件见[版本管理规则](docs/VERSIONING.md)。
 
-下一次获准发布时，标签工作流会选择与标签提交完全一致的 `main` 验证候选，检查
+发布时，标签工作流会选择与标签提交完全一致的 `main` 验证候选，检查
 版本和压缩包哈希，并再次执行三个平台的下载后启动检查。程序不会重新构建；
 发布内容为三个平台压缩包、`SHA256SUMS` 和记录候选来源的 manifest，共五个资产，
 并附有 attestation。已有标签和 Release 不会被替换。候选保存三天，详细流程见
 [发布维护说明](docs/RELEASING.md)及[跨平台契约](docs/CROSS_PLATFORM.md)。
 
-确切的托管验证结果可在公开的 `v3.2.4` Release 和候选 manifest 中核对。历史 `v0.0.5` 压缩包
+确切的托管验证结果可在公开的 `v3.3.0` Release 和候选 manifest 中核对。历史 `v0.0.5` 压缩包
 及其历史验证结果保持不变。
 
 ## 当前限制
