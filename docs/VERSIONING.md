@@ -72,11 +72,17 @@ otherwise defer the unfinished partner without inventing a completed pair.
 
 ## Update and compatibility limits
 
-The product updater compares product versions; published 3.3.0 is newer than
-3.2.4 and 0.0.5. It must still verify the exact platform asset and digest
-before replacement. A candidate version or passing unit test is not proof of an
-end-to-end published update. The new executable carries its declared embedded
-engine; no separate automatic engine acquisition or project migration is added.
+On December 11, 2026, the published Windows x64 Inspector 3.2.4 downloaded and
+verified the 3.3.0 release through its in-app updater. Selecting **Restart and
+update** closed 3.2.4 and automatically reopened the same project in a new
+3.3.0 process at the original executable path. The installed executable matched
+the SHA-256 of the executable inside the public 3.3.0 ZIP. The bundled Doctor
+reported 3.3.0, and the project's files and directories were unchanged.
+
+The updater verifies the asset for the running platform before replacement.
+The new executable carries its own bundled engine. The Windows check above
+covers the in-app upgrade. The release workflow also downloaded and ran the
+published archives on Windows, macOS and Linux. [Public download checks](https://github.com/LiveTrack-X/sdad-inspector/actions/runs/48536827203)
 
 Continue to distinguish product version, actual engine version, state schema,
 Doctor report schema, Inspector snapshot schema, command result and user
