@@ -8,9 +8,9 @@ repository, artifact, schema or verification result.
 
 | Item | Current fact |
 | --- | --- |
-| Default engine in Inspector 3.3.1 source candidate | SDAD Protocol 3.3.1, authenticated runtime files from released tag `v3.3.1` at `0a757cf049414d52655e2b8ba3361a231cf6232f` |
-| Published Inspector | [3.3.0](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.0) with SDAD Protocol 3.3.0 |
-| Previous Inspector release | [3.2.4](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.2.4) with SDAD Protocol 3.2.4 |
+| Default engine in Inspector 3.3.1 | SDAD Protocol 3.3.1, authenticated runtime files from released tag `v3.3.1` at `0a757cf049414d52655e2b8ba3361a231cf6232f` |
+| Published Inspector | [3.3.1](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1) with SDAD Protocol 3.3.1 |
+| Previous Inspector release | [3.3.0](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.0) with SDAD Protocol 3.3.0 |
 | Historical releases | Original tags, assets, checksums, notes and results stay unchanged |
 | Explicit source-mode engine selection | Authenticated releases 3.2.1–3.2.4, 3.3.0 and 3.3.1 |
 | State / Doctor report / Inspector snapshot schemas | State 1–2, report 1–2, snapshot 2; no migration introduced |

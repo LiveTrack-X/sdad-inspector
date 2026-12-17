@@ -9,7 +9,7 @@ loopback service, the native shell, and product-update verification. React/Vite
 produces one static frontend. pywebview opens that same authenticated loopback
 URL in a native window. PyInstaller produces an unsigned one-file executable
 with CPython 3.12, the web bundle, and an authenticated SDAD engine embedded.
-Published Inspector 3.3.0 bundles authenticated SDAD 3.3.0.
+Published Inspector 3.3.1 bundles authenticated SDAD 3.3.1.
 Historical Inspector 0.0.5 embeds SDAD 3.2.3; its artifacts remain unchanged.
 
 Both the isolated source reader and the packaged interpreter explicitly enable
@@ -30,9 +30,9 @@ authenticated loopback routes; source/browser mode reports it as unsupported.
 
 | Platform | UI engine | GitHub runner | Release asset |
 | --- | --- | --- | --- |
-| Windows x64 | Edge Chromium / WebView2 | `windows-latest` | `SDAD-Inspector-3.3.0-windows-x64.zip` |
-| macOS arm64 | Cocoa / WKWebView | `macos-latest` | `SDAD-Inspector-3.3.0-macos-arm64.tar.gz` |
-| Linux x64 | Qt WebEngine; Xvfb in CI | `ubuntu-latest` | `SDAD-Inspector-3.3.0-linux-x64.tar.gz` |
+| Windows x64 | Edge Chromium / WebView2 | `windows-latest` | `SDAD-Inspector-3.3.1-windows-x64.zip` |
+| macOS arm64 | Cocoa / WKWebView | `macos-latest` | `SDAD-Inspector-3.3.1-macos-arm64.tar.gz` |
+| Linux x64 | Qt WebEngine; Xvfb in CI | `ubuntu-latest` | `SDAD-Inspector-3.3.1-linux-x64.tar.gz` |
 
 The table names exact build targets, not every machine supported by the
 operating-system family. pywebview's platform dependencies are documented in
@@ -45,7 +45,7 @@ its [installation guide](https://pywebview.flowrl.com/guide/installation) and
    The engine version must match the Inspector product version for a native
    build. Older supported engines remain available for source inspection.
 2. Reuse an existing stage only if it passes authentication for that engine.
-   Otherwise, for 3.3.0, copy the Python files and LICENSE listed by the bundled
+   Otherwise, for 3.3.x, copy the Python files and LICENSE listed by the bundled
    runtime, write the release marker and verify the staged content again.
 3. Build the frontend and bundle it, the staged engine, pywebview, and the
    generated platform icon with official CPython 3.12.

@@ -6,8 +6,6 @@
 
 <!-- inspector-source-version -->Source version: `v3.3.1`<!-- /inspector-source-version -->
 
-> **소스 후보 `v3.3.1`:** 현재 소스는 공식 릴리스된 SDAD Protocol `3.3.1`(`0a757cf`) 런타임을 내장하며 State v2 원장·라우터 예산 진단, 검증 영수증 비교, 멀티 에이전트 지침 점검을 지원합니다. 아래 배포용 포터블 압축 파일은 `v3.3.1` 배포 검증 완료 전까지 `3.3.0` 기준입니다. [3.3.1 변경 내역](docs/releases/v3.3.1.md)
-
 [![Cross-platform checks](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml/badge.svg)](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml)
 [![Latest release](https://img.shields.io/github/v/release/LiveTrack-X/sdad-inspector?label=release)](https://github.com/LiveTrack-X/sdad-inspector/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -15,11 +13,11 @@
 
 **SDAD Inspector**는 AI와 함께 개발하는 프로젝트에서 지금 하는 일과 그 근거를 확인하는 읽기 전용 뷰어입니다. 프로젝트 폴더를 열면 요청 원문, 활성 SPEC, 남은 TODO, 검증 기록을 한 화면에서 대조할 수 있습니다. Inspector는 프로젝트 파일을 수정하거나 프로젝트가 선언한 검증 명령을 실행하지 않습니다.
 
-[3.3.0 다운로드](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.0) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.0/SHA256SUMS) · [변경 내역](docs/releases/v3.3.0.md) · [SDAD 한국어 가이드](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.0/docs/user-guide.ko.md)
+[3.3.1 다운로드](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SHA256SUMS) · [변경 내역](docs/releases/v3.3.1.md) · [SDAD 한국어 가이드](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.1/docs/user-guide.ko.md)
 
 ## SDAD 3.3으로 작업을 읽는 법
 
-**SDAD**는 **SPEC-Directed AI Development**의 약자입니다. 어떤 결과를 원하는지, 어디까지 바꿔도 되는지, 무엇으로 결과를 확인할지를 저장소에 기록하는 작업 규약입니다. Inspector 3.3.0에는 [SDAD Protocol 3.3.0](https://github.com/LiveTrack-X/spec-driven-ai-development/releases/tag/v3.3.0)의 Doctor가 들어 있어 로컬에서 검사할 수 있습니다.
+**SDAD**는 **SPEC-Directed AI Development**의 약자입니다. 어떤 결과를 원하는지, 어디까지 바꿔도 되는지, 무엇으로 결과를 확인할지를 저장소에 기록하는 작업 규약입니다. Inspector 3.3.1에는 [SDAD Protocol 3.3.1](https://github.com/LiveTrack-X/spec-driven-ai-development/releases/tag/v3.3.1)의 Doctor가 들어 있어 로컬에서 검사할 수 있습니다.
 
 **3.3에서 달라진 점**은 요청과 검증을 연결하는 방식입니다. 사용자는 눈으로 확인할 수 있는 결과와 목적, 접근 가능한 범위를 정하고 에이전트는 그 안에서 도구를 고릅니다. 지침을 간소화할 때도 같은 작업으로 전후 결과를 비교하고, 위험이나 수락 기준에 따라 독립 검토를 거칩니다.
 
@@ -43,14 +41,14 @@
 
 > **규칙을 파일로 남기려면** 반복되는 문제나 위험이 큰 실패를 기록한 활성 발견사항을 선택하고 원인, 예방책, 회귀 검증 방법 등 필수 항목을 채우세요. **규칙 추출 → Markdown 미리보기 확인 → 로컬 .md 저장** 순서로 프로젝트 밖에 제안서를 저장합니다. 실제 규칙 채택은 별도 결정입니다.
 
-> **3.3.0은 서명과 공증이 없는 포터블 배포본입니다.** 실행 전 아래 방법으로 압축 파일의 SHA-256을 확인하세요. 조직에서 미서명 앱을 차단하면 정책을 따르세요.
+> **3.3.1은 서명과 공증이 없는 포터블 배포본입니다.** 실행 전 아래 방법으로 압축 파일의 SHA-256을 확인하세요. 조직에서 미서명 앱을 차단하면 정책을 따르세요.
 
 ## 3분 만에 시작하기
 
 Python이나 Node.js를 설치할 필요가 없습니다. 각 압축 파일 안에는 런타임, UI,
-SDAD 3.3.0 엔진을 담은 포터블 실행 파일 하나가 들어 있습니다.
+SDAD 3.3.1 엔진을 담은 포터블 실행 파일 하나가 들어 있습니다.
 
-1. [`v3.3.0` 릴리스](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.0)를 엽니다.
+1. [`v3.3.1` 릴리스](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1)를 엽니다.
 2. 내 컴퓨터에 맞는 압축 파일과 `SHA256SUMS`를 받습니다.
 3. 아래 방법으로 해시를 확인합니다.
 4. 압축을 풀고 실행 파일을 엽니다.
@@ -58,9 +56,9 @@ SDAD 3.3.0 엔진을 담은 포터블 실행 파일 하나가 들어 있습니�
 
 | 컴퓨터 | 받을 파일 | 압축 안의 실행 파일 |
 | --- | --- | --- |
-| Windows x64 | [`SDAD-Inspector-3.3.0-windows-x64.zip`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.0/SDAD-Inspector-3.3.0-windows-x64.zip) | `SDAD-Inspector.exe` |
-| macOS Apple Silicon | [`SDAD-Inspector-3.3.0-macos-arm64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.0/SDAD-Inspector-3.3.0-macos-arm64.tar.gz) | `SDAD-Inspector` |
-| Linux x64 | [`SDAD-Inspector-3.3.0-linux-x64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.0/SDAD-Inspector-3.3.0-linux-x64.tar.gz) | `SDAD-Inspector` |
+| Windows x64 | [`SDAD-Inspector-3.3.1-windows-x64.zip`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SDAD-Inspector-3.3.1-windows-x64.zip) | `SDAD-Inspector.exe` |
+| macOS Apple Silicon | [`SDAD-Inspector-3.3.1-macos-arm64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SDAD-Inspector-3.3.1-macos-arm64.tar.gz) | `SDAD-Inspector` |
+| Linux x64 | [`SDAD-Inspector-3.3.1-linux-x64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SDAD-Inspector-3.3.1-linux-x64.tar.gz) | `SDAD-Inspector` |
 
 현재 릴리스에 없는 아키텍처(예: Intel Mac)는 지원된다고 가정하지 마세요. 소스
 실행은 가능할 수 있지만, 공개 릴리스의 빌드·스모크 근거에는 포함되지 않습니다.
@@ -71,7 +69,7 @@ SDAD 3.3.0 엔진을 담은 포터블 실행 파일 하나가 들어 있습니�
 마지막 결과가 `True`여야 합니다.
 
 ```powershell
-$archive = Get-Item .\SDAD-Inspector-3.3.0-windows-x64.zip
+$archive = Get-Item .\SDAD-Inspector-3.3.1-windows-x64.zip
 $expected = (Select-String .\SHA256SUMS -Pattern $archive.Name).Line.Split()[0]
 $actual = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLower()
 $actual -eq $expected
@@ -145,11 +143,11 @@ Inspector 창이 먼저 열립니다. 이전에 열었던 유효한 프로젝트
 SDAD 프레임워크 저장소만 보는 도구가 아니라, SDAD 방식으로 운영하는 실제 제품
 저장소를 읽는 도구입니다.
 
-| 계약 | 3.3.0 |
+| 계약 | 3.3.1 |
 | --- | --- |
-| 내장 엔진 | SDAD Protocol `3.3.0`, 릴리스 커밋 `27384dc` |
+| 내장 엔진 | SDAD Protocol `3.3.1`, 릴리스 커밋 `0a757cf` |
 | 기본 프로토콜 어댑터 | `official-sdad-3` |
-| Doctor 호환성 검증 | 공개 릴리스 3.2.1~3.2.4 및 3.3.0에서 얻은 보고서 22개 |
+| Doctor 호환성 검증 | 공개 릴리스 3.2.1~3.2.4, 3.3.1 및 3.3.1에서 얻은 보고서 28개 |
 | SDAD state schema | 1, 2 |
 | Doctor report schema | 1, 2 |
 | Inspector snapshot schema | 2 |
@@ -163,7 +161,7 @@ Inspector UI와 loopback 서버는 특정 SDAD 버전의 파일 규칙을 직접
 report/state 스키마 정규화, 제어 파일 경로, 근거 문서와 선택적 Rule 5 기능을
 Inspector snapshot schema 2로 변환합니다. UI는 스냅샷 외에 문서와 선택한 검증 기록도 로컬 서비스에서 읽습니다.
 
-3.3.0 소스에는 인증된 Doctor가 포함되어 있습니다. 이전 버전과 비교할 때는 소스 검사 명령에 `--sdad-checkout /path/to/checkout`을 붙여 인증된 3.2.1~3.2.4 체크아웃을 지정할 수 있습니다. 스냅샷에는 실제 사용한 엔진이 기록됩니다. 다른 SDAD 계열을 연결하려면 다음 조건을 갖춘 어댑터가 필요합니다.
+3.3.1 소스에는 인증된 Doctor가 포함되어 있습니다. 이전 버전과 비교할 때는 소스 검사 명령에 `--sdad-checkout /path/to/checkout`을 붙여 인증된 3.2.1~3.2.4 체크아웃을 지정할 수 있습니다. 스냅샷에는 실제 사용한 엔진이 기록됩니다. 다른 SDAD 계열을 연결하려면 다음 조건을 갖춘 어댑터가 필요합니다.
 
 - `ProtocolAdapter` 계약을 구현한, 운영자가 설치한 Python 코드
 - 지원 엔진·report/state 스키마와 제어 경로의 명시적 선언
@@ -293,7 +291,7 @@ unsigned 코드를 자동 실행할 수 없다면 소스 모드를 사용하세�
 단일 실행 파일이며 옆에 `_internal` 폴더가 필요하지 않습니다.
 
 1. 기존 복사본과 `_internal` 폴더를 섞어 쓰지 않습니다.
-2. 공식 `v3.3.0` 자산을 새 폴더에 다시 받습니다.
+2. 공식 `v3.3.1` 자산을 새 폴더에 다시 받습니다.
 3. `SHA256SUMS`를 확인합니다.
 4. 압축 속 실행 파일 하나를 꺼내 그 파일을 실행합니다.
 
@@ -302,15 +300,15 @@ unsigned 코드를 자동 실행할 수 없다면 소스 모드를 사용하세�
 
 ### Windows 탐색기에 예전 파이썬 아이콘이 보임
 
-`v3.3.0`의 EXE에는 SDAD Inspector 로고와 제품 버전 정보가 들어 있습니다. 다만
+`v3.3.1`의 EXE에는 SDAD Inspector 로고와 제품 버전 정보가 들어 있습니다. 다만
 Windows 탐색기는 실행 파일의 전체 경로를 기준으로 아이콘을 캐시하기 때문에, 같은
 폴더의 같은 `SDAD-Inspector.exe`를 수동 교체하면 실행 전에는 예전 PyInstaller
 아이콘이 남아 있을 수 있습니다.
 
-1. `v3.3.0`를 한 번 실행합니다. 정상적인 Windows 포터블 시작은 현재 EXE의 정확한
+1. `v3.3.1`를 한 번 실행합니다. 정상적인 Windows 포터블 시작은 현재 EXE의 정확한
    경로와 아이콘 연결을 셸에 다시 알립니다.
 2. 바탕 화면을 선택하고 <kbd>F5</kbd>를 눌러 표시를 새로 고칩니다.
-3. 파일 **속성 → 자세히**에서 제품 이름 `SDAD Inspector`, 제품 버전 `3.3.0`를
+3. 파일 **속성 → 자세히**에서 제품 이름 `SDAD Inspector`, 제품 버전 `3.3.1`를
    확인합니다.
 4. 실행 전부터 확인해야 한다면 릴리스 압축을 새 폴더에 풀어, 캐시 이력이 없는
    경로의 아이콘을 비교합니다.
@@ -331,10 +329,10 @@ Windows 탐색기는 실행 파일의 전체 경로를 기준으로 아이콘을
 
 ## 소스에서 실행하기
 
-Git, Python 3.10 이상, Node.js 22.x(22.13.0 이상)을 준비하세요. 포터블 빌드에는 CPython 3.12가 필요합니다. 소스에 3.3.0 엔진이 포함되어 있습니다.
+Git, Python 3.10 이상, Node.js 22.x(22.13.0 이상)을 준비하세요. 포터블 빌드에는 CPython 3.12가 필요합니다. 소스에 3.3.1 엔진이 포함되어 있습니다.
 
 ```bash
-git clone --branch v3.3.0 --depth 1 https://github.com/LiveTrack-X/sdad-inspector.git
+git clone --branch v3.3.1 --depth 1 https://github.com/LiveTrack-X/sdad-inspector.git
 cd sdad-inspector
 ```
 
@@ -445,7 +443,7 @@ docs/                 공개 연동·플랫폼·디자인·현지화·릴리스 
   반응형 동작
 - [`docs/LOCALIZATION.md`](docs/LOCALIZATION.md) — 네 가지 UI 언어와 원문 근거 경계
 - [`docs/VERSIONING.md`](docs/VERSIONING.md) — 공통 버전 번호와 각 저장소의 발행 조건
-- [`docs/releases/v3.3.0.md`](docs/releases/v3.3.0.md) — 현재 공개 릴리스
+- [`docs/releases/v3.3.1.md`](docs/releases/v3.3.1.md) — 현재 공개 릴리스
 - [검증 기록 연결과 비교](docs/VERIFICATION_RECEIPTS.md) · [정정 이력과 초안 복구](docs/CORRECTION_HISTORY.md)
 - [직전 릴리스 3.2.4](docs/releases/v3.2.4.md) · [전체 변경 기록](docs/releases/)
 
@@ -487,7 +485,7 @@ python scripts/build_native.py --check
 후보 출처 manifest를 GitHub attestation과 함께 게시합니다. 기존 태그와 릴리스는
 덮어쓰지 않습니다. 버전 원본·보관 기간·재시도 절차는
 [릴리스 유지보수 안내](docs/RELEASING.md)를 참고하세요. 정확한 호스팅 결과는 공개된
-`v3.3.0` 릴리스와 후보 manifest에서 확인할 수 있습니다. 게시 후에는 세 운영체제에서 공개 압축 파일을 다시 내려받아 해시와 실행을 확인합니다.
+`v3.3.1` 릴리스와 후보 manifest에서 확인할 수 있습니다. 게시 후에는 세 운영체제에서 공개 압축 파일을 다시 내려받아 해시와 실행을 확인합니다.
 
 ## 현재 릴리스의 한계
 
