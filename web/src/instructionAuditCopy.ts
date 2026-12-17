@@ -8,6 +8,10 @@ const en = {
   empty: "No matching instruction patterns in this file.",
   count: "Patterns found", line: "Line", suggestion: "Suggested change",
   limited: "Only the first matches are shown.",
+  rulesPreserved: "Custom project-rules block detected — preserved automatically during adapter upgrades.",
+  rulesEmpty: "Empty project-rules slot present — add project-specific rules inside <!-- project-rules:start/end -->.",
+  rulesMalformed: "Malformed project-rules markers detected — repair <!-- project-rules:start/end --> before upgrading.",
+  overlapWarning: "Duplicate context warning: the same tool loads these rule files simultaneously",
 };
 type Copy = typeof en;
 const ko: Copy = {
@@ -20,6 +24,10 @@ const ko: Copy = {
   empty: "이 파일에서 검사 대상 표현을 찾지 못했습니다.",
   count: "찾은 표현", line: "줄", suggestion: "수정 제안",
   limited: "처음 일치한 항목만 표시합니다.",
+  rulesPreserved: "사용자 정의 project-rules 구획이 감지됨 — 어댑터 업그레이드 시 자동 보존됩니다.",
+  rulesEmpty: "비어 있는 project-rules 슬롯이 있음 — 프로젝트 고유 규칙을 <!-- project-rules:start/end --> 안에 적으세요.",
+  rulesMalformed: "잘못된 project-rules 마커가 감지됨 — 업그레이드 전에 <!-- project-rules:start/end --> 짝을 복구하세요.",
+  overlapWarning: "중복 로드 주의: 같은 에이전트(Antigravity/Claude 등)가 다음 규칙 파일들을 동시에 읽습니다",
 };
 const ja: Copy = {
   title: "エージェント指示の確認",
@@ -31,6 +39,10 @@ const ja: Copy = {
   empty: "このファイルに検査対象の表現はありません。",
   count: "該当する表現", line: "行", suggestion: "修正案",
   limited: "先頭の一致項目のみを表示しています。",
+  rulesPreserved: "カスタム project-rules ブロックを検出 — アダプター更新時に自動保持されます。",
+  rulesEmpty: "空の project-rules スロットあり — 固有ルールは <!-- project-rules:start/end --> 内に記述できます。",
+  rulesMalformed: "不正な project-rules マーカーを検出 — 更新前に <!-- project-rules:start/end --> を修正してください。",
+  overlapWarning: "重複読み込み注意: 同一ツールが以下のルールファイルを同時に読み込みます",
 };
 const zh: Copy = {
   title: "审查代理指令",
@@ -42,5 +54,9 @@ const zh: Copy = {
   empty: "此文件中未找到匹配的指令表述。",
   count: "匹配项数", line: "行", suggestion: "修改建议",
   limited: "仅显示最先匹配的条目。",
+  rulesPreserved: "检测到自定义 project-rules 区块 — 升级适配器时将自动保留。",
+  rulesEmpty: "存在空白 project-rules 插槽 — 可在 <!-- project-rules:start/end --> 内编写项目专属规则。",
+  rulesMalformed: "检测到格式异常的 project-rules 标记 — 请在升级前修复 <!-- project-rules:start/end -->。",
+  overlapWarning: "重复加载提示：同一工具会同时读取以下规则文件",
 };
 export const instructionAuditCopy = { en, ko, ja, "zh-CN": zh };

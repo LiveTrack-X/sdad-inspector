@@ -1,46 +1,54 @@
-![SDAD Inspector — Read-Only Control Plane for SPEC-Directed AI Development](web/public/sdad-inspector-banner.png)
+![SDAD Inspector 3.3 · Read-only viewer, Doctor and instruction audit · Plan → Route → Implement → Verify → Report](web/public/sdad-inspector-banner.png)
 
 > **Languages:** **[English](README.md)** | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md)
 
 # SDAD Inspector
 
-<!-- inspector-source-version -->Source version: `v3.3.0`<!-- /inspector-source-version -->
+<!-- inspector-source-version -->Source version: `v3.3.1`<!-- /inspector-source-version -->
 
-Inspector 3.3.0 shows the exact missing TODO heading in Doctor. In Rule 5, select an installed agent instruction file for an optional, read-only wording review. Suggestions leave project files and owner approvals untouched. [3.3.0 release notes](docs/releases/v3.3.0.md)
-
-**Published release:** Inspector `3.3.0` bundles SDAD Protocol `3.3.0`. The download instructions below describe this release. Historical Inspector `0.0.5` and its bundled SDAD `3.2.3` remain unchanged. See the [versioning policy](docs/VERSIONING.md) and [3.3.0 release notes](docs/releases/v3.3.0.md).
+> **Source candidate `v3.3.1`:** Source checkout bundles authenticated SDAD Protocol `3.3.1` (`0a757cf`), adding stricter State v2 ledger checks, router budget diagnostics, registered receipt comparison and expanded multi-agent instruction audits. Published portable archives below remain `3.3.0` until `v3.3.1` promotion completes. [3.3.1 notes](docs/releases/v3.3.1.md)
 
 [![Cross-platform checks](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml/badge.svg)](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml)
 [![Latest release](https://img.shields.io/github/v/release/LiveTrack-X/sdad-inspector?label=release)](https://github.com/LiveTrack-X/sdad-inspector/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/Sponsor-LiveTrack--X-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/LiveTrack-X)
 
-SDAD Inspector is a local desktop viewer for understanding the current state of
-an SDAD repository without hunting through control files by hand. Select a
-repository and it puts navigation and document status on the left, the active
-packet and exact current work in the center, and provenance for the selected
-value on the right.
+**SDAD Inspector** is a read-only desktop and browser viewer for AI-assisted development. Open a project folder to compare the original request with the active SPEC, outstanding tasks and recorded checks. Inspector leaves the project untouched and never runs the validation commands it declares.
 
-The inspected repository is **read-only**. Inspector does not run its declared
-validation commands and does not edit source, SPEC, state, TODO, or findings
-files. Preferences, saved comparison metadata and correction drafts use
-Inspector-owned app data. The product updater also replaces the portable
-Inspector executable being updated.
+[Download 3.3.0](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.0) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.0/SHA256SUMS) · [Release notes](docs/releases/v3.3.0.md) · [SDAD user guide](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.0/docs/user-guide.md)
 
-> **3.3.0 is a regular GitHub Release, but remains unsigned.** It is not an
-> installer and has no code signing or notarization. Your operating system may
-> warn or block it. Verify `SHA256SUMS` before running it. If your organization
-> does not allow unsigned software, do not bypass that policy; use the source
-> workflow instead.
+## How to read an SDAD project
 
-> **Release/source note:** `v3.3.0` promotes the archives built and tested on the commit identified by the immutable tag.
-> The release archives, checksums, and attestations are produced only after the
-> tagged Windows, macOS, and Linux jobs pass.
+**SDAD** stands for **SPEC-Directed AI Development**. It records the desired outcome, scope, evidence and decisions in the repository. Inspector 3.3.0 bundles the authenticated Doctor runtime from [SDAD Protocol 3.3.0](https://github.com/LiveTrack-X/spec-driven-ai-development/releases/tag/v3.3.0) for offline inspection.
+
+**What changed in 3.3?** Specify a result someone can observe, why it matters and what the agent may access. Let the agent choose tools within those limits. When changing instructions, compare the outcomes on the same representative task. Keep independent review where the risk or acceptance criteria call for it.
+
+Suppose the request is “Export only the selected orders to CSV.” Follow it through the five stages.
+
+| Stage | What to look for |
+| --- | --- |
+| Plan | Select two orders. The CSV should contain exactly those two orders. |
+| Route | Find the export requirement in the active SPEC and the files and tests in scope for the current unit of work, called a packet. |
+| Implement | Compare the current TODO with changed paths. Git alone cannot explain the changes. |
+| Verify | Look for a recorded test that checks the order IDs and row count in the exported file. |
+| Report | Summarize the result and any remaining risk so the owner can decide whether to accept the work. |
+
+An **owner gate** requires approval before a protected action. Use a **handoff** when another person or session needs to continue the work.
+
+### Three things to try in 3.3
+
+- **Follow a Doctor warning.** If a required TODO heading such as `## Active Work` is missing, Doctor names it and suggests a remedy. Open the source when available, make the correction in your editor and choose **Re-scan**. A clean structural check still leaves the CSV behavior to verify. Choose **Read verification records** to inspect linked test results.
+- **Review an agent instruction file.** After inspection, open **Rule 5 proposals → Review agent instructions**, choose one installed file such as `AGENTS.md` and select **Review file**. This works even with zero rule candidates. The audit flags selected English and Korean phrases with a line number, reason and suggestion. Review each match in context. Suggestions leave Doctor results and approvals unchanged.
+- **Request a correction.** At the packet objective or an expanded TODO, select **Ask about or change this item**. Describe the change and check the source and original text. Check any approval requirements separately in the Inspector pane. Copy the request to share it yourself.
+
+> **To export a rule proposal**, choose an active finding about a recurring problem or a high-risk failure. Complete the required fields, including the cause, control and regression check. Choose **Extract rule**, review and confirm the exact Markdown preview, then **Save local .md** outside the project. Adoption is a separate owner decision.
+
+> **The 3.3.0 portable executables are unsigned and have no notarization.** Verify the archive before running it. Follow your organization’s software policy if it blocks unsigned apps.
 
 ## Start in three minutes
 
 You do not need to install Python or Node.js on the destination computer. Every
-archive contains exactly one **single portable executable** with the runtime,
+archive contains a **single portable executable** with the runtime,
 UI, and authenticated SDAD 3.3.0 engine embedded.
 
 1. Open the [`v3.3.0` release](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.0).
@@ -108,18 +116,14 @@ from the folder control in the command bar.
 
 ## Reading the interface
 
-![SDAD Inspector in Korean, with repository navigation on the left, active packet and TODO in the center, and field provenance on the right](docs/assets/sdad-inspector-overview-ko.png)
+![Korean Development Flow example with navigation, the work loop and source details](docs/assets/sdad-inspector-overview-ko.png)
 
-*This public screenshot uses a synthetic SDAD 3.2.2 fixture with no personal
-paths or private operating documents. Use the language menu in the upper-right
-corner to switch between English, 한국어, 日本語, and 简体中文. Theme and UI scale
-are saved in Inspector-owned user preferences.*
+*This example shows Development Flow with a synthetic SDAD 3.2.2 project. Open Rule 5 for instruction review in 3.3. The language menu supports English, 한국어, 日本語 and 简体中文.*
 
-The one-line banner at the top of this README is repository introduction art.
-It is intentionally absent from the app Overview, which starts directly with
-the active packet and repository evidence.
+- **Overview** — compare the original request and the agent's interpretation when recorded. Expand a current, other open, checked or deferred TODO to inspect its details and source.
+- **Verification and resume** — select two inspected records to compare them. To compare later scans against a starting point, explicitly save a resume baseline. Subsequent scans preserve it until you replace or clear it.
 
-- **Command bar** — shows the project and bundled engine, and provides Manual or
+- **Command bar** — shows the project and selected engine, and provides Manual or
   AUTO 15s refresh, reveal-in-folder, path copy, language, theme, and 90–150%
   UI-scale controls. `Ctrl/Cmd` + `+`, `-`, or `0` also changes or resets scale;
   the default is 110%.
@@ -168,7 +172,7 @@ The renderer and loopback service do not directly interpret the file rules of a
 specific SDAD version. An explicitly selected **protocol adapter** authenticates
 the engine, invokes Doctor, normalizes report/state schemas, selects control
 paths and evidence documents, and exposes optional Rule 5 behavior through
-Inspector snapshot schema 2. The UI reads only that normalized snapshot.
+Inspector snapshot schema 2. The UI also requests bounded documents and optional records from the loopback service.
 
 The 3.3.0 source ships its authenticated Doctor runtime. For a historical comparison, pass `--sdad-checkout /path/to/checkout` to a source inspection command and select an authenticated 3.2.1–3.2.4 checkout. The snapshot records the engine actually used.
 
@@ -190,40 +194,49 @@ your-project/
 ├─ SPEC/
 │  └─ SPEC-COMPLETE.md          # current intent selected by state
 ├─ docs/
-│  ├─ INDEX.md                  # optional document router
+│  ├─ INDEX.md                  # document router required by Doctor for this example
 │  └─ TODO-Open-Items.md        # current packet TODO
 ├─ review-findings.md           # open findings
 └─ ...your product source and tests
 ```
 
-A small state-v2 example:
+Keep all four documents in the [example project](tests/fixture-projects/state-v2), including [docs/INDEX.md](tests/fixture-projects/state-v2/docs/INDEX.md). Adapt the date, objective, paths and check in this sample `sdad-state.yaml` to your project.
 
 ```yaml
 version: 2
+updated: 2026-12-13
 scale: standard
 execution_scope: packet
 active_spec: SPEC/SPEC-COMPLETE.md
 active_packet:
   id: APP-001
-  objective: Complete the bounded change.
+  objective: Export only the selected orders to CSV.
   status: in_progress
 validation_for: APP-001
 owner_gates: []
+validation:
+  - command: python -m unittest tests.test_export
+    proves: The CSV contains exactly the selected order IDs and row count.
 routed_docs:
   - docs/TODO-Open-Items.md
   - review-findings.md
 ```
 
-To show the exact current task and official phase, the active packet TODO may
-contain one explicit open marker:
+### Show the current task and stage
+
+Keep both required headings in `docs/TODO-Open-Items.md` and use the same packet ID.
 
 ```markdown
-- [ ] [packet:APP-001] [phase:Implement] [current] Implement the bounded change.
+## Active Work
+
+- [ ] [packet:APP-001] [phase:Implement] [current] Filter CSV rows by selected order IDs.
+
+## Release / Production Readiness
+
+No release is planned.
 ```
 
-Missing, completed, invalid, or conflicting markers remain undeclared or
-ambiguous. A marker is presentation metadata, not proof that work is correct or
-owner-accepted.
+The `[current]` and `[phase:…]` markers are optional display hints. Inspector highlights a stage only on a complete TODO read when the open, non-deferred current items for the active packet agree on one valid phase. Missing or conflicting markers cannot establish a stage. Listing a file in `routed_docs` grants no write or execution permission.
 
 ## Read and write boundaries
 
@@ -237,8 +250,7 @@ recent commit metadata from the selected repository. It does **not**:
 - send telemetry;
 - independently download an SDAD engine or migrate a project.
 
-Recent projects, language/theme/UI-scale/panel preferences, and product-update
-staging live in per-user Inspector app data, never in the inspected repository.
+Inspector keeps up to six recent projects and your language, theme and scale in per-user preferences. Pane widths and scan mode use browser storage for the current origin and may change with the port. Saved corrections and resume baselines stay outside the project.
 
 ## Automatic product update
 
@@ -248,8 +260,7 @@ immutable release with the exact platform/architecture asset, GitHub's SHA-256
 digest, bounded GitHub redirects and sizes, and exactly one expected executable
 archive member.
 
-After a verified background download, the UI shows a restart countdown when no
-inspection is active. The copied helper waits for the current process, retains
+After a verified download, the app starts a 10-second restart countdown when idle. Choose **Restart and update** to apply immediately or **Later** to postpone automatic restart for this session. The copied helper waits for the current process, retains
 one `.previous` backup, atomically replaces the original portable executable,
 and relaunches the same project. After the replacement starts successfully, the
 new app acknowledges the handoff, removes the exact `.previous` rollback file,
@@ -307,12 +318,14 @@ Icon display is separate from executable behavior and SHA-256 verification.
 
 ## Run from source
 
-Requirements: Python 3.10+, Node.js 22+, and Git. Release builds require exact
-CPython 3.12.
+Use Git, Python 3.10+ and Node.js 22.x (22.13.0 or later). Use CPython 3.12 for packaging. The source includes the 3.3.0 engine.
 
-Run these commands from the root of the 3.3.0 source checkout.
+```bash
+git clone --branch v3.3.0 --depth 1 https://github.com/LiveTrack-X/sdad-inspector.git
+cd sdad-inspector
+```
 
-Windows PowerShell:
+### Windows PowerShell
 
 ```powershell
 python -m venv .venv
@@ -320,25 +333,35 @@ python -m venv .venv
 python -m pip install -e ".[desktop,build]"
 npm --prefix web ci
 npm --prefix web run build
-sdad-inspector desktop "C:\path\to\your-project"
+sdad-inspector desktop
 ```
 
-macOS or Linux:
+### macOS / Linux
+
+Linux also needs a [desktop and display libraries](docs/CROSS_PLATFORM.md).
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e ".[desktop,build]"
+if [ "$(uname -s)" = Linux ]; then
+  python -m pip install "pywebview[qt]>=5.4,<7"
+fi
 npm --prefix web ci
 npm --prefix web run build
-sdad-inspector desktop /path/to/your-project
+sdad-inspector desktop
 ```
 
-Omit the project path to reopen the newest valid recent project, or to show the
-in-app chooser after the GUI loads on first use. For browser development, run:
+Pass a project path after `desktop` to select it directly. Otherwise the app restores a valid recent project or opens its chooser.
+
+### Browser, JSON and offline HTML
+
+Use one command at a time. Put the HTML report outside the inspected project. Review its contents before sharing.
 
 ```bash
 sdad-inspector serve /path/to/your-project
+sdad-inspector inspect /path/to/your-project --pretty
+sdad-inspector report /path/to/your-project --output /path/outside-project/report.html --redact-paths --redact-evidence
 ```
 
 The service binds only to `127.0.0.1`, creates a new session token for every
@@ -379,10 +402,8 @@ update is separate from engine acquisition and project migration.
 - [`docs/VERSIONING.md`](docs/VERSIONING.md) — shared release numbers, distinct
   product/engine identities, and publication boundaries
 - [`docs/releases/v3.3.0.md`](docs/releases/v3.3.0.md) — current published release
-- [`docs/releases/v0.0.5.md`](docs/releases/v0.0.5.md) — previous published release scope,
-  startup, localization, display preferences, update cleanup, and limitations
-- [`docs/releases/v0.0.2.md`](docs/releases/v0.0.2.md) — icon and evidence patch
-- [`docs/releases/v0.0.1.md`](docs/releases/v0.0.1.md) — first regular release
+- [Verification receipts and comparison](docs/VERIFICATION_RECEIPTS.md) · [Correction history and recovery](docs/CORRECTION_HISTORY.md)
+- [Previous release 3.2.4](docs/releases/v3.2.4.md) · [All release notes](docs/releases/)
 
 ## Build and validation
 
@@ -391,13 +412,14 @@ authenticated engine whose version equals the Inspector product version:
 
 ```bash
 npm --prefix web run build
-python3.12 scripts/build_native.py
-python3.12 scripts/smoke_native.py tests/fixture-projects/state-v2
+python scripts/build_native.py
+python scripts/smoke_native.py tests/fixture-projects/state-v2
 ```
 
-Public release gates from the repository root:
+Run these local checks from the repository root.
 
 ```bash
+python scripts/release_metadata.py --check
 python scripts/validate_public_repository.py
 python scripts/validate_release.py
 python scripts/validate_sdad_compatibility.py --runtime sdad_inspector/bundled_engine
@@ -423,7 +445,7 @@ portable smokes without rebuilding. It publishes the three archives,
 after all gates pass. Existing tags and Releases are never replaced. See
 [release maintenance](docs/RELEASING.md) for the version authority, retention and
 retry rules. Consult the published `v3.3.0` release and candidate manifest for
-its exact hosted results; `v0.0.5` artifacts and historical results remain unchanged.
+its exact hosted results. After publication, the workflow downloads, checks and launches each public archive again.
 
 ## Current limitations
 
@@ -451,8 +473,3 @@ change the license, support boundary, or release evidence.
 When reporting a problem, include the Inspector version, OS and architecture,
 SDAD version, Doctor exit code, and reproduction steps. Do not attach `.env`,
 customer data, private repository content, or other secrets.
-
-See [correction history and draft recovery](docs/CORRECTION_HISTORY.md) for the
-app-owned archive/restore and moved-source recovery already included in 0.0.5.
-Inspector 3.2.4 adds clearer TODO groups, explicit comparison of two selected
-verification records, and guidance when no resume baseline has been saved.

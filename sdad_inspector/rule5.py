@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import Counter
 import hashlib
 import os
 import re
@@ -8,6 +9,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from .errors import InspectorError, PathSafetyError
+from .ledger import active_sections
 from .paths import read_bounded_text
 
 RULE5_SOURCE_PATH = "review-findings.md"
@@ -51,19 +53,17 @@ _FIELD_LABELS = {
 
 
 def _active_findings(markdown: str) -> list[tuple[str, str, dict[str, str]]]:
-    lines = markdown.splitlines()
-    inside = False
+    return [
+        record for _, section in active_sections(markdown, ("## Active Findings",))
+        for record in _section_findings(section)
+    ]
+
+
+def _section_findings(lines: list[str]) -> list[tuple[str, str, dict[str, str]]]:
     records: list[dict[str, Any]] = []
     current: dict[str, Any] | None = None
     active_field: str | None = None
     for line in lines:
-        if re.match(r"^##\s+Active Findings\s*$", line, re.IGNORECASE):
-            inside = True
-            continue
-        if inside and line.startswith("## "):
-            break
-        if not inside:
-            continue
         match = re.match(
             r"^- (?:\[(?:Critical|High|Medium|Low)\] )?"
             r"\[packet:[^\]]+\] \[([A-Za-z0-9._-]+)\]\s*(.*)$",
@@ -115,8 +115,14 @@ def extract_rule5_candidates(project_root: Path) -> dict[str, Any]:
     ) or ""
     source_sha256 = hashlib.sha256(markdown.encode("utf-8")).hexdigest()
     candidates: list[dict[str, Any]] = []
-    for finding_id, failure, fields in _active_findings(markdown):
+    findings = _active_findings(markdown)
+    totals = Counter(row[0] for row in findings)
+    for index, (finding_id, failure, fields) in enumerate(findings):
         candidate_id = f"R5-{finding_id}"
+        if totals[finding_id] > 1:
+            # An ID may be reused in a second active section. Do not select
+            # another item's details when the proposals are reloaded.
+            candidate_id = f"R5-duplicate-{source_sha256[:12]}-{index + 1}"
         candidate = {
             "candidate_id": candidate_id,
             "finding_id": finding_id,

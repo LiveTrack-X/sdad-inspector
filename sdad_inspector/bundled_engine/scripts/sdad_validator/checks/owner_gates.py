@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
-from ..diagnostics import Finding, Severity
+from ..diagnostics import DEFAULT_Q5_KEYWORDS, Finding, Severity
 from ..state_contract import ACTIVE_PACKET_STATUSES
 
 if TYPE_CHECKING:
@@ -27,6 +27,7 @@ AUTONOMY_FOUR_GATE_STATUSES = frozenset(
 _APPROVED_SEPARATOR_PATTERN = re.compile(r"[ _-]+")
 _APPROVED_SEPARATOR_REGEX = r"[ _-]+"
 _TOKEN_BOUNDARY = r"[^\W_]"
+_V2_DEPLOYMENT_TERMS = frozenset({"deploy", "배포해", "배포해줘", "배포해주세요", "배포하세요"})
 
 
 def _keyword_pattern(keyword: str) -> re.Pattern[str] | None:
@@ -181,6 +182,14 @@ class OwnerGatesCheck:
                 objective.value,
                 context.policy.q5_keywords,
             )
+            # Preserve custom keyword sets and the original evidence when a
+            # default term already matched. A hint cannot establish intent.
+            if (
+                matched_keyword is None
+                and protected_action_language
+                and context.policy.q5_keywords == DEFAULT_Q5_KEYWORDS
+            ):
+                matched_keyword = _matches_q5(objective.value, _V2_DEPLOYMENT_TERMS)
             if matched_keyword is not None:
                 findings.append(
                     _finding(

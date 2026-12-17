@@ -8,18 +8,25 @@ import { verificationCopy } from "../verificationCopy";
 import { VerificationRecords } from "./VerificationRecords";
 
 vi.mock("../api", () => ({ getVerificationReceiptList: vi.fn(), inspectVerificationReceipt: vi.fn(), revealPath: vi.fn().mockResolvedValue({ revealed: true }) }));
-const envelope = { version: 1 as const, project_root: snapshotFixture.project.root, packet: snapshotFixture.state.active_packet!.id, read_at: "2026-09-20T06:00:00Z", revision: "a".repeat(64) };
+const envelope = {
+  version: 1 as const, project_root: snapshotFixture.project.root, packet: snapshotFixture.state.active_packet!.id,
+  validation_for: snapshotFixture.state.validation_for, validation_relation: "matched" as const,
+  read_at: "2026-09-20T06:00:00Z", revision: "a".repeat(64),
+};
 const list = (paths = ["evidence/run.json"]): VerificationReceiptList => ({ ...envelope, offset: 0, total: paths.length, next_offset: null, paths });
+const sourceIdentity = { sha256: "d".repeat(64), size: 15 };
 const fixture = (path = "evidence/run.json"): VerificationReceiptInspection => ({
   ...envelope,
   observation: { path, error: null, source_match: "changed", log_match: "matched",
-    sources: [{ path: "src/main.py", match: "changed", reason: "Source digest differs" }],
+    sources: [{ path: "src/main.py", match: "changed", reason: "changed_since_run" }],
     receipt: {
       schema: "sdad.verification-receipt", version: 1, id: "run-1", packet: snapshotFixture.state.active_packet!.id,
       requirement: "R-1: parser boundary", scope: "parser regression", cwd: ".",
       command: { argv: ["python", "-m", "unittest"], python_version: "3.12", platform: "test" },
       started_at: "2026-09-19T06:00:00Z", ended_at: "2026-09-19T06:00:01Z", outcome: "passed", exit_code: 0,
-      source_stability: "stable", sources: [], log: { path: "evidence/run.log", sha256: "a".repeat(64), bytes: 0, total_bytes: 100, truncated: true, complete: true }, limits: [],
+      source_stability: "stable",
+      sources: [{ path: "src/main.py", before: sourceIdentity, after: sourceIdentity, error: null }],
+      log: { path: "evidence/run.log", sha256: "a".repeat(64), bytes: 0, total_bytes: 100, truncated: true, complete: true }, limits: [],
     },
   },
 });
@@ -49,10 +56,12 @@ describe("verification receipt navigation", () => {
     await select();
     expect(inspectVerificationReceipt).toHaveBeenCalledWith(envelope.project_root, "evidence/run.json", envelope.revision);
     expect(screen.getByText("Command succeeded")).toBeInTheDocument();
-    expect(screen.getByText("Source identity: Changed")).toBeInTheDocument();
+    expect(screen.queryByText(verificationCopy.en.planMismatch)).not.toBeInTheDocument();
+    expect(screen.getByText("Files since the run: Changed")).toBeVisible();
     expect(screen.getByText(/do not establish coverage/)).toBeInTheDocument();
+    expect(screen.getByText(verificationCopy.en.logNotRetained)).toBeVisible();
+    expect(screen.queryByText(verificationCopy.en.logPartial)).not.toBeInTheDocument();
     fireEvent.click(screen.getByText("Recorded command and sources"));
-    expect(screen.getByText(/Only a bounded portion/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Show retained log" }));
     expect(revealPath).toHaveBeenCalledWith("evidence/run.log");
   });
@@ -152,10 +161,63 @@ describe("verification receipt navigation", () => {
     result.observation.receipt!.log = { ...result.observation.receipt!.log, bytes: 0, total_bytes: 0, truncated: false, complete: false };
     vi.mocked(inspectVerificationReceipt).mockResolvedValue(result);
     show(); await read(); await select();
-    fireEvent.click(screen.getByText("Recorded command and sources"));
-    expect(screen.getByText("Retained log identity: Matches")).toBeInTheDocument();
-    expect(screen.getByText(/Output capture did not finish/)).toBeInTheDocument();
+    expect(screen.getByText("Retained log identity: Matches")).toBeVisible();
+    expect(screen.getByText(/Output capture did not finish/)).toBeVisible();
     expect(screen.queryByText(/Only a bounded portion/)).not.toBeInTheDocument();
+    expect(screen.queryByText(verificationCopy.en.logNotRetained)).not.toBeInTheDocument();
+  });
+  it("keeps simultaneous limits visible in the selected record and each comparison column", async () => {
+    const c = verificationCopy.en;
+    const first = fixture("first.json");
+    const second = fixture("second.json");
+    const a = first.observation;
+    a.receipt!.packet = "OLD";
+    a.receipt!.source_stability = "changed";
+    const generated = { path: "generated", before: sourceIdentity, after: { sha256: "e".repeat(64), size: 24 }, error: null };
+    a.receipt!.sources = [
+      { path: "edited", before: sourceIdentity, after: sourceIdentity, error: null },
+      generated,
+      { path: "missing", before: null, after: null, error: "Missing" },
+    ];
+    a.sources = [
+      { path: "edited", match: "changed", reason: "changed_since_run" },
+      { path: "generated", match: "changed", reason: "changed_during_run" },
+      { path: "missing", match: "unknown", reason: "receipt_source_incomplete" },
+    ];
+    a.log_match = "changed";
+    a.receipt!.log.bytes = 42;
+    a.receipt!.log.complete = false;
+    const b = second.observation;
+    b.receipt!.outcome = "interrupted";
+    b.receipt!.exit_code = null;
+    b.receipt!.source_stability = "changed";
+    b.receipt!.sources = [generated];
+    b.sources = [{ path: "generated", match: "changed", reason: "changed_during_run" }];
+    b.log_match = "unknown";
+    vi.mocked(getVerificationReceiptList).mockResolvedValue(list(["first.json", "second.json"]));
+    vi.mocked(inspectVerificationReceipt).mockResolvedValueOnce(first).mockResolvedValueOnce(second);
+    show(); await read(); await select("first.json");
+    const selected = within(screen.getByRole("article", { name: c.selected }));
+    expect(selected.getByText("Another packet: OLD")).toBeVisible();
+    expect(selected.getByText("Retained log identity: Changed")).toBeVisible();
+    const limits = [c.passed, c.duringRun, c.unknownRun, c.someUncompared, c.logPartial, c.logIncomplete];
+    for (const text of limits) expect(selected.getByText(text)).toBeVisible();
+
+    await select("second.json");
+    const table = screen.getByRole("table");
+    const firstColumn = Array.from(table.querySelectorAll<HTMLTableCellElement>("tbody td:nth-child(2)"));
+    for (const text of [...limits, c.historical]) {
+      expect(firstColumn.some(cell => within(cell).queryByText(text))).toBe(true);
+    }
+    expect(within(table).getByText(c.interrupted)).toBeVisible();
+    expect(within(table).getAllByText(c.unknown)).toHaveLength(2);
+    const interrupted = within(screen.getByRole("article", { name: c.selected }));
+    expect(interrupted.getByText("Files since the run: Cannot compare")).toBeVisible();
+    expect(interrupted.queryByText("Files since the run: Changed")).not.toBeInTheDocument();
+    expect(interrupted.getByText("Retained log identity: Cannot compare")).toBeVisible();
+    expect(interrupted.getByText(c.logNotRetained)).toBeVisible();
+    expect(within(table).getByText(c.logNotRetained)).toBeVisible();
+    expect(inspectVerificationReceipt).toHaveBeenCalledTimes(2);
   });
   it("disables receipt reads for stale inspections", () => {
     show({ ...snapshotFixture, inspection_status: "stale" });
@@ -168,6 +230,7 @@ describe("verification receipt navigation", () => {
     const second = fixture("second.json");
     second.read_at = "2026-09-20T07:00:00Z";
     second.observation.source_match = "matched";
+    second.observation.sources = [{ path: "src/main.py", match: "matched", reason: "declared_bytes_match" }];
     second.observation.receipt = { ...second.observation.receipt!, scope: "owner second scope" };
     vi.mocked(inspectVerificationReceipt).mockResolvedValueOnce(first).mockResolvedValueOnce(second);
     show(); await read(); await select("first.json");
@@ -227,13 +290,14 @@ describe("verification receipt navigation", () => {
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
     expect(screen.queryByText(/Inspect another record/)).not.toBeInTheDocument();
   });
-  it.each(["rescan", "packet", "root", "routes", "stale"])("invalidates retained observations on %s changes even without a new project identity", async kind => {
+  it.each(["rescan", "packet", "validation", "root", "routes", "stale"])("invalidates retained observations on %s changes even without a new project identity", async kind => {
     vi.mocked(getVerificationReceiptList).mockResolvedValue(list(["a.json", "b.json"]));
     vi.mocked(inspectVerificationReceipt).mockImplementation(async (_root, path) => fixture(path));
     const view = show(); await read(); await select("a.json"); await select("b.json");
     const next = structuredClone(snapshotFixture);
     if (kind === "rescan") next.inspection_id = "new-inspection";
     if (kind === "packet") next.state.active_packet!.id = "new-packet";
+    if (kind === "validation") next.state.validation_for = "other-packet";
     if (kind === "root") next.project.root = "/other-root";
     if (kind === "routes") next.state.routed_docs = [...next.state.routed_docs, "new.json"];
     if (kind === "stale") next.inspection_status = "stale";
@@ -278,18 +342,62 @@ describe("verification receipt navigation", () => {
     expect(table.getAllByText("Cannot compare").length).toBeGreaterThan(0);
     expect(table.getAllByText("Command succeeded")).toHaveLength(1);
   });
+  it("rejects an inspection whose plan differs from the pinned list", async () => {
+    vi.mocked(getVerificationReceiptList).mockResolvedValue(list());
+    vi.mocked(inspectVerificationReceipt).mockResolvedValue({ ...fixture(), validation_for: "OTHER", validation_relation: "mismatch" });
+    show(); await read();
+    fireEvent.click(screen.getByRole("button", { name: "Inspect record: evidence/run.json" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(verificationCopy.en.listChanged);
+    expect(screen.queryByRole("article")).not.toBeInTheDocument();
+  });
+  it("shows an unavailable plan without labeling a legacy record as a mismatch", async () => {
+    const unavailable = { validation_for: null, validation_relation: "unknown" as const };
+    vi.mocked(getVerificationReceiptList).mockResolvedValue({ ...list(), ...unavailable });
+    vi.mocked(inspectVerificationReceipt).mockResolvedValue({ ...fixture(), ...unavailable });
+    show(); await read(); await select();
+    expect(screen.getByText(verificationCopy.en.planUnknown)).toBeVisible();
+    expect(screen.queryByText(verificationCopy.en.planMismatch)).not.toBeInTheDocument();
+    expect(screen.getByText(verificationCopy.en.passed)).toBeVisible();
+  });
+  it.each(["en", "ko", "ja", "zh-CN"] as const)("shows the active plan mismatch independently of both run packets in %s", async locale => {
+    localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+    const copy = verificationCopy[locale];
+    const plan = { validation_for: "P2", validation_relation: "mismatch" as const };
+    vi.mocked(getVerificationReceiptList).mockResolvedValue({ ...list(["first.json", "second.json"]), ...plan });
+    const current = { ...fixture("first.json"), ...plan };
+    const old = { ...fixture("second.json"), ...plan };
+    old.observation.receipt!.packet = "P2";
+    vi.mocked(inspectVerificationReceipt).mockResolvedValueOnce(current).mockResolvedValueOnce(old);
+    show();
+    fireEvent.click(screen.getByRole("button", { name: copy.read }));
+    fireEvent.click(await screen.findByRole("button", { name: `${copy.inspect}: first.json` }));
+    const article = within(await screen.findByRole("article", { name: copy.selected }));
+    expect(article.getByText(copy.passed)).toBeVisible();
+    expect(article.getByText(copy.planMismatch)).toBeVisible();
+    expect(article.getByText("P2")).toBeVisible();
+    expect(article.getByText(envelope.packet)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: `${copy.inspect}: second.json` }));
+    const table = within(await screen.findByRole("table", { name: copy.comparison }));
+    expect(table.getAllByText(copy.planMismatch)).toHaveLength(2);
+    expect(table.getAllByText(copy.passed)).toHaveLength(2);
+    expect(table.getByText(copy.current)).toBeVisible();
+    expect(table.getByText(copy.historical)).toBeVisible();
+  });
   it.each(["en", "ko", "ja", "zh-CN"] as const)("explains known reasons in %s and preserves owner text and raw originals", async locale => {
     localStorage.setItem(LOCALE_STORAGE_KEY, locale);
     const copy = verificationCopy[locale];
     vi.mocked(getVerificationReceiptList).mockResolvedValue(list());
     const result = fixture();
     result.observation.sources = [{ path: "src/main.py", match: "changed", reason: "changed_since_run" }, { path: "src/extra.py", match: "unknown", reason: "owner-specific reason: keep this original" }];
+    result.observation.receipt!.sources.push({ path: "src/extra.py", before: sourceIdentity, after: sourceIdentity, error: null });
     result.observation.receipt!.scope = "Owner scope — 원문";
     result.observation.receipt!.limits = ["Owner limit — leave this verbatim"];
     vi.mocked(inspectVerificationReceipt).mockResolvedValue(result);
     show(); fireEvent.click(screen.getByRole("button", { name: copy.read }));
     fireEvent.click(await screen.findByRole("button", { name: `${copy.inspect}: evidence/run.json` }));
     const article = within(await screen.findByRole("article", { name: copy.selected }));
+    expect(article.getByText(copy.someUncompared)).toBeVisible();
+    expect(article.getByText(copy.logNotRetained)).toBeVisible();
     fireEvent.click(article.getByText(copy.details));
     expect(article.getByText(copy.reasonChangedSince)).toBeVisible();
     expect(article.getByText(copy.reasonOther)).toBeVisible();

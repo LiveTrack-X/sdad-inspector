@@ -102,6 +102,10 @@ class LoopbackServerTests(WorkspaceCase):
         endpoint = "/api/instruction-audit"
         options = {"method": "POST", "token": self.token, "origin": True}
         (self.project / "AGENTS.md").write_text("# Instructions\nAlways delegate every task.\n", encoding="utf-8")
+        (self.project / "GEMINI.md").write_text(
+            "# Instructions\n<!-- project-rules:start -->\nFollow SPEC/module.md.\n<!-- project-rules:end -->\n",
+            encoding="utf-8",
+        )
         before = tree_fingerprint(self.project)
         self.assertEqual(self.request(endpoint, method="POST", payload=payload)[0], 403)
         status, _, body = self.request(endpoint, **options, payload=payload)
@@ -113,7 +117,13 @@ class LoopbackServerTests(WorkspaceCase):
         self.assertIs(report["advisory_only"], True)
         self.assertEqual(report["path"], "AGENTS.md")
         self.assertEqual(report["finding_count"], 1)
+        self.assertEqual(report["project_rules_status"], "absent")
         self.assertEqual((report["findings"][0]["line"], report["findings"][0]["rule"]), (2, "forced-delegation"))
+        status, _, body = self.request(endpoint, **options, payload={**payload, "path": "GEMINI.md"})
+        self.assertEqual(status, 200, body)
+        gemini_report = json.loads(body)
+        self.assertEqual(gemini_report["project_rules_status"], "preserved")
+        self.assertEqual(gemini_report["overlapping_rule_files"], ["AGENTS.md", "GEMINI.md"])
         for change, error in (({"project_root": "different"}, "instruction_audit_project"),
                               ({"path": "CLAUDE.md"}, "instruction_audit_missing"),
                               ({"path": "../AGENTS.md"}, "instruction_audit_unavailable")):

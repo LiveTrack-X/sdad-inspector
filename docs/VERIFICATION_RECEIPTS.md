@@ -6,9 +6,13 @@ executes a command from a receipt or validation declaration.
 
 ## Record an explicitly selected command
 
-The protocol source provides `scripts/sdad_evidence.py`. It is a separate CLI,
-not part of the bundled released engine. Use its actual checkout path. From a
-project with an existing `docs/evidence` directory, for example:
+Protocol 3.3.0 ships `scripts/sdad_evidence.py` in the engine, including
+[Inspector's bundled copy](../sdad_inspector/bundled_engine/scripts/sdad_evidence.py).
+Recording is a separate Python CLI operation. Opening a project or inspecting a
+receipt does not start the recorder. The examples use a trusted Protocol checkout;
+replace `/path/to/protocol` with that checkout or the absolute path to
+`sdad_inspector/bundled_engine` in the Inspector source tree. Run from a project
+with an existing `docs/evidence` directory:
 
 ```text
 python /path/to/protocol/scripts/sdad_evidence.py --project . --output docs/evidence/P1-check-01.json --file src/example.py --file tests/test_example.py --packet P1 --requirement R1 --scope "example behavior" --timeout 120 --log-bytes 4096 -- python -m unittest tests.test_example
@@ -40,7 +44,7 @@ uses a fresh output name on retry; preserve the previous attempt.
 
 ## Preview registration after collecting
 
-Use the source checkout's separate read-only preview mode for one explicit
+Use the same script's separate read-only preview mode for one explicit
 receipt, then review its suggested change to existing `routed_docs`:
 
 ```text

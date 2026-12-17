@@ -21,7 +21,18 @@ const CONTROL_PHASES = new Set<PacketControlPhase>(["plan", "route", "implement"
 export function packetWorkSource(snapshot: Snapshot | null, documents: LiveDocuments | null): {document: LiveDocument | null; complete: boolean} {
   const document = snapshot && documents?.project_root === snapshot.project.root
     ? documents.documents.find(item => item.path === snapshot.protocol.todo_path) ?? null : null;
+  if (snapshot && document) {
+    // A live preview can arrive after a packet switch or a TODO edit.
+    // Do not mix its work markers with the scan's older project state.
+    for (const path of [snapshot.protocol.state_path, snapshot.protocol.todo_path]) {
+      const expected = snapshot.evidence.files[path]?.sha256;
+      if (typeof expected === "string" && documents?.documents.find(item => item.path === path)?.sha256 !== expected) {
+        return {document: null, complete: false};
+      }
+    }
+  }
   const complete = Boolean(snapshot?.state.available && snapshot.state.active_packet && snapshot.inspection_status === "completed"
+    && snapshot.state.ledger.todo_complete !== false
     && document?.exists && typeof document.content === "string" && !document.error && !document.truncated);
   return {document,complete};
 }
@@ -112,7 +123,11 @@ export function packetWorkItems(markdown: string | null | undefined, packetId: s
         detail: metadata.text,
         line: index + 1,
       };
-      if (current.packetId === packetId) result.push(current);
+      // Retain completed evidence for this packet, but never reactivate a
+      // historical unchecked example (including a nested [current] marker).
+      const historical = headings.some(h => h.level <= 2 && /^(?:history|archive|recently closed)$/i.test(h.text));
+      const activeSection = headings.some(h => h.level === 2 && /^(?:Active Work|Release \/ Production Readiness)$/.test(h.text));
+      if (current.packetId === packetId && (!historical || activeSection || current.completed)) result.push(current);
       continue;
     }
     if (current?.packetId === packetId && /^\s{2,}\S/.test(line) && result.length) {

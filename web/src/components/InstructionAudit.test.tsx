@@ -43,13 +43,25 @@ describe("on-demand instruction review", () => {
   it("distinguishes a missing file from no matching patterns after retry", async () => {
     vi.spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(response({ error: { code: "instruction_audit_missing" } }, 404))
-      .mockResolvedValueOnce(response({ ...report, path: "AGENTS.md", findings: [], finding_count: 0, truncated: false }));
-    render(surface());
+      .mockResolvedValueOnce(response({
+        ...report,
+        path: ".agents/rules/sdad.md",
+        findings: [],
+        finding_count: 0,
+        truncated: false,
+        project_rules_status: "preserved",
+        overlapping_rule_files: [".agents/rules/sdad.md", "AGENTS.md"],
+      }));
+    render(surface({ ...snapshot, engine: { ...snapshot.engine, doctor_version: "3.3.1" } }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Instruction file" }), { target: { value: ".agents/rules/sdad.md" } });
     fireEvent.click(screen.getByRole("button", { name: "Review file" }));
     expect(await screen.findByText("This instruction file is missing. Select another file.")).toBeVisible();
     expect(screen.queryByText("No matching instruction patterns in this file.")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Review file" }));
     expect(await screen.findByText("No matching instruction patterns in this file.")).toBeVisible();
+    expect(screen.getByText(/Custom project-rules block detected/)).toBeVisible();
+    expect(screen.getByText(/Duplicate context warning/)).toBeVisible();
+    expect(screen.getByText(".agents/rules/sdad.md, AGENTS.md")).toBeVisible();
   });
 
   it("discards a late report when changing project", async () => {

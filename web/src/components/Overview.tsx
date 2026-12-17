@@ -122,6 +122,12 @@ function StateView({ snapshot }: { snapshot: Snapshot }) {
           { label: t("executionScope"), value: state.execution_scope ?? t("notDeclared"), mono: true },
           { label: t("activePacket"), value: state.active_packet?.id ?? t("notDeclared"), mono: true },
           { label: t("observedValue"), value: state.active_packet?.status ?? t("unavailable"), mono: true },
+          {
+            label: t("routedDocuments"),
+            value: state.schema_version === 2 ? `${state.routed_docs.length} / 24` : state.routed_docs.length,
+            mono: true,
+            tone: state.schema_version === 2 && state.routed_docs.length > 24 ? "warning" : undefined,
+          },
         ]} />
         {state.active_packet && <div className="info-note"><Info size={20} /><p>{packetStatusMeaning(state.active_packet.status, t)}</p></div>}
       </section>

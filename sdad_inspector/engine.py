@@ -5,15 +5,17 @@ import json
 import os
 import subprocess
 import sys
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
 from .errors import DoctorOutputError, EngineError, UnsupportedContractError
 from .paths import canonical_directory
 
-SUPPORTED_DOCTOR_VERSIONS = ("3.2.1", "3.2.2", "3.2.3", "3.2.4", "3.3.0")
+SUPPORTED_DOCTOR_VERSIONS = ("3.2.1", "3.2.2", "3.2.3", "3.2.4", "3.3.0", "3.3.1")
+PREVIEW_DOCTOR_VERSIONS = ("3.3.0", "3.3.1")
 RELEASE_COMMITS = {
+    "3.3.1": "0a757cf049414d52655e2b8ba3361a231cf6232f",
     "3.3.0": "27384dc8cae0c2b2944e67c14ce870eaad379f98",
     "3.2.4": "bd5dd30ca88fa4c2f234d0fcdd295ffaa1f15c2d",
     "3.2.3": "707cc8861df0340b2a2bb7c9761d3529ca387684",
@@ -21,6 +23,7 @@ RELEASE_COMMITS = {
     "3.2.2": "cd1b1ddb3e6bcb19b531034742c7d67b4257768e",
 }
 RELEASE_TREE_SHA256 = {
+    "3.3.1": "a023c6cc744373d600be15ec3cd3490d01fc0eea5ec4f65a5d50fd3bbe60df96",
     "3.3.0": "d37736e35a01fc7a65857dad36f79bb033be5523ab3af3912a04d4054c3b9cea",
     "3.2.4": "f584014e894826038ad25ccc88ab95cb74034c1ebb17e7d2d0c53a506731931c",
     "3.2.3": "04939680bde62bc7f728b119a0a420ed494474d831380a17d65dc0c4521dc06c",
@@ -28,8 +31,12 @@ RELEASE_TREE_SHA256 = {
     "3.2.2": "a2658b011844a5ee4f3683a90bac3d8135da56579aecf29ef4f3b031ddf79401",
 }
 RUNTIME_TREE_SHA256 = {
+    "3.3.1": "5d7528b57a6a156ab6bd35e9960a65096d20574556c2e9c59072f22f0c9eae9d",
     "3.3.0": "64f89e065809df4eb003bb8e7d3502f6b7e054397246e29b24b784231dbf128c",
 }
+# Source-only integration preview. Keep release and packaging identities separate.
+PREVIEW_TREE_SHA256 = "f79919f2d34b98cf1f154104a95706153fee22bb5e0c43d00f1fad596fd8b8c5"
+PREVIEW_MARKER = ".sdad-preview"
 MAX_DOCTOR_OUTPUT_BYTES = 1024 * 1024
 RELEASE_TEXT_SUFFIXES = {
     ".csv",
@@ -245,9 +252,35 @@ def _engine_argv(script: Path, *arguments: str) -> list[str]:
     return [sys.executable, "--sdad-internal-engine", *arguments]
 
 
+def _preview_engine(checkout: Path) -> EngineInfo:
+    """Only the reviewed, isolated runtime subset can enter the local preview."""
+    if getattr(sys, "frozen", False) or (checkout / ".sdad-release.json").exists():
+        raise EngineError("A source preview cannot run as a packaged or released engine.")
+    for file in checkout.rglob("*"):
+        if (file.is_symlink() or getattr(file, "is_junction", lambda: False)()
+                or file.name in {".git", "__pycache__"} or file.suffix in {".pyc", ".pyo"}
+                or not (file.is_file() or file.is_dir())):
+            raise EngineError("Unexpected entry in the SDAD preview runtime.")
+    digest = _release_tree_digest(checkout)
+    if digest != PREVIEW_TREE_SHA256:
+        raise EngineError("The SDAD preview does not match its pinned content.",
+                          details={"observed_tree_sha256": digest})
+    return EngineInfo(checkout=str(checkout), doctor_version="3.3.0", release_tag=None,
+                      revision=digest, source="local 3.3.x preview",
+                      trust="pinned-source-preview", clean=False)
+
+
 def probe_engine(checkout_value: str | Path, *, timeout: float = 10) -> EngineInfo:
     checkout = canonical_directory(checkout_value, label="SDAD checkout")
     script = _validated_entrypoint(checkout)
+
+    if (checkout / PREVIEW_MARKER).is_file():
+        preview = _preview_engine(checkout)
+        result = _run(_engine_argv(script, "--version"), timeout=timeout)
+        observed_version = result.stdout.strip()
+        if result.returncode != 0 or observed_version not in PREVIEW_DOCTOR_VERSIONS:
+            raise EngineError("The pinned preview returned a different Doctor version.")
+        return replace(preview, doctor_version=observed_version)
 
     marker = _read_release_marker(checkout)
     if marker is not None:
@@ -299,6 +332,8 @@ def run_doctor(
     timeout: float = 30,
     strict: bool = True,
 ) -> DoctorRun:
+    if engine.trust == "pinned-source-preview" and _preview_engine(Path(engine.checkout)).revision != engine.revision:
+        raise EngineError("The SDAD preview changed during inspection.")
     script = Path(engine.checkout) / "scripts" / "sdad.py"
     doctor_arguments = [
         "doctor",

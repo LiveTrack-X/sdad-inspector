@@ -26,10 +26,10 @@
       "source": "imagegen-product-asset",
       "contains_personal_paths": false,
       "contains_private_controls": false,
-      "sha256": "b24e15de1bc1f25356348a5d209337432c5d3ca7f7107907c6bfc2ab8231a4bd",
-      "bytes": 789616,
-      "width": 1720,
-      "height": 530
+      "sha256": "10cac89d40bd561cb505242253ca3ce131e67f4de5947076a74abb2650a4cf5f",
+      "bytes": 1470713,
+      "width": 2172,
+      "height": 724
     }
   ]
 }

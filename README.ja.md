@@ -1,49 +1,29 @@
-![SDAD Inspector — Read-Only Control Plane for SPEC-Directed AI Development](web/public/sdad-inspector-banner.png)
+![SDAD Inspector 3.3。SDAD の 5 段階、Doctor の指摘、エージェント指示の確認に対応した読み取り専用ビューアー](web/public/sdad-inspector-banner.png)
 
 > **言語:** [English](README.md) | [한국어](README.ko.md) | **[日本語](README.ja.md)** | [简体中文](README.zh-CN.md)
 
 # SDAD Inspector
 
-<!-- inspector-source-version -->Source version: `v3.3.0`<!-- /inspector-source-version -->
+<!-- inspector-source-version -->Source version: `v3.3.1`<!-- /inspector-source-version -->
 
-Inspector 3.3.0 では、Doctor が TODO に足りない見出しを明示します。Rule 5 で開いているプロジェクトのエージェント指示ファイルを一つ選ぶと、見直せる表現と行番号を確認できます。この検査は読み取り専用で、提案の採用と保護対象の操作の承認は所有者が判断します。[3.3.0 の変更点](docs/releases/v3.3.0.md)
-
-**公開リリース:** Inspector `3.3.0` は SDAD Protocol `3.3.0` を含みます。以下はこのリリースのダウンロード手順です。過去の Inspector `0.0.5` と内蔵 SDAD `3.2.3` は変更しません。[バージョン運用規則](docs/VERSIONING.md)と [3.3.0 リリースノート](docs/releases/v3.3.0.md)を参照してください。
+> **ソース候補 `v3.3.1`:** 現在のソースは正式リリース済みの SDAD Protocol `3.3.1`（`0a757cf`）を内蔵し、State v2 台帳・ルーター予算診断、検証記録の照合、マルチエージェント指示点検に対応しています。以下の配布アーカイブは `v3.3.1` の公開確認完了まで `3.3.0` のままです。[3.3.1 変更点](docs/releases/v3.3.1.md)
 
 [![Cross-platform checks](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml/badge.svg)](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml)
 [![Latest release](https://img.shields.io/github/v/release/LiveTrack-X/sdad-inspector?label=release)](https://github.com/LiveTrack-X/sdad-inspector/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/Sponsor-LiveTrack--X-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/LiveTrack-X)
 
-SDAD Inspector は、SDAD リポジトリの「いま」を一つの画面で確認するための
-ローカル・デスクトップビューアーです。基準となる SPEC、アクティブなパケット、
-現在の TODO、検出事項、証拠の出所を、管理ファイルを一つずつ探さずに読めます。
+[3.3.0 をダウンロード](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.0) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.0/SHA256SUMS) · [変更点](docs/releases/v3.3.0.md) · [SDAD 3.3 日本語ガイド](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.0/docs/user-guide.ja.md)
 
-検査対象のリポジトリは **読み取り専用** です。Inspector は、プロジェクトが
-宣言した検証コマンドを実行せず、ソース、SPEC、state、TODO、findings を変更
-しません。設定、比較メタデータ、訂正下書きは Inspector 専用のアプリデータに保存
-され、製品更新時にはポータブル実行ファイルも置き換えられます。
+SDAD Inspector は、AI と進める開発で「今の作業は何か」「何を確認済みか」「誰の判断が必要か」を、手元のリポジトリから読み取るビューアーです。プロジェクトを開くと、現在の仕様書（SPEC）、作業範囲（パケット）、TODO と検証の根拠をたどれます。
 
-> **3.3.0 は通常の GitHub Release ですが、未署名です。** インストーラーでは
-> なく、コード署名と notarization はありません。実行前に `SHA256SUMS` を確認
-> してください。組織のポリシーが未署名ソフトウェアを禁止する場合は、保護を
-> 回避せず、ソースから実行してください。
+SDAD（SPEC-Directed AI Development）は、期待する結果、作業の制約、確かめ方、オーナーの判断をリポジトリに記録するための取り決めです。Inspector 3.3.0 は [SDAD Protocol 3.3.0](https://github.com/LiveTrack-X/spec-driven-ai-development/tree/v3.3.0) を内蔵し、オフラインでも Doctor による構造検査を実行できます。**対象のリポジトリは読み取り専用**です。Inspector はプロジェクトが宣言した検証コマンドを実行せず、ファイルも書き換えません。
 
-> **リリースとソース:** `v3.3.0` では、immutable タグと同一のコミットでビルド・検証した
-> アーカイブを公開します。Windows、macOS、Linux のタグ検証がすべて成功した後にのみ、
-> アーカイブ、チェックサム、attestation を公開します。
+**3.3 では**、確認できる成果と目的、アクセスの範囲を明示し、その範囲内で使うツールはエージェントが選びます。指示を簡潔にしたときは、同じ代表的な作業で変更前後の結果を比較します。リスクや受け入れ条件に応じて第三者による確認も行います。
 
-## 3 分で始める
+## ダウンロードと起動
 
-配布先のコンピューターに Python や Node.js をインストールする必要はありません。
-各アーカイブには、ランタイム、UI、認証済み SDAD 3.3.0 エンジンを含む
-**single portable executable** が一つだけ入っています。
-
-1. [`v3.3.0` Release](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.0) を開きます。
-2. 自分の環境用アーカイブと `SHA256SUMS` をダウンロードします。
-3. 下記のコマンドで SHA-256 を確認します。
-4. 展開して、唯一の実行ファイルを起動します。
-5. 案内が表示されたら、`sdad-state.yaml` を含むプロジェクトルートを選びます。
+お使いの環境向けのアーカイブと [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.0/SHA256SUMS) を同じフォルダーに保存します。アーカイブには実行ファイルが一つ入っています。Python や Node.js を別途インストールする必要はありません。
 
 | 環境 | ダウンロード | アーカイブ内の実行ファイル |
 | --- | --- | --- |
@@ -51,79 +31,81 @@ SDAD Inspector は、SDAD リポジトリの「いま」を一つの画面で確
 | macOS Apple Silicon | [`SDAD-Inspector-3.3.0-macos-arm64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.0/SDAD-Inspector-3.3.0-macos-arm64.tar.gz) | `SDAD-Inspector` |
 | Linux x64 | [`SDAD-Inspector-3.3.0-linux-x64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.0/SDAD-Inspector-3.3.0-linux-x64.tar.gz) | `SDAD-Inspector` |
 
-Intel Mac など表にないアーキテクチャは、公開アセットとして検証済みとは主張
-しません。ソース実行が可能でも、配布アセットのビルドとスモークテストの証拠とは
-別です。
+> 配布ファイルは未署名で、macOS の公証も受けていません。組織のポリシーで実行できない場合は保護機能を維持し、許可された環境でソースから実行してください。Intel Mac 向けの配布ファイルはありません。
 
-### SHA-256 の確認
+### 展開前の確認
 
-Windows PowerShell:
+ダウンロード先で該当するコマンドを実行します。Windows では `True`、macOS と Linux では対象ファイル名に続いて `OK` と表示された場合だけ展開してください。
+
+Windows PowerShell
 
 ```powershell
 $archive = Get-Item .\SDAD-Inspector-3.3.0-windows-x64.zip
-$expected = (Select-String .\SHA256SUMS -Pattern $archive.Name).Line.Split()[0]
-$actual = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLower()
-$actual -eq $expected
+$expected = (Select-String -Path .\SHA256SUMS -SimpleMatch -Pattern $archive.Name).Line.Split()[0]
+(Get-FileHash -LiteralPath $archive.FullName -Algorithm SHA256).Hash -eq $expected
 ```
 
-最後の値が `True` であることを確認します。
-
-macOS:
+macOS
 
 ```bash
 grep 'macos-arm64' SHA256SUMS | shasum -a 256 -c -
 ```
 
-Linux:
+Linux
 
 ```bash
 grep 'linux-x64' SHA256SUMS | sha256sum -c -
 ```
 
-macOS/Linux で実行権限がない場合は、展開した実行ファイルだけに権限を付けます。
+### プロジェクトを開く
 
-```bash
-chmod +x ./SDAD-Inspector
-./SDAD-Inspector /path/to/your-project
+1. Windows では `SDAD-Inspector.exe`、macOS と Linux では `./SDAD-Inspector` を起動します。後者で実行権限が必要な場合は、展開したファイルに対して `chmod +x ./SDAD-Inspector` を実行します。
+2. 初回はアプリ内の **参照** から `sdad-state.yaml` があるプロジェクトのルートを選びます。次回からは直近の有効なプロジェクトが開きます。上部のフォルダーボタンで切り替えられます。最近開いたプロジェクトの履歴を消しても、プロジェクトのファイルは残ります。
+3. 左側で SPEC を選ぶと、`active_spec` が指定する文書が中央に表示されます。値の出典、元のパス、検査時刻は右側で確認できます。
+
+起動しないときは [OS ごとの要件](docs/CROSS_PLATFORM.md)を確認してください。Windows は WebView2、Linux はグラフィカルデスクトップと EGL、GL、XCB、Qt WebEngine の実行環境が必要です。起動時に一時領域に展開するため、Linux の一時領域が `noexec` の場合は検証範囲外です。
+
+## 開発フローと TODO の見方
+
+![韓国語の開発フロー画面。左にナビゲーション、中央に作業段階と TODO、右に出典が並ぶ例](docs/assets/sdad-inspector-overview-ko.png)
+
+*画面構成を示す旧版の例です。韓国語 UI で SDAD 3.2.2 のサンプルプロジェクトを開いています。*
+
+[SDAD の作業の流れ](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.0/docs/ai-work-loop.md) は **Plan → Route → Implement → Verify → Report** です。目標を定め、必要な資料を選び、実装し、結果を確かめ、根拠と残る課題を報告します。保護された操作の前にはオーナーの判断（Owner Gate）が必要です。別の担当者やセッションが引き継ぐ場合は Handoff を使います。
+
+[サンプル](tests/fixture-projects/state-v2)と同様に `docs/INDEX.md` も用意してください。`docs/TODO-Open-Items.md` の次の例は、`active_packet.id` が `APP-001` のときに実装段階を示します。
+
+```markdown
+## Active Work
+
+- [ ] [packet:APP-001] [phase:Implement] [current] 選択した注文番号だけを CSV に出力する。
+
+## Release / Production Readiness
+
+今回はリリースを予定していません。
 ```
 
-## 起動とプロジェクト選択
+- **開発フロー**では、TODO を完全に読み取れ、保留中を除く未完了の `[current]` 項目が同じ有効な段階を示す場合だけ、その段階を強調します。Git の変更時刻や TODO 件数から段階を推定することはありません。
+- **概要**では、現在の項目とその他の残り作業、完了済みの項目を区別します。「その他」が 0 件でも、現在の作業は別枠に表示されます。変更ファイル、コミット、引き継ぎ記録は原文と日時を確認してください。
+- **再スキャン**は手動が既定です。**自動 15秒** では検査を重ねず、画面が非表示の間は休止します。
+- **表示設定**で日本語、한국어、English、简体中文、ライト／ダーク、90～150% の倍率を選べます。`Ctrl` または `Cmd` と `+`、`-` で変更し、`0` で既定の 110% に戻します。文書は原文のままです。左と右のペインは境界線をドラッグして幅を変えられます。
 
-現在のソースでは、ネイティブのフォルダー選択画面より先に Inspector の GUI が
-開きます。以前開いた有効なプロジェクトがあれば最新のものを自動的に読み込みます。
-初回起動では GUI 内のプロジェクト選択画面を表示し、**参照**を押した場合だけ
-OS のフォルダー選択画面を開きます。上部のフォルダー操作からいつでも切り替え
-られます。
+## 3.3 で指摘と検証結果を確認する
 
-## 画面の見方
+| 確認したいこと | 見る場所と判断のしかた |
+| --- | --- |
+| TODO のどこを直すか | Doctor は不足した見出し（例 `## Active Work`）、根拠、修正案を表示します。参照できる文書を開き、外部で修正後に再検査します。 |
+| テストが実際に走ったか | [検証記録](docs/VERIFICATION_RECEIPTS.md)を選び、実行結果と現在のソース・ログとの一致を個別に確認します。選択した 2 件を比較できます。Doctor の指摘が 0 件でもテストの成功は確定しません。 |
+| 何を依頼するか | パケットの目標または展開した TODO で「この項目について質問・修正を依頼」を選びます。変更内容を入力し、原文と出典を確認してから依頼文をコピーして共有します。承認条件は Inspector ペインで別途確認します。[訂正履歴と下書きの復元](docs/CORRECTION_HISTORY.md)も参照してください。 |
 
-![左にリポジトリナビゲーション、中央にアクティブパケットと TODO、右に証拠の出所を表示する SDAD Inspector](docs/assets/sdad-inspector-overview-ko.png)
+再検査に失敗した場合は、前回の結果とその時刻を確認してください。古い結果や読み取れなかった項目は、今回の正常確認には使えません。最終的に成果を受け入れるかはオーナーが判断します。
 
-この公開スクリーンショットは、個人パスや内部運用文書を含まない合成 SDAD 3.2.3
-fixture を使用しています。上部の言語メニューでは English、한국어、日本語、
-简体中文を選べます。テーマと UI サイズは Inspector 専用のユーザー設定に保存
-されます。
+### Rule 5 で指示を確認し、ルールを提案する
 
-- **コマンドバー** — プロジェクトとエンジン、手動/AUTO 15 秒再検査、フォルダー
-  表示、パスコピー、言語、テーマ、90–150% UI ズームを操作します。既定は 110%
-  で、`Ctrl/Cmd` + `+`、`-`、`0` も使えます。
-- **左ペイン** — state、Active SPEC、Active Packet、TODO、公式制御ループ、
-  routed documents、findings を開きます。
-- **中央ペイン** — パケットの目標と状態、現在の TODO、その他の未完了/完了 TODO、
-  Git の観測情報、handoff を表示します。
-- **右ペイン** — 選択値の権限根拠、観測値、元パス、検査時刻、関連 finding と
-  安全な読み取り操作を示します。
-- **証拠文書** — メタデータの下に、サイズ制限された本文を直接表示します。
-  JSON、YAML、Markdown は実行されず、元の言語のまま保持されます。
+- **指示の確認**  標準の Doctor 3.3.0 で検査が完了したら、**Rule 5提案 → エージェント指示の確認** でプロジェクトにある `AGENTS.md` や `CLAUDE.md` などを一つ選び、**ファイルを確認** を押します。提案候補が 0 件でも利用できます。英語と韓国語の特定の表現について、行番号、理由、修正案を表示します。[検査対象の表現](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.0/docs/instruction-audit.md)には限りがあり、読み取り失敗と該当なしは区別されます。結果は Doctor の判定や承認状態に影響しません。
+- **ルールの提案**  繰り返す問題や重大な失敗に対し、`review-findings.md` の未解決の指摘から候補を選びます。原因や再発防止策、検証の根拠などを記入し、**ルールを抽出** を押します。Markdown と SHA-256 を確認してチェックを入れ、**ローカル.mdを保存** でリポジトリ外の保存先を指定します。提案は自動適用されません。
 
-公式ループは `Plan → Route → Implement → Verify → Report` です。現在の段階は、
-アクティブパケットの開いた TODO に `[current]` と有効な `[phase:…]` がある場合だけ
-強調します。現在の TODO は別枠で表示されるため、その下の `0` は「現在の TODO が
-ない」ではなく「その他の残り作業が 0」を意味します。
-
-## 対応する SDAD
-
-3.3.0 のソースには認証済みの Doctor が含まれます。旧版との比較では、ソースの検査コマンドに `--sdad-checkout /path/to/checkout` を付け、認証済みの 3.2.1～3.2.4 を指定できます。実際に使用した版はスナップショットに記録されます。
+## 対応バージョンと更新
 
 | 契約 | 3.3.0 |
 | --- | --- |
@@ -134,50 +116,44 @@ fixture を使用しています。上部の言語メニューでは English、�
 | Doctor report schema | 1, 2 |
 | Inspector snapshot schema | 2 |
 
-互換プロジェクトには、ルートの `sdad-state.yaml` と、そこから参照される読み取り
-可能な `active_spec` が必要です。エンジン規則は `ProtocolAdapter` の境界にあり、
-Inspector UI とは分離されています。別の SDAD 派生仕様は、信頼できるアダプターを
-アプリ側で登録して対応します。検査対象リポジトリからコードをロードすることは
-ありません。
+ソースから旧版と比較する場合は、検査コマンドに `--sdad-checkout /path/to/checkout` を追加し、認証可能な 3.2.1～3.2.4 のチェックアウトを指定できます。スナップショットには実際に使った版が記録されます。追加のアダプターはアプリ側で明示的に登録します。詳しくは[連携仕様](docs/SDAD_INTEGRATION_CONTRACT.md)を参照してください。
 
-## 自動製品更新
+ポータブル版は起動時と 6 時間ごとに公式 GitHub Releases を確認します。より新しい変更不可の公開リリースについて、OS と CPU、配布元、サイズ、SHA-256、内容が所定の実行ファイル一つであることを検証します。準備が完了して検査中でなければ、10 秒後に再起動して更新します。**後で** を選ぶと今回の起動中は延期できます。
 
-ポータブルアプリは、起動時と 6 時間ごとに固定の GitHub Releases を確認します。
-現在より新しい公開済み immutable release、正しい OS/アーキテクチャ資産、GitHub
-SHA-256 digest、サイズ、ホスト、アーカイブ内の単一ファイルを検証してから、
-バックグラウンドで置換します。
-
-新しいアプリが正常に起動すると、認証済み UI が成功 handoff を一度だけ確認し、
-正確に対応する `.previous` バックアップと成功マーカーを削除します。完了通知は
-閉じることができ、自動でも消えます。失敗時は可能な範囲で以前の実行ファイルを
-復元し、自動再試行ループを停止します。新しい実行ファイルには、そのリリースで
-宣言された内蔵エンジンが含まれます。エンジンだけを別途ダウンロードしたり、
-検査対象プロジェクトを変更したりすることはありません。
+更新後は同じプロジェクトが開きます。成功を確認すると `.previous` バックアップが削除され、置換に失敗すると可能な範囲で旧版を復元して自動再試行を停止します。アプリ本体と内蔵エンジンは一緒に置き換わります。エンジン単体の自動取得やプロジェクトの移行は行いません。ソース版とブラウザー版では自動更新は無効です。[3.2.4 から 3.3.0 へのアプリ内更新の確認記録](docs/VERSIONING.md)は Windows x64 が対象です。
 
 ## ソースから実行
 
-Python 3.10 以上と Node.js 22 以上を使用します。リリース用 one-file ビルドだけは
-CPython 3.12 と、製品バージョンに一致する認証済みエンジンが必須です。
+Git、Python 3.10 以上、Node.js 22.x（22.13.0 以降）を用意します。配布用の単一ファイルのビルドには CPython 3.12 が必要です。Doctor は同梱されています。
 
 ```bash
+git clone --branch v3.3.0 --depth 1 https://github.com/LiveTrack-X/sdad-inspector.git
+cd sdad-inspector
 python -m venv .venv
-source .venv/bin/activate
+```
+
+Windows PowerShell は `.\.venv\Scripts\Activate.ps1`、macOS と Linux は `source .venv/bin/activate` で仮想環境を有効にします。Linux では[依存ライブラリ一覧](.github/workflows/cross-platform.yml)を確認し、起動前に `python -m pip install "pywebview[qt]>=5.4,<7"` も実行してください。
+
+```bash
 python -m pip install -e ".[desktop,build]"
 npm --prefix web ci
 npm --prefix web run build
 sdad-inspector desktop
 ```
 
-プロジェクトパスを省略すると、最新の有効な履歴を開くか、初回用のアプリ内
-選択画面を表示します。明示する場合:
+パスを実際の場所に置き換えて、必要なコマンドだけを実行します。順にデスクトップ、ローカルブラウザー、JSON 出力、パスと根拠を伏せた HTML 出力です。HTML の保存先は対象リポジトリの外に指定してください。
 
 ```bash
-sdad-inspector desktop /path/to/your-project
+sdad-inspector desktop /path/to/project
+sdad-inspector serve /path/to/project
+sdad-inspector inspect /path/to/project --pretty
+sdad-inspector report /path/to/project --output /path/outside/project.html --redact-paths --redact-evidence
 ```
 
-主要な検証:
+### ローカルでの確認
 
 ```bash
+python scripts/release_metadata.py --check
 python scripts/validate_public_repository.py
 python scripts/validate_release.py
 python scripts/validate_sdad_compatibility.py --runtime sdad_inspector/bundled_engine
@@ -186,35 +162,11 @@ npm --prefix web run typecheck
 npm --prefix web test -- --run
 npm --prefix web run build
 python scripts/validate_browser_contract.py
+python scripts/validate_static_report.py
 python scripts/validate_native_contract.py
 ```
 
-## 今後のリリース保守
-
-現在のソースでは `sdad_inspector/version.py` をバージョンの唯一の原本とします。
-将来の承認済みバージョン変更では `python scripts/release_metadata.py --sync` で
-Windows リソースと README の管理対象ソースバージョン行だけを更新し、`--check`
-で整合性を確認します。公開済みダウンロード URL と過去のリリースノートは
-書き換えません。番号の共通化と各製品の公開条件は[バージョン運用規則](docs/VERSIONING.md)に記載します。
-
-リリース時には、タグと同じコミットの `main` 候補を選択し、バージョンと
-アーカイブのハッシュを確認して、ダウンロード後の 3 OS スモークを再実行します。
-実行ファイルは再ビルドせず、3 個のアーカイブ、`SHA256SUMS`、候補の出所を示す
-manifest の計 5 資産を attestation とともに公開します。既存のタグや Release は
-置換しません。候補の保存期間は 3 日です。詳細は
-[リリース保守手順](docs/RELEASING.md)と[プラットフォーム契約](docs/CROSS_PLATFORM.md)
-を参照してください。
-
-正確なホスト検証結果は、公開済み `v3.3.0` リリースと候補 manifest で確認できます。
-公開済み `v0.0.5` のアーカイブや過去の検証結果は変更しません。
-
-## 制限
-
-- インストーラー、コード署名、notarization、安定版サポート保証はありません。
-- Windows では WebView2、Linux では必要な表示/WebKit ライブラリが OS 側に必要です。
-- one-file 起動時は埋め込みランタイムを OS の一時ディレクトリに展開します。
-- CI の結果は正確なアセットと runner の証拠であり、すべての物理 PC を保証しません。
-- Inspector は SDAD エディターや自律修復ツールではありません。
+`sdad_inspector/version.py` が製品バージョンの基準です。`python scripts/release_metadata.py --sync` は Windows リソースと README の管理対象のバージョン行を同期します。リリースでは、タグと同じコミットで検証した 3 種類のアーカイブ、`SHA256SUMS`、`candidate-manifest.json` の 5 点を公開します。[リリース保守手順](docs/RELEASING.md)には公開後のダウンロード検査も記載しています。各 OS の検証結果は対象の配布ファイルと実行環境に限られます。
 
 ## ライセンスとスポンサー
 
@@ -225,7 +177,3 @@ SDAD Inspector は [MIT License](LICENSE) で提供されます。継続的な�
 問題を報告するときは、Inspector のバージョン、OS/アーキテクチャ、SDAD
 バージョン、Doctor exit code、再現手順を含めてください。`.env`、顧客データ、
 非公開リポジトリの内容、その他の秘密情報は添付しないでください。
-
-[訂正履歴と下書き復元](docs/CORRECTION_HISTORY.md)（英語）は、0.0.5 に含まれる
-アプリ専用の保管・復元と出典移動後の下書き復元を説明します。Inspector 3.2.4 では TODO
-の区分、選択した 2 件の検証記録の明示的な比較、再開基準点がない場合の案内を改善します。

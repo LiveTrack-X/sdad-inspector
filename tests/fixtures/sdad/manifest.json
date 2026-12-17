@@ -255,6 +255,70 @@
           "sha256": "5c8f9d9ac3e651bb8f3598a3aa7c7ef602a636202b928aeba825f2a3003cc90e"
         }
       ]
+    },
+    "3.3.1": {
+      "tag": "v3.3.1",
+      "tag_object": "baa771a14e816251ce9358d73f664f9df10b22c6",
+      "commit": "0a757cf049414d52655e2b8ba3361a231cf6232f",
+      "capture_checkout_mode": "clean archive of annotated tag",
+      "source_clean": true,
+      "captured_on": "2026-12-17",
+      "reports": [
+        {
+          "scenario": "exit-0-state-v1-unguarded",
+          "path": "tests/fixtures/sdad/v3.3.1/exit-0-state-v1-unguarded.json",
+          "command": "doctor <STATE_V1_PROJECT> --json",
+          "exit_code": 0,
+          "report_schema": 1,
+          "state_schema": 1,
+          "sha256": "3d8c20d7180e17ccb3b29504478cd477b70fb05cf365c43d46e853445414c1be"
+        },
+        {
+          "scenario": "exit-0-state-v2-guarded",
+          "path": "tests/fixtures/sdad/v3.3.1/exit-0-state-v2-guarded.json",
+          "command": "doctor <STATE_V2_PROJECT> --require-version 3.3.1 --json",
+          "exit_code": 0,
+          "report_schema": 2,
+          "state_schema": 2,
+          "sha256": "a648c80d152e2b63bc9de2e529ad5da35473bce6775d9fadd6287db55f078b9b"
+        },
+        {
+          "scenario": "exit-1-missing-state-unguarded",
+          "path": "tests/fixtures/sdad/v3.3.1/exit-1-missing-state-unguarded.json",
+          "command": "doctor <MISSING_STATE_PROJECT> --json",
+          "exit_code": 1,
+          "report_schema": 1,
+          "state_schema": null,
+          "sha256": "5562fbb78c85ab9f0c450a616dbe21a7f1b4ac18579edced1fd9dbe441cdbf54"
+        },
+        {
+          "scenario": "exit-2-invalid-invocation-guarded",
+          "path": "tests/fixtures/sdad/v3.3.1/exit-2-invalid-invocation-guarded.json",
+          "command": "doctor <STATE_V2_PROJECT> --require-version 3.3.1 --json --unknown",
+          "exit_code": 2,
+          "report_schema": 2,
+          "state_schema": null,
+          "sha256": "4acfda29bfa9b883e24075582ad6e53f727bd2a9d18afee2d055d185936d9969"
+        },
+        {
+          "scenario": "exit-1-strict-missing-todo-heading",
+          "path": "tests/fixtures/sdad/v3.3.1/exit-1-strict-missing-todo-heading.json",
+          "command": "doctor <STATE_V2_MISSING_HEADING_PROJECT> --require-version 3.3.1 --strict --json",
+          "exit_code": 1,
+          "report_schema": 2,
+          "state_schema": 2,
+          "sha256": "0d0c84d823354611ae532bd346b025cfc448fa35b87c849423735d43f40fdd3c"
+        },
+        {
+          "scenario": "exit-0-strict-restored-todo-heading",
+          "path": "tests/fixtures/sdad/v3.3.1/exit-0-strict-restored-todo-heading.json",
+          "command": "doctor <STATE_V2_RESTORED_HEADING_PROJECT> --require-version 3.3.1 --strict --json",
+          "exit_code": 0,
+          "report_schema": 2,
+          "state_schema": 2,
+          "sha256": "fbecf27d4be64745f0d09993f5fe1dc262db8994b89cbda62885409285c79c75"
+        }
+      ]
     }
   },
   "logical_clock": "2026-07-15",

@@ -411,7 +411,7 @@ class EngineTrustTests(WorkspaceCase):
         source = bundled_engine_root()
         engine = probe_engine(source)
         self.assertEqual((engine.trust, engine.release_tag, engine.revision),
-                         ("pinned-runtime", "v3.3.0", RELEASE_COMMITS["3.3.0"]))
+                         ("pinned-runtime", "v3.3.1", RELEASE_COMMITS["3.3.1"]))
         copied = shutil.copytree(source, self.root / "runtime")
         marker_file = copied / ".sdad-release.json"
         marker = json.loads(marker_file.read_text(encoding="utf-8"))

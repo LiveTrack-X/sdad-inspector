@@ -13,7 +13,11 @@
 .verification-selected { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--divider); }
 .verification-selected h3 { margin: 0; font-size: 14px; }
 .verification-badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; font-size: 12px; }
-.verification-badges > * { background: var(--surface-soft); border: 1px solid var(--divider); border-radius: 5px; padding: 4px 7px; }
+.verification-badges > * { background: var(--surface-soft); border: 1px solid var(--divider); border-radius: 5px; padding: 4px 7px; overflow-wrap: anywhere; }
+.verification-checks > * { flex: 1 1 175px; min-width: 0; line-height: 1.5; }
+.verification-records .verification-caution { background: var(--stopped-wash); border-inline-start: 3px solid var(--stopped); padding-inline-start: 7px; font-weight: 600; }
+.verification-comparison .verification-caution { display: block; }
+.verification-records .verification-caution small { font-size: 12px; font-weight: 400; margin-top: 4px; color: var(--text-body); }
 .verification-command { display: block; overflow-wrap: anywhere; white-space: pre-wrap; margin: 10px 0; font-size: 12px; }
 .verification-records details { font-size: 12px; }
 .verification-records summary { cursor: pointer; padding: 8px 0; }
@@ -33,7 +37,9 @@
 .verification-comparison-scroll-hint { display: none; }
 @media (max-width: 760px) {
   .verification-comparison-scroll-hint { display: block; color: var(--secondary); }
-  .verification-comparison th:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface-soft); }
+  /* Fit the sticky label and one entire record at either scroll edge. */
+  .verification-comparison table { min-width: min(540px, 160%); }
+  .verification-comparison th:first-child { width: 25%; position: sticky; left: 0; z-index: 1; background: var(--surface-soft); }
 }
 .verification-records pre { max-height: 280px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11px; line-height: 1.6; }
 .verification-records h4 { margin: 14px 0 6px; font-size: 12px; }

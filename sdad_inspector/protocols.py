@@ -8,6 +8,7 @@ from typing import Any, Callable, TypeAlias
 from .activity import load_development_activity as _load_development_activity
 from .adapters import SUPPORTED_REPORT_SCHEMAS, adapt_doctor_report
 from .engine import (
+    PREVIEW_DOCTOR_VERSIONS,
     SUPPORTED_DOCTOR_VERSIONS,
     DoctorRun,
     EngineInfo,
@@ -76,6 +77,8 @@ class ProtocolAdapter(ABC):
 
     def validate_engine(self, engine: EngineInfo) -> None:
         supported = self.descriptor.supported_engine_versions
+        if engine.trust == "pinned-source-preview" and engine.doctor_version in PREVIEW_DOCTOR_VERSIONS:
+            return
         if engine.doctor_version not in supported:
             raise UnsupportedContractError(
                 "The selected protocol adapter does not support this engine.",

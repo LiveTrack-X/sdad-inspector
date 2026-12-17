@@ -9,7 +9,7 @@ export function StatusBar({ snapshot, onOpenRepository }: { snapshot: Snapshot; 
   return (
     <footer className="status-bar" aria-label={t("inspectionProvenance")}>
       <a className="creator-link" href={REPOSITORY_URL} target="_blank" rel="noreferrer" onClick={(event) => { event.preventDefault(); onOpenRepository(); }} aria-label={t("openProductRepository")}>{t("createdByLiveTrack")}</a>
-      <span><em>{t("doctor")}</em><strong>{snapshot.contracts.doctor_version}</strong></span>
+      <span><em>{t("doctor")}</em><strong>{snapshot.contracts.doctor_version}{snapshot.engine.trust === "pinned-source-preview" && " · preview"}</strong></span>
       <span><em>{t("reportSchema")}</em><strong>{snapshot.contracts.report_schema_version}</strong></span>
       <span><em>{t("stateSchema")}</em><strong>{snapshot.contracts.state_schema_version ?? "—"}</strong></span>
       <span><em>{t("snapshotSchemaLabel")}</em><strong>{snapshot.contracts.snapshot_schema_version}</strong></span>

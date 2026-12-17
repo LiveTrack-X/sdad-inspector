@@ -6,7 +6,6 @@ from ..diagnostics import Finding, Severity
 from ..state_contract import (
     ACTIVE_PACKET_STATUSES,
     ValidationEntry,
-    is_valid_v2_packet_id,
 )
 
 if TYPE_CHECKING:
@@ -143,13 +142,8 @@ class PacketCoherenceCheck:
         if context.state_result.state_version == 2:
             packet = snapshot.active_packet.get("id")
             owner = snapshot.scalar("validation_for")
-            if (
-                packet is not None
-                and owner is not None
-                and is_valid_v2_packet_id(packet.value)
-                and is_valid_v2_packet_id(owner.value)
-                and packet.value != owner.value
-            ):
+            if snapshot.validation_packet_relation() == "mismatch":
+                assert packet is not None and owner is not None
                 findings.append(
                     Finding(
                         id="validation.packet-mismatch",

@@ -10,7 +10,7 @@ from uuid import uuid4
 from . import __version__
 from .engine import EngineInfo
 from .paths import canonical_directory, control_fingerprint
-from .protocols import ProtocolAdapterReference, resolve_protocol_adapter
+from .protocols import DEFAULT_PROTOCOL_ADAPTER_ID, ProtocolAdapterReference, resolve_protocol_adapter
 
 SNAPSHOT_SCHEMA_VERSION = 2
 ProgressCallback = Callable[[str, str, str], None]
@@ -104,6 +104,10 @@ def inspect_project(
     )
     after = control_fingerprint(root, watched_paths)
     unchanged = before == after
+    if adapter.descriptor.adapter_id == DEFAULT_PROTOCOL_ADAPTER_ID and state.get("available"):
+        # Discovery precedes the first fingerprint. A concurrent packet switch
+        # in that gap can otherwise leave the new SPEC or handoff unwatched.
+        unchanged = unchanged and evidence_files == after
     diagnostic = doctor.get("diagnostic_error")
     status = "diagnostic" if diagnostic else "completed"
     limitations = [
@@ -124,6 +128,10 @@ def inspect_project(
         "snapshot_assembly_started",
     )
     inspected_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    protocol = adapter.descriptor.to_snapshot(engine_version=engine.doctor_version)
+    if engine.trust == "pinned-source-preview":
+        protocol["engine_display_name"] = "SDAD 3.3.x preview"
+        limitations.append("Local preview with a pinned source digest. No release tag or packaged build.")
     snapshot = {
         "snapshot_schema_version": SNAPSHOT_SCHEMA_VERSION,
         "inspector_version": __version__,
@@ -136,9 +144,7 @@ def inspect_project(
             "name": root.name,
             "identity": _project_identity(root),
         },
-        "protocol": adapter.descriptor.to_snapshot(
-            engine_version=engine.doctor_version,
-        ),
+        "protocol": protocol,
         "engine": engine.to_dict(),
         "contracts": {
             "doctor_version": engine.doctor_version,

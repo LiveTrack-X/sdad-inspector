@@ -9,7 +9,11 @@ from unittest.mock import patch
 import yaml
 
 from sdad_inspector import receipts
+from sdad_inspector.engine import bundled_engine_root
+from sdad_inspector.errors import BoundedReadError, UnsupportedContractError
 from sdad_inspector.receipts import ReceiptNavigationError, inspect_verification_receipt, list_verification_receipts
+from sdad_inspector.snapshot import inspect_project
+from sdad_inspector.state import load_control_state
 from test_core import WorkspaceCase, tree_fingerprint
 from test_receipts import fixture_receipt
 
@@ -42,6 +46,74 @@ class ReceiptNavigationTests(WorkspaceCase):
         with self.assertRaises(ReceiptNavigationError) as raised:
             operation()
         self.assertEqual(raised.exception.code, code)
+
+    def test_packet_spelling_survives_inspection_and_receipt_navigation(self):
+        self.write_state()
+        path = self.project / "sdad-state.yaml"
+        template = path.read_text(encoding="utf-8") + "  - receipt.json\n"
+        for packet, validation, recorded in (
+            ("001", "001", "001"), ("TRUE", "TRUE", "TRUE"),
+            ("001", "1", "1"), ("2026-12-13", "2026-12-13", "P1"),
+            ("P1", "P2", "P1"), ("P1", "P2", "P2"),
+        ):
+            with self.subTest(packet=packet, validation=validation):
+                text = template.replace("id: CORE-1", f"id: {packet} # identity")
+                text = text.replace("validation_for: CORE-1", f"validation_for: {validation}")
+                path.write_text(text, encoding="utf-8")
+                self.write_receipt("receipt.json", dict(self.value, packet=recorded))
+                before = tree_fingerprint(self.project)
+                snapshot = inspect_project(self.project, bundled_engine_root())
+                self.assertEqual(snapshot["state"]["active_packet"]["id"], packet)
+                self.assertEqual(snapshot["state"]["validation_for"], validation)
+                link = next(r for r in snapshot["relationships"] if r["kind"] == "validation_for_packet")
+                self.assertEqual(link["status"], "matches" if packet == validation else "mismatch")
+                page = list_verification_receipts(self.project)
+                self.assertEqual(page["packet"], packet)
+                result = self.inspect(revision=page["revision"])
+                self.assertEqual(result["packet"], packet)
+                for response in (page, result):
+                    self.assertEqual(response["validation_for"], validation)
+                    self.assertEqual(response["validation_relation"], "matched" if packet == validation else "mismatch")
+                self.assertEqual(result["observation"]["receipt"]["packet"], recorded)
+                self.assertEqual(before, tree_fingerprint(self.project))
+
+    def test_legacy_or_unsupported_plan_cannot_claim_a_match(self):
+        path = self.project / "sdad-state.yaml"
+        for version, plan in ((1, "P1"), (2, "[P1]"), (2, "'P1:invalid'"), (2, "''")):
+            with self.subTest(version=version, plan=plan):
+                path.write_text(f"version: {version}\nactive_packet:\n  id: P1\n"
+                                f"validation_for: {plan}\nrouted_docs:\n  - receipt.json\n", encoding="utf-8")
+                result = self.inspect()
+                self.assertEqual((result["validation_for"], result["validation_relation"]), (None, "unknown"))
+                self.assertEqual(result["observation"]["receipt"]["outcome"], self.value["outcome"])
+
+    def test_plan_change_invalidates_selection_even_when_routes_and_packet_stay_the_same(self):
+        path = self.project / "sdad-state.yaml"
+        page = list_verification_receipts(self.project)
+        state = yaml.safe_load(path.read_text(encoding="utf-8"))
+        state["validation_for"] = "CURRENT"
+        path.write_text(yaml.safe_dump(state), encoding="utf-8")
+        self.assert_error("receipt_navigation_changed", lambda: self.inspect(revision=page["revision"]))
+        self.assertEqual(self.inspect()["validation_relation"], "matched")
+
+    def test_packet_handling_does_not_coerce_invalid_values_or_legacy_state(self):
+        self.write_state()
+        path = self.project / "sdad-state.yaml"
+        template = path.read_text(encoding="utf-8")
+        for field in ("id", "validation_for"):
+            for value in ("'   '", "[001]", "{key: TRUE}", "!!int 001"):
+                with self.subTest(field=field, value=value):
+                    path.write_text(template.replace(f"{field}: CORE-1", f"{field}: {value}"), encoding="utf-8")
+                    with self.assertRaises(BoundedReadError):
+                        load_control_state(self.project)
+        for version in ("true", "2.0", "'2'"):
+            path.write_text(template.replace("version: 2", f"version: {version}"), encoding="utf-8")
+            with self.assertRaises(UnsupportedContractError):
+                load_control_state(self.project)
+        self.write_state(version=1)
+        path.write_text(path.read_text(encoding="utf-8").replace("id: CORE-1", "id: 001"), encoding="utf-8")
+        with self.assertRaises(BoundedReadError):
+            load_control_state(self.project)
 
     def test_all_registered_paths_reachable_without_reading_receipts_sources_or_ledgers(self):
         routes = [f"receipt-{i}.json" for i in range(23)]

@@ -1,5 +1,20 @@
 # Keeping and recovering correction drafts
 
+## What survives a reload
+
+For a request interpretation, **Save draft** stores the correction in Inspector
+application data. Return to the same project, packet and request and select the
+saved entry to reopen it. Typing alone does not update that entry. Unsaved
+changes and the separate [item corrections](#item-corrections-after-source-changes)
+exist only in the current page session.
+
+Copying a request correction saves and locks its text **before** writing to the
+clipboard. If clipboard access fails, the prepared record can still exist.
+Retry copying the same record or create a new correction to change the text.
+Even a successful copy does not confirm delivery to an agent.
+
+## Managing saved request corrections
+
 Open **Manage correction history** in the request/interpretation panel. Active
 storage is shared across projects and limited to 40 records and 512 KiB. The
 usage label includes other projects; the record list contains only the selected

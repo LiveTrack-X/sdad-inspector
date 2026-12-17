@@ -4,15 +4,17 @@ Status: Active implementation inventory
 
 ## Layout
 
-- Command bar: 58 px base height, with the generated 27 px product logo.
-- Workspace: three panes at desktop widths; repository 31%, overview 38%,
-  inspector 31%, each separated by a 1 px cool-gray rule.
-- Provenance bar: 36 px high and pinned to the viewport bottom.
-- Below 1180 px the Inspector becomes a drawer/tab surface. Below 760 px the
-  repository becomes a dismissible navigation panel and the Overview remains
-  primary.
+- Command bar: 62 px minimum height with a 27 px product logo.
+- Desktop workspace: Repository defaults to 280 px and Inspector to 320 px.
+  Overview takes the remaining space, with a 360 px minimum. The two 6 px
+  separators support dragging and keyboard adjustments. Double-click a
+  separator or press Home while it has focus to reset that side.
+- At 1180 px or narrower, Inspector becomes a drawer. At 760 px or narrower,
+  Repository also becomes a dismissible panel and Overview remains primary.
+  The bottom provenance bar uses 39 px on desktop and 36 px at this narrow size.
+- Pane widths and re-scan mode are [origin-local preferences](LOCALIZATION.md#preference-storage-boundary).
 
-## Tokens
+## Light theme tokens
 
 | Role | Value |
 | --- | --- |
@@ -27,11 +29,12 @@ Status: Active implementation inventory
 | verified | `#24893e` |
 | stopped | `#b86400` |
 | error | `#d21f2b` |
-| focus ring | `0 0 0 3px rgba(11, 100, 216, .25)` |
+| focus ring | `0 0 0 3px rgba(11, 100, 216, .18)` |
 
 Typography uses `Inter`, `Segoe UI`, system sans-serif fallbacks. Paths, packet
 IDs, commands, and JSON use `"SFMono-Regular", Consolas, monospace`. The base
-size is 14 px, compact labels are 12 px, and the active packet title is 22 px.
+body size is 15 px on desktop and 16 px at 760 px or narrower. The active
+packet heading scales between 19 and 23 px.
 
 ## Components And States
 
@@ -46,9 +49,18 @@ size is 14 px, compact labels are 12 px, and the active packet title is 22 px.
   text, keyboard arrow navigation, empty-filter message. Full label/value text
   remains available through titles; at a resized pane width of 310 px or less,
   values move below labels instead of colliding.
-- `Overview`: active packet/status, objective, Doctor summary, relationships,
-  and validation declarations with a persistent not-executed notice. It starts
-  directly with repository evidence and does not render README marketing art.
+- `Overview`: the active packet and objective come first, followed by request
+  interpretation and current work. Resume comparison and verification records
+  precede the Doctor summary. Git and handoff history starts collapsed.
+  Validation declarations are marked as not executed.
+- `InstructionAudit`: Rule 5 shows **Review agent instructions** only after a
+  completed inspection with the official SDAD 3 adapter and Doctor 3.3.0.
+  Selecting one of six supported instruction paths does not read the file.
+  **Review file** requests an advisory check of that one file (UTF-8, up to
+  50,000 bytes). Show the total count and the first 100 matches with line,
+  rule, reason and suggestion. Flag omitted matches and distinguish a missing
+  or unreadable file from zero matches. The review neither edits instructions
+  nor establishes that the project passed Doctor.
 - `DevelopmentFlow`: a compact exact `Plan → Route → Implement → Verify →
   Report` orientation rail followed by one plain-language current-situation
   statement and a four-row Now / Reason / Caution / Next Check evidence stack.
@@ -72,19 +84,24 @@ size is 14 px, compact labels are 12 px, and the active packet title is 22 px.
 - `StateSurface`: loading, unsupported/error, stale, no state, and retry.
 
 Phosphor is the UI control icon family; the generated logo is an app brand asset
-and the one-line banner is a README-only introduction asset. Neither is a
+and the 3.3 poster appears only in the README. Neither is a
 control icon. State never relies on color alone. All
 interactive elements expose a visible focus indicator and accessible name.
 
-## SI-021 request and correction surface
+## Request and correction surface
 
-DevelopmentFlow retains the Split Inspector layout and adds the request selector,
-attributed request, explicit interpretation and requirement/decision reports above
-the stage situation summary. Correction drafts use native labeled fields, a
-reviewable text preview and explicit save/copy actions. Copied requests remain
-read-only and can be superseded by a new correction. History displays transport
-and AI-report stages without green verification or acceptance styling. Existing
-surface/divider/ink tokens cover both themes; controls wrap at narrow widths.
+Overview and Development Flow share a request selector, attributed request,
+interpretation and requirement/decision reports. The paired reports use two
+columns where space permits and stack on narrow screens. Users can preview,
+save and copy request corrections. [Saved corrections](CORRECTION_HISTORY.md)
+survive reload in Inspector storage. Prepared or copied records are read-only
+and can be superseded. History distinguishes copy and AI-report stages from
+verification or acceptance.
+
+Objective and TODO corrections are separate. Their disclosures preview the
+selected source and proposed change. Text survives workspace navigation, not
+a full page reload. Missing or stale evidence disables copy and carry-forward;
+copying does not confirm delivery.
 
 ## Plan and task detail access
 
@@ -109,14 +126,3 @@ TODO summaries expand inline to reveal continuation/child lines, declared
 status/stage, source section and line. The remaining-work heading opens the full
 TODO from both Overview and Development Flow. Native disclosures retain visible
 focus and use the existing light/dark tokens and narrow-width wrapping.
-# Request review entry and item corrections
-
-Overview begins with the current request and AI interpretation, using the same
-report component and refresh cycle as Development Flow. The paired reports use
-two columns where space permits and stack on narrow screens. Existing source,
-uncertainty and correction-response meanings remain unchanged.
-
-Declared objectives and expanded TODO items offer a compact correction disclosure.
-It previews the exact selected source/item and editable user request before copy.
-Keep missing/stale sources disabled and state that copy does not confirm delivery.
-Preserve input across workspace navigation; reload is the page-session boundary.

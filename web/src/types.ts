@@ -16,6 +16,8 @@ export interface ValidationDeclaration {
   executed: false;
 }
 
+export type ProjectRulesStatus = "preserved" | "empty" | "malformed" | "absent";
+
 export interface InstructionAuditReport {
   schema_version: 1;
   advisory_only: true;
@@ -24,6 +26,8 @@ export interface InstructionAuditReport {
   finding_count: number;
   truncated: boolean;
   findings: { line: number; rule: string; reason: string; suggestion: string }[];
+  project_rules_status?: ProjectRulesStatus;
+  overlapping_rule_files?: string[];
 }
 
 export interface Snapshot {

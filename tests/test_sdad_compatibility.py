@@ -54,16 +54,16 @@ class SdadCompatibilityContractTests(unittest.TestCase):
         for version, release in self.manifest["releases"].items():
             self.assertEqual(
                 {report["scenario"] for report in release["reports"]},
-                set(MODULE.SCENARIOS_3_3 if version == "3.3.0" else MODULE.SCENARIOS),
+                set(MODULE.SCENARIOS_3_3 if version in {"3.3.0", "3.3.1"} else MODULE.SCENARIOS),
             )
 
     def test_frozen_manifest_and_reports_validate(self) -> None:
-        self.assertEqual(MODULE.validate_manifest(), 22)
+        self.assertEqual(MODULE.validate_manifest(), 28)
 
     def test_validation_is_read_only_for_golden_files(self) -> None:
         paths = [MODULE.MANIFEST_PATH, *self.fixture_paths()]
         before = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in paths}
-        self.assertEqual(MODULE.validate_manifest(), 22)
+        self.assertEqual(MODULE.validate_manifest(), 28)
         after = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in paths}
         self.assertEqual(after, before)
 
@@ -74,7 +74,7 @@ class SdadCompatibilityContractTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(
             output.getvalue(),
-            "SDAD compatibility contract OK: 5 releases, 22 normalized reports.\n",
+            "SDAD compatibility contract OK: 6 releases, 28 normalized reports.\n",
         )
 
     def test_rescan_after_restoring_todo_heading_by_project_owner(self) -> None:
@@ -100,7 +100,7 @@ class SdadCompatibilityContractTests(unittest.TestCase):
                 return snapshot
 
             warning = inspect_read_only()
-            self.assertEqual(warning["contracts"]["doctor_version"], "3.3.0")
+            self.assertEqual(warning["contracts"]["doctor_version"], "3.3.1")
             self.assertEqual(warning["doctor"]["exit_code"], 1)
             self.assertEqual(warning["doctor"]["summary"], {"errors": 0, "warnings": 1})
             self.assertEqual(warning["doctor"]["findings"], warning["evidence"]["doctor_report"]["findings"])

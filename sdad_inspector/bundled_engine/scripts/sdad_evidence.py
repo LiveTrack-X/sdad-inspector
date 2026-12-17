@@ -19,6 +19,7 @@ from uuid import uuid4
 
 SCHEMA = "sdad.verification-receipt"
 MAX_FILE_BYTES = 2 * 1024 * 1024
+MAX_REVIEW_SOURCE_BYTES = 16 * 1024 * 1024
 MAX_LOG_BYTES = 64 * 1024
 MAX_FILES = 32
 MAX_RECEIPT_BYTES = 64 * 1024
@@ -32,18 +33,23 @@ def stamp() -> str:
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
-def project_path(root: Path, relative: str, *, directory: bool = False) -> Path:
-    if directory and relative == ".":
-        return root
+def _checked_parts(relative: str) -> tuple[str, ...]:
     path = PurePosixPath(relative)
     if not relative or len(relative) > 1024 or "\\" in relative or ":" in relative or "\x00" in relative or path.is_absolute() or any(p in {"", ".", ".."} for p in relative.split("/")):
         raise ValueError("Paths must be normalized project-relative paths.")
-    cursor = root
     for part in path.parts:
         if part.endswith((".", " ")) or part.split(".")[0].casefold() in DEVICES or any(ord(char) < 32 or char in '<>"|?*' for char in part):
             raise ValueError("Ambiguous or device path is not supported.")
         if part.casefold() in SENSITIVE or part.casefold().startswith(".env") or Path(part).suffix.casefold() in {".key", ".pem", ".p12", ".pfx"}:
             raise ValueError("Sensitive path class is not supported.")
+    return path.parts
+
+
+def project_path(root: Path, relative: str, *, directory: bool = False) -> Path:
+    if directory and relative == ".":
+        return root
+    cursor = root
+    for part in _checked_parts(relative):
         cursor = cursor / part
         if cursor.is_symlink() or (hasattr(cursor, "is_junction") and cursor.is_junction()):
             raise ValueError("Linked paths are not supported.")
@@ -81,13 +87,13 @@ def _bounded_read(root: Path, relative: str, maximum: int) -> bytes:
     path = _connection_path(root, relative)
     with path.open("rb") as stream:
         before = os.fstat(stream.fileno())
-        data = stream.read(maximum + 1)
+        if before.st_size > maximum:
+            raise ValueError("Input exceeds its read budget.")
+        data = stream.read(maximum)
         after = os.fstat(stream.fileno())
     current = _connection_path(root, relative).stat()
-    if len(data) > maximum:
-        raise ValueError("Preview input exceeds its read budget.")
     if any((before.st_size, before.st_mtime_ns, before.st_ino) != (item.st_size, item.st_mtime_ns, item.st_ino) for item in (after, current)) or len(data) != after.st_size:
-        raise ValueError("Preview input changed while reading.")
+        raise ValueError("Input changed while reading.")
     return data
 
 
@@ -100,7 +106,7 @@ def _unique_fields(pairs: list[tuple[str, object]]) -> dict:
     return result
 
 
-def _validate_connection_receipt(root: Path, relative: str, value: object) -> dict:
+def _validate_connection_receipt(root: Path, relative: str, value: object, *, review: bool = False) -> dict:
     """Validate the optional v1 envelope, without evaluating execution claims.
 
     Kept local so the checkout CLI never imports an installed Inspector engine.
@@ -117,7 +123,12 @@ def _validate_connection_receipt(root: Path, relative: str, value: object) -> di
     def path(item, *, directory=False):
         if not text(item):
             raise ValueError("Unsafe receipt metadata path.")
-        return _connection_path(root, item, directory=directory)
+        if review:
+            # Keep a valid historical record readable when a source disappears
+            # or becomes unsafe. Check the filesystem only at the bounded read.
+            _checked_parts(item)
+        else:
+            _connection_path(root, item, directory=directory)
     if not keys(value, "schema version id packet requirement scope cwd command started_at ended_at outcome exit_code source_stability sources log limits") or value["schema"] != SCHEMA or type(value["version"]) is not int or value["version"] != 1:
         raise ValueError("Unsupported or incomplete verification receipt.")
     if any(not text(value[key]) for key in ("id", "packet", "requirement", "scope")):
@@ -164,8 +175,7 @@ def _validate_connection_receipt(root: Path, relative: str, value: object) -> di
     return value
 
 
-def preview_connection(*, project: Path, receipt: str) -> dict:
-    """Propose a minimal state line edit; never write, discover or run commands."""
+def _inspect_connection_state(state_text: str):
     # The bundled State v2 parser is authoritative; do not parse YAML a second way.
     script_dir = str(Path(__file__).resolve().parent)
     if script_dir not in sys.path:
@@ -177,19 +187,30 @@ def preview_connection(*, project: Path, receipt: str) -> dict:
     finally:
         sys.dont_write_bytecode = old_bytecode_setting
 
-    root = project.resolve(strict=True)
-    if not root.is_dir() or not receipt.casefold().endswith(".json"):
-        raise ValueError("Preview requires a project directory and explicit .json receipt.")
-    raw_receipt = _bounded_read(root, receipt, MAX_RECEIPT_BYTES)
-    value = _validate_connection_receipt(root, receipt, json.loads(raw_receipt.decode("utf-8"), object_pairs_hook=_unique_fields))
-    raw_state = _bounded_read(root, "sdad-state.yaml", MAX_STATE_BYTES)
-    state_text = raw_state.decode("utf-8")
     if len(state_text.splitlines()) > MAX_STATE_LINES:
         raise ValueError("State exceeds Inspector's 500-line connection budget.")
     state = inspect_state(state_text)
     if state.state_version != 2 or state.snapshot is None or any(issue.severity == "error" for issue in state.issues):
-        raise ValueError("A valid current State v2 file is required; no registration proposed.")
-    routes = state.snapshot.routed_docs
+        raise ValueError("A valid current State v2 file is required.")
+    return state.snapshot
+
+
+def _read_receipt(root: Path, receipt: str, *, review: bool = False) -> tuple[bytes, dict]:
+    if not root.is_dir() or not receipt.casefold().endswith(".json"):
+        raise ValueError("Expected a project directory and an explicit .json receipt.")
+    raw = _bounded_read(root, receipt, MAX_RECEIPT_BYTES)
+    value = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_fields)
+    return raw, _validate_connection_receipt(root, receipt, value, review=review)
+
+
+def preview_connection(*, project: Path, receipt: str) -> dict:
+    """Propose a minimal state line edit; never write, discover or run commands."""
+    root = project.resolve(strict=True)
+    raw_receipt, value = _read_receipt(root, receipt)
+    raw_state = _bounded_read(root, "sdad-state.yaml", MAX_STATE_BYTES)
+    state_text = raw_state.decode("utf-8")
+    state = _inspect_connection_state(state_text)
+    routes = state.routed_docs
     # Existing aliases should not become duplicate registrations on Windows.
     registered = any(route.value == receipt or (os.name == "nt" and route.value.casefold() == receipt.casefold()) for route in routes)
     suggestion = None
@@ -212,8 +233,8 @@ def preview_connection(*, project: Path, receipt: str) -> dict:
         proposed = "".join([*lines[:index], *replacement, *lines[index + 1:]])
         if len(proposed.encode("utf-8")) > MAX_STATE_BYTES or len(proposed.splitlines()) > MAX_STATE_LINES:
             raise ValueError("Proposed registration would exceed Inspector's state read budget; no registration proposed.")
-        checked = inspect_state(proposed)
-        if checked.snapshot is None or any(issue.severity == "error" for issue in checked.issues) or [route.value for route in checked.snapshot.routed_docs] != [*(route.value for route in routes), receipt]:
+        checked = _inspect_connection_state(proposed)
+        if [route.value for route in checked.routed_docs] != [*(route.value for route in routes), receipt]:
             raise ValueError("Unable to preserve the state registration contract.")
         suggestion = {"start_line": index + 1, "delete_count": 1, "expected_lines": [old], "replacement_lines": replacement,
                       "instruction": f"After confirming state_sha256 still matches, replace line {index + 1} with replacement_lines; preserve every other line."}
@@ -221,11 +242,90 @@ def preview_connection(*, project: Path, receipt: str) -> dict:
             "receipt_sha256": hashlib.sha256(raw_receipt).hexdigest(), "state_path": "sdad-state.yaml",
             "state_sha256": hashlib.sha256(raw_state).hexdigest(),
             "registration": "already_registered" if registered else "missing",
-            "current_packet": state.snapshot.active_packet["id"].value, "receipt_packet": value["packet"],
+            "current_packet": state.active_packet["id"].value, "receipt_packet": value["packet"],
             "suggestion": suggestion,
             "limits": ["Preview only: project files and execution state were not changed.",
                        "Recreate this preview after any state edit; line edits are bound to state_sha256.",
                        "Registration is selection, not source/log verification or acceptance. Historical packets stay historical."]}
+
+
+def _review_sources(root: Path, sources: list[dict]) -> list[dict]:
+    """Match Inspector's bounded, per-file observations, including mixed results."""
+    budget = MAX_REVIEW_SOURCE_BYTES
+    results = []
+    for source in sources:
+        path = source["path"]
+        # A failed read may already have consumed the entire allowance.
+        allowance = min(MAX_FILE_BYTES, budget)
+        budget -= allowance
+        data = None
+        if allowance:
+            try:
+                data = _bounded_read(root, path, allowance)
+                budget += allowance - len(data)
+            except (OSError, ValueError, RuntimeError):
+                pass
+        if data is None:
+            match, reason = "unknown", "source_unreadable_unsafe_or_over_budget"
+        elif source["error"] or source["before"] is None or source["after"] is None:
+            match, reason = "unknown", "receipt_source_incomplete"
+        elif source["before"] != source["after"]:
+            match, reason = "changed", "changed_during_run"
+        elif source["after"] == {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}:
+            match, reason = "matched", "declared_bytes_match"
+        else:
+            match, reason = "changed", "changed_since_run"
+        results.append({"path": path, "match": match, "reason": reason})
+    return results
+
+
+def review_receipt(*, project: Path, receipt: str) -> dict:
+    """Review one routed observation without executing its command or rating completion."""
+    root = project.resolve(strict=True)
+    raw_state = _bounded_read(root, "sdad-state.yaml", MAX_STATE_BYTES)
+    state = _inspect_connection_state(raw_state.decode("utf-8"))
+    if receipt not in {route.value for route in state.routed_docs}:
+        raise ValueError("Select the exact receipt path registered in routed_docs.")
+    raw_receipt, value = _read_receipt(root, receipt, review=True)
+    packet = state.active_packet["id"].value
+    validation_for = state.scalar("validation_for")
+    sources = _review_sources(root, value["sources"])
+    matches = {source["match"] for source in sources}
+    source_match = "changed" if "changed" in matches else "unknown" if "unknown" in matches else "matched"
+    # A difference between the start and end of a run does not establish
+    # another change after it. Preserve the original comparison for Inspector.
+    files_since_run = "matched" if matches == {"matched"} else "unknown"
+    if any(source["reason"] == "changed_since_run" for source in sources):
+        files_since_run = "changed"
+    log = value["log"]
+    try:
+        retained = _bounded_read(root, log["path"], MAX_LOG_BYTES)
+        same = len(retained) == log["bytes"] and hashlib.sha256(retained).hexdigest() == log["sha256"]
+        log_match = "matched" if same else "changed"
+    except (OSError, ValueError, RuntimeError):
+        log_match = "unknown"
+
+    # Do not associate observations with a different registration or run.
+    if (_bounded_read(root, receipt, MAX_RECEIPT_BYTES) != raw_receipt
+            or _bounded_read(root, "sdad-state.yaml", MAX_STATE_BYTES) != raw_state):
+        raise ValueError("Receipt or state changed during review. Read it again.")
+    return {
+        "mode": "receipt_review", "version": 1, "read_at": stamp(),
+        "receipt": receipt, "receipt_sha256": hashlib.sha256(raw_receipt).hexdigest(),
+        "state_sha256": hashlib.sha256(raw_state).hexdigest(),
+        "current_packet": packet, "receipt_packet": value["packet"],
+        "packet_relation": "current" if value["packet"] == packet else "historical",
+        "validation_for": validation_for.value if validation_for else None,
+        "validation_relation": state.validation_packet_relation(),
+        "id": value["id"], "requirement": value["requirement"], "scope": value["scope"],
+        "ended_at": value["ended_at"], "outcome": value["outcome"], "exit_code": value["exit_code"],
+        "source_stability": value["source_stability"], "source_match": source_match,
+        "files_since_run": files_since_run, "sources": sources,
+        "log_match": log_match, "log": {k: log[k] for k in ("bytes", "total_bytes", "truncated", "complete")},
+        "recorded_limits": value["limits"],
+        "limits": ["Unsigned record. The outcome describes the recorded command only.",
+                   "Compare the stated scope with the current requirement. External state, coverage and owner acceptance are unverified."],
+    }
 
 
 class WindowsJob:
@@ -405,10 +505,22 @@ def collect(*, project: Path, output: str, files: list[str], argv: list[str], pa
     return receipt
 
 
+def _compact_review_json(result: dict) -> str:
+    # Redirected Windows output may use a local code page. ASCII escapes keep
+    # those pipes readable by UTF-8 JSON consumers without changing stdout.
+    encoding = (getattr(sys.stdout, "encoding", None) or "").lower().replace("-", "")
+    line = json.dumps(result, ensure_ascii=encoding != "utf8", separators=(",", ":"))
+    # An unsigned JSON string can contain an escaped, unpaired surrogate.
+    # Preserve it as a JSON escape even when the terminal accepts UTF-8.
+    return line.encode("utf-8", errors="backslashreplace").decode("utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, epilog="argv is recorded verbatim. Avoid secrets. Logs default to no retained text. The command may write files; this recorder is not a sandbox.")
     parser.add_argument("--project", type=Path, required=True)
-    parser.add_argument("--preview-connection", metavar="RECEIPT", help="Read-only preview of explicitly registering one receipt in State v2 routed_docs")
+    read_mode = parser.add_mutually_exclusive_group()
+    read_mode.add_argument("--preview-connection", metavar="RECEIPT", help="Read-only preview of explicitly registering one receipt in State v2 routed_docs")
+    read_mode.add_argument("--review-receipt", metavar="RECEIPT", help="Compare one routed State v2 receipt with the active packet, declared files and retained log, without running it")
     parser.add_argument("--output", help="Fresh project-relative .json receipt; creates only it and a sibling .json.log")
     parser.add_argument("--file", action="append", dest="files")
     for name in ("packet", "requirement", "scope"):
@@ -419,15 +531,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("argv", nargs=argparse.REMAINDER)
     args = vars(parser.parse_args(argv))
     preview = args.pop("preview_connection")
-    if preview is not None:
+    review = args.pop("review_receipt")
+    if preview is not None or review is not None:
+        option = "--preview-connection" if preview is not None else "--review-receipt"
         if any(value is not None for key, value in args.items() if key not in {"project", "argv"}) or args["argv"]:
-            parser.error("--preview-connection accepts only --project and an explicit receipt path; collection flags and argv cannot be combined with preview.")
+            parser.error(f"{option} accepts only --project and an explicit receipt path.")
         try:
-            result = preview_connection(project=args["project"], receipt=preview)
+            if preview is not None:
+                result = preview_connection(project=args["project"], receipt=preview)
+            else:
+                result = review_receipt(project=args["project"], receipt=review)
         except (OSError, ValueError, RuntimeError, RecursionError) as exc:
-            print(f"Connection not proposed: {exc}", file=sys.stderr)
+            message = "Connection not proposed" if preview is not None else "Receipt review unavailable"
+            print(f"{message}: {exc}", file=sys.stderr)
             return 2
-        print(json.dumps(result, ensure_ascii=False))
+        print(_compact_review_json(result) if review is not None else json.dumps(result, ensure_ascii=False))
         return 0
     missing = [name for name in ("output", "files", "packet", "requirement", "scope") if args[name] is None]
     if missing:

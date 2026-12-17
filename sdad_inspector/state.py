@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from .interactions import project_interactions
 
+import hashlib
 import re
 from datetime import UTC, datetime
 from pathlib import Path
@@ -10,6 +11,7 @@ from typing import Any, Callable
 import yaml
 
 from .errors import BoundedReadError, InspectorError, UnsupportedContractError
+from .ledger import open_records
 from .paths import (
     file_metadata,
     read_bounded_text,
@@ -18,10 +20,14 @@ from .paths import (
 )
 
 SUPPORTED_STATE_SCHEMAS = (1, 2)
-_TODO_PATTERN = re.compile(r"^- \[ \] \[packet:[A-Za-z0-9._-]+\] .+")
+V2_PACKET_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+_PACKET_ROW = rf"\[packet:{V2_PACKET_ID.pattern}\] \S(?:.*\S)?"
+_TODO_PATTERN = re.compile(r"- \[(?: |(?P<closed>[xX]))\] " + _PACKET_ROW)
 _FINDING_PATTERN = re.compile(
-    r"^- \[(Critical|High|Medium|Low)\] \[packet:[A-Za-z0-9._-]+\] .+"
+    r"- (?P<closed>\[[xX]\] )?(?:\[(?P<severity>Critical|High|Medium|Low)\] )?" + _PACKET_ROW
 )
+_LEGACY_TODO = re.compile(r"- \[ \] \[packet:[A-Za-z0-9._-]+\] .+")
+_LEGACY_FINDING = re.compile(r"- \[(Critical|High|Medium|Low)\] \[packet:[A-Za-z0-9._-]+\] .+")
 ReadObserver = Callable[[str], None]
 
 
@@ -52,10 +58,38 @@ def _string_list(value: Any, *, field: str) -> list[str]:
     return list(value)
 
 
+def _mapping_nodes(node: yaml.Node | None) -> dict[str, yaml.Node]:
+    if not isinstance(node, yaml.MappingNode):
+        return {}
+    return {key.value: value for key, value in node.value if isinstance(key, yaml.ScalarNode)}
+
+
+def _read_state_document(text: str) -> Any:
+    loader = yaml.SafeLoader(text)
+    try:
+        document = loader.get_single_node()
+        if document is None:
+            return None
+        fields = _mapping_nodes(document)
+        version = fields.get("version")
+        if isinstance(version, yaml.ScalarNode) and version.tag == "tag:yaml.org,2002:int" and version.value == "2":
+            # Protocol IDs are lexical. Preserve 001, TRUE and date-like IDs before
+            # SafeLoader converts them. Leave explicit tags and anchors untouched.
+            packet = _mapping_nodes(fields.get("active_packet"))
+            for node in (packet.get("id"), fields.get("validation_for")):
+                if (isinstance(node, yaml.ScalarNode)
+                        and V2_PACKET_ID.fullmatch(node.value)
+                        and text[node.start_mark.index:node.end_mark.index] == node.value):
+                    node.tag = loader.DEFAULT_SCALAR_TAG
+        return loader.construct_document(document)
+    finally:
+        loader.dispose()
+
+
 def _load_yaml(text: str) -> dict[str, Any]:
     try:
-        value = yaml.safe_load(text)
-    except yaml.YAMLError as exc:
+        value = _read_state_document(text)
+    except (yaml.YAMLError, ValueError) as exc:
         raise BoundedReadError("sdad-state.yaml is malformed YAML.") from exc
     return _mapping(value, field="root")
 
@@ -82,23 +116,20 @@ def peek_control_paths(root: Path) -> list[str]:
     return paths
 
 
-def _active_section(text: str | None, heading: str) -> list[str]:
-    if not text:
-        return []
+def _legacy_rows(text: str | None, heading: str, pattern: re.Pattern[str]) -> list[re.Match[str]]:
+    rows = []
     active = False
-    lines: list[str] = []
-    for line in text.splitlines():
+    for line in (text or "").splitlines():
         if line == heading:
             active = True
-            continue
-        if active and line.startswith("## "):
+        elif active and line.startswith("## "):
             break
-        if active:
-            lines.append(line)
-    return lines
+        elif active and (match := pattern.match(line)):
+            rows.append(match)
+    return rows
 
 
-def _ledger_summary(root: Path, observer: ReadObserver | None = None) -> dict[str, Any]:
+def _ledger_summary(root: Path, observer: ReadObserver | None = None, *, version: int = 2) -> dict[str, Any]:
     def ledger_text(path: str) -> tuple[str | None, bool]:
         _observe(observer, path)
         try:
@@ -109,15 +140,23 @@ def _ledger_summary(root: Path, observer: ReadObserver | None = None) -> dict[st
 
     todo_text, todo_complete = ledger_text("docs/TODO-Open-Items.md")
     findings_text, findings_complete = ledger_text("review-findings.md")
-    todo_lines = _active_section(todo_text, "## Active Work")
-    finding_lines = _active_section(findings_text, "## Active Findings")
-    todos = [line for line in todo_lines if _TODO_PATTERN.match(line)]
-    findings = [line for line in finding_lines if _FINDING_PATTERN.match(line)]
     severity = {"Critical": 0, "High": 0, "Medium": 0, "Low": 0}
-    for line in findings:
-        match = _FINDING_PATTERN.match(line)
-        if match:
-            severity[match.group(1)] += 1
+    if version == 1:
+        # V1 has no v2 ID-length or first-character restriction.
+        todos = _legacy_rows(todo_text, "## Active Work", _LEGACY_TODO)
+        findings = _legacy_rows(findings_text, "## Active Findings", _LEGACY_FINDING)
+        for match in findings:
+            severity[match[1]] += 1
+    else:
+        todos, todo_valid = open_records(
+            todo_text, ("## Active Work", "## Release / Production Readiness"), _TODO_PATTERN
+        )
+        findings, findings_valid = open_records(findings_text, ("## Active Findings",), _FINDING_PATTERN)
+        todo_complete = todo_complete and todo_valid
+        findings_complete = findings_complete and findings_valid
+        for match in findings:
+            if match["severity"]:
+                severity[match["severity"]] += 1
     return {
         "todo_open": len(todos),
         "review_findings_open": len(findings),
@@ -155,7 +194,7 @@ def load_control_state(
 
     raw = _load_yaml(text)
     version = raw.get("version")
-    if version not in SUPPORTED_STATE_SCHEMAS:
+    if type(version) is not int or version not in SUPPORTED_STATE_SCHEMAS:
         raise UnsupportedContractError(
             "This SDAD state schema is not supported.",
             details={"observed": version, "supported": list(SUPPORTED_STATE_SCHEMAS)},
@@ -200,7 +239,6 @@ def load_control_state(
 
     evidence: dict[str, dict[str, object]] = {}
     for evidence_path in (
-        "sdad-state.yaml",
         active_spec,
         "docs/TODO-Open-Items.md",
         "review-findings.md",
@@ -226,20 +264,26 @@ def load_control_state(
             "exists": active_spec_path.is_file(),
         },
         "active_packet": active_packet,
-        "validation_for": raw.get("validation_for") if version == 2 else None,
+        "validation_for": _string(raw.get("validation_for"), field="validation_for", optional=True)
+        if version == 2 else None,
         "validation": validation,
         "owner_gates": _string_list(raw.get("owner_gates"), field="owner_gates"),
         "routed_docs": _string_list(raw.get("routed_docs"), field="routed_docs"),
         "current_handoff": handoff_status,
-        "ledger": _ledger_summary(root, observer),
+        "ledger": _ledger_summary(root, observer, version=version),
     }
+    # Bind the references and the reported digest to the very same input.
+    metadata = file_metadata(root, "sdad-state.yaml")
+    if metadata.get("sha256") != hashlib.sha256(text.encode("utf-8")).hexdigest():
+        raise BoundedReadError("State changed during inspection. Refresh the project.")
+    evidence["sdad-state.yaml"] = metadata
     return state, evidence
 
 
 def load_live_documents(root: Path) -> dict[str, Any]:
     """Read state and declared evidence documents through existing path budgets."""
 
-    state, _ = load_control_state(root)
+    state, evidence = load_control_state(root)
     roles: dict[str, list[str]] = {
         "sdad-state.yaml": ["state"],
         "docs/TODO-Open-Items.md": ["todo"],
@@ -267,6 +311,9 @@ def load_live_documents(root: Path) -> dict[str, Any]:
                 required=False,
             )
             metadata = file_metadata(root, relative)
+            if content is not None and not content_truncated:
+                if hashlib.sha256(content.encode("utf-8")).hexdigest() != metadata.get("sha256"):
+                    raise BoundedReadError("Document changed while reading. Refresh the project.")
             documents.append(
                 {
                     **metadata,
@@ -289,6 +336,10 @@ def load_live_documents(root: Path) -> dict[str, Any]:
                     "error": {"code": exc.code, "message": exc.message},
                 }
             )
+    # A new packet must not inherit documents selected by the previous state.
+    if (documents[0].get("error") or
+            file_metadata(root, "sdad-state.yaml") != evidence["sdad-state.yaml"]):
+        raise BoundedReadError("State changed while loading documents. Refresh the project.")
     read_at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
     return {
         "project_root": str(root), "read_at": read_at,

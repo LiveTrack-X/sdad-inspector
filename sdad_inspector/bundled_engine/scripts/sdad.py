@@ -16,9 +16,14 @@ import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import date
+from itertools import groupby
 from pathlib import Path
-from typing import TextIO
+from typing import Literal, TextIO, cast
 
+
+# A checkout can live inside the project being inspected.
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -37,7 +42,7 @@ from sdad_validator.project_view import (  # noqa: E402
 )
 
 
-DOCTOR_VERSION = "3.3.0"
+DOCTOR_VERSION = "3.3.1"
 LEGACY_REPORT_SCHEMA_VERSION = 1
 REPORT_SCHEMA_VERSION = 2
 _CORE_VERSION = re.compile(
@@ -45,6 +50,7 @@ _CORE_VERSION = re.compile(
 )
 _INTERNAL_ERROR_MESSAGE = "The diagnostic could not be completed."
 Diagnose = Callable[[ProjectView, DoctorPolicy], DoctorReport]
+DoctorJson = Literal["standard", "compact"]
 
 
 class _HelpRequested(Exception):
@@ -110,11 +116,20 @@ def _parser(stdout: TextIO) -> _ArgumentParser:
         metavar="PROJECT_ROOT",
         help="project to inspect (default: current directory)",
     )
-    doctor.add_argument(
+    formats = doctor.add_mutually_exclusive_group()
+    formats.add_argument(
         "--json",
-        action="store_true",
+        action="store_const",
+        const="standard",
         dest="json_mode",
         help="emit one versioned JSON document",
+    )
+    formats.add_argument(
+        "--compact-json",
+        action="store_const",
+        const="compact",
+        dest="json_mode",
+        help="group consecutive matching findings in a separate lossless JSON format",
     )
     doctor.add_argument(
         "--strict",
@@ -217,6 +232,7 @@ def _probe_project_root(arguments: Sequence[str]) -> str | None:
     for value in arguments:
         if options_enabled and (
             value.startswith("--json=")
+            or value.startswith("--compact-json=")
             or value.startswith("--strict=")
         ):
             break
@@ -333,6 +349,31 @@ def _json_text(payload: dict[str, object]) -> str:
     return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
 
 
+def _doctor_json_text(
+    payload: dict[str, object], mode: DoctorJson, stream: TextIO
+) -> str:
+    if mode == "standard":
+        return _json_text(payload)
+
+    def common_fields(item: dict[str, object]) -> dict[str, object]:
+        return {key: value for key, value in item.items() if key != "line"}
+
+    # Only consecutive, otherwise identical observations can share one body.
+    # Never sort, deduplicate line numbers, or omit a missing location.
+    findings = cast(list[dict[str, object]], payload["findings"])
+    compact = {
+        "format": "sdad.doctor.compact.v1",
+        "report": {key: value for key, value in payload.items() if key != "findings"},
+        "finding_groups": [
+            {"finding": common, "lines": [item["line"] for item in items]}
+            for common, items in groupby(findings, key=common_fields)
+        ],
+    }
+    encoding = (getattr(stream, "encoding", None) or "utf-8").lower()
+    escape = encoding not in {"utf-8", "utf8", "utf-8-sig"}
+    return json.dumps(compact, ensure_ascii=escape, separators=(",", ":")) + "\n"
+
+
 def _quantity(value: int, singular: str) -> str:
     noun = singular if value == 1 else singular + "s"
     return f"{value} {noun}"
@@ -374,7 +415,7 @@ def _emit_error(
     *,
     root: str | None,
     strict: bool,
-    json_mode: bool,
+    json_mode: DoctorJson | None,
     guard_present: bool,
     stdout: TextIO,
     stderr: TextIO,
@@ -390,13 +431,15 @@ def _emit_error(
             state_version=safe_error.state_version,
         )
         stdout.write(
-            _json_text(
+            _doctor_json_text(
                 _error_payload(
                     root=root,
                     strict=strict,
                     error=safe_error,
                     report_schema=report_schema,
-                )
+                ),
+                json_mode,
+                stdout,
             )
         )
     else:
@@ -416,7 +459,7 @@ def run_cli(
     raw_arguments = list(sys.argv[1:] if arguments is None else arguments)
     output = stdout if stdout is not None else sys.stdout
     errors = stderr if stderr is not None else sys.stderr
-    json_mode = _explicit_flag(raw_arguments, "--json")
+    wants_json = _explicit_flag(raw_arguments, "--json")
     strict = _explicit_flag(raw_arguments, "--strict")
 
     if raw_arguments[:1] == ["instruction-audit"]:
@@ -428,13 +471,21 @@ def run_cli(
         except _HelpRequested:
             return 0
         except (_InvalidInvocation, ValueError, OSError, RuntimeError) as exc:
-            if json_mode:
+            if wants_json:
                 output.write(_json_text({"schema_version": 1, "advisory_only": True, "error": str(exc)}))
             else:
                 errors.write(f"Instruction audit error: {exc}\n")
             return 2
         output.write(_json_text(advisory) if args.json else render_advisory(advisory))
         return 0
+
+    # Preserve machine-readable errors even when option parsing fails.
+    # Conflicting output options use the existing --json error contract.
+    json_mode: DoctorJson | None = None
+    if wants_json:
+        json_mode = "standard"
+    elif _explicit_flag(raw_arguments, "--compact-json"):
+        json_mode = "compact"
 
     if raw_arguments == ["--version"]:
         output.write(DOCTOR_VERSION + "\n")
@@ -543,7 +594,7 @@ def run_cli(
             stderr=errors,
         )
 
-    json_mode = bool(namespace.json_mode)
+    json_mode = namespace.json_mode
     strict = bool(namespace.strict)
     root_input = namespace.project_root or Path.cwd()
     attempted_root = _path_text(root_input)
@@ -630,7 +681,9 @@ def run_cli(
             state_version=report.state_version,
         )
         rendered = (
-            _json_text(_completed_payload(report, strict, report_schema))
+            _doctor_json_text(
+                _completed_payload(report, strict, report_schema), json_mode, output,
+            )
             if json_mode
             else _render_human(report)
         )

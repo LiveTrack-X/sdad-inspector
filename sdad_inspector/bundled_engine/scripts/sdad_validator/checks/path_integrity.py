@@ -12,6 +12,7 @@ if TYPE_CHECKING:
 
 STATE_PATH = "sdad-state.yaml"
 INDEX_PATH = "docs/INDEX.md"
+MAX_V2_ROUTED_DOCS = 24
 OPTIONAL_CONTROL_DOCUMENTS = (
     "review-findings.md",
     "docs/TODO-Open-Items.md",
@@ -35,6 +36,7 @@ _PATH_MESSAGES = {
     "path.too-large": "An inspected control document exceeds the configured size limit.",
     "handoff.path.too-large": "The current handoff exceeds the configured size limit.",
     "path.duplicate-route": "The same routed document is declared more than once.",
+    "state.routes.over-budget": "routed_docs exceeds the active-packet selection budget.",
 }
 
 _PATH_REMEDIATIONS = {
@@ -47,6 +49,7 @@ _PATH_REMEDIATIONS = {
     "path.too-large": "Reduce or archive the control document before inspection.",
     "handoff.path.too-large": "Reduce or archive the current handoff before inspection.",
     "path.duplicate-route": "Keep one occurrence of each routed document.",
+    "state.routes.over-budget": "Keep only current-packet eligible routes in routed_docs and drop closed packet evidence paths.",
 }
 
 
@@ -61,7 +64,7 @@ def _finding(
         id=finding_id,
         severity=(
             Severity.WARNING
-            if finding_id in {"path.too-large", "path.duplicate-route"}
+            if finding_id in {"path.too-large", "path.duplicate-route", "state.routes.over-budget"}
             else Severity.ERROR
         ),
         message=_PATH_MESSAGES[finding_id],
@@ -216,6 +219,18 @@ class PathIntegrityCheck:
                 inspect_content(route.value)
 
         if context.state_result.state_version == 2:
+            if len(snapshot.routed_docs) > MAX_V2_ROUTED_DOCS:
+                findings.append(
+                    _finding(
+                        "state.routes.over-budget",
+                        path=STATE_PATH,
+                        line=snapshot.routed_docs[MAX_V2_ROUTED_DOCS].line,
+                        evidence=(
+                            f"routed_docs declares {len(snapshot.routed_docs)} entries "
+                            f"(recommended maximum: {MAX_V2_ROUTED_DOCS})"
+                        ),
+                    )
+                )
             for continuity_path in (INDEX_PATH, current_handoff_path):
                 if continuity_path is None:
                     continue

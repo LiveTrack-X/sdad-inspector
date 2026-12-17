@@ -108,6 +108,8 @@ def stage_release_engine(
     """Copy one authenticated release tree without ever accepting dirty source state."""
 
     source_engine = probe_engine(checkout)
+    if source_engine.trust == "pinned-source-preview":
+        raise PackageError("The local SDAD preview is excluded from release builds.")
     source = Path(source_engine.checkout).resolve(strict=True)
     destination = Path(destination_value).expanduser().resolve(strict=False)
     try:

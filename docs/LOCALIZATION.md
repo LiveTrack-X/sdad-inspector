@@ -2,16 +2,13 @@
 
 Status: Active implementation contract
 
-Packets: `SI-006-korean-localization`, `SI-008-context-workspace-progress-theme`,
-`SI-018-post-update-and-usability-hardening`
-
 ## Supported interface languages
 
 The shared React frontend supports English (`en`), Korean (`ko`), Japanese
 (`ja`), and Simplified Chinese (`zh-CN`). The loopback browser app and optional
 native shell use the same bundle. English is the source catalog and the safe
-fallback. All four typed catalogs cover every current product-owned label, so
-adding a new label without extending every catalog fails frontend type-checking.
+fallback. Shared labels live in `web/src/i18n.tsx`; individual views also have
+typed catalogs, such as `web/src/instructionAuditCopy.ts` for Rule 5.
 
 First-use locale selection is deterministic:
 
@@ -20,7 +17,8 @@ First-use locale selection is deterministic:
 2. Otherwise, a valid value in browser storage key
    `sdad-inspector:locale:v1` is used as an origin-local fallback.
 3. Otherwise, the first supported computer/browser locale in
-   `navigator.languages` selects `ko`, `ja`, `zh-CN`, or `en`.
+   `navigator.languages` (or `navigator.language` if the list is empty)
+   selects `ko`, `ja`, `zh-CN`, or `en`. Chinese variants map to `zh-CN`.
 4. Unsupported or unavailable locales fall back to English.
 
 The command-bar selector changes the locale immediately, updates `html[lang]`,
@@ -36,6 +34,7 @@ localized. Repository and engine evidence always remains verbatim, including:
 - packet IDs, status tokens, paths, commands, and relationship tokens;
 - owner-authored objectives and validation descriptions;
 - Doctor finding messages and remediations;
+- instruction review rule IDs, reasons and suggested changes;
 - raw snapshot JSON, YAML, Markdown, and timestamps.
 
 Verification details pair recognized product-owned reason codes with localized
@@ -44,9 +43,9 @@ inspection; unknown messages and receipt-authored scope/limitations are not
 translated or reinterpreted. Resume comparison distinguishes a confirmed missing
 baseline from loading or a failed read in each supported locale.
 
-No translation service or network request is used. Locale selection mutates
-only Inspector-owned user preferences and never writes the inspected
-repository. The language-specific public guides are `README.md`,
+Translation uses local catalogs, not an external translation service. The
+authenticated loopback request saves the locale without sending repository
+text or changing the inspected project. The public guides are `README.md`,
 `README.ko.md`, `README.ja.md`, and `README.zh-CN.md`.
 
 ## Theme preference
@@ -86,11 +85,17 @@ the file to 64 KiB, and writes it atomically. Clearing recent-project history
 preserves display preferences. Project selection updates no file inside the
 selected repository.
 
+Pane widths and re-scan mode are different: they use only the current browser
+origin's `localStorage` keys `sdad-inspector:pane-widths:v1` and
+`sdad-inspector:rescan-mode:v1`. A new loopback port can therefore reopen with
+the default widths and manual re-scan even when language, theme and scale
+return from the app's preference file. See [layout defaults](DESIGN_SYSTEM.md#layout).
+
 ## Adding another locale
 
-Add the locale token and catalog in `web/src/i18n.tsx`, extend detection and
-the selector, add a language-specific README when the locale is public, then
-add interaction tests for detection, explicit switching, native preference
+Add the locale token and catalog in `web/src/i18n.tsx`, update view-specific
+catalogs, and extend detection and the selector. Add a language-specific README
+when the locale is public. Test detection, explicit switching, native preference
 precedence, `html[lang]`, persistence, and verbatim evidence.
 
 ## Validation
@@ -102,10 +107,11 @@ npm --prefix web run typecheck
 npm --prefix web test -- --run
 npm --prefix web run build
 python -m unittest discover -s tests -v
-python scripts/validate_browser_contract.py --sdad-checkout .runtime/sdad-v3.2.2
+python scripts/validate_browser_contract.py
 ```
 
-Rendered QA covers all four locale choices, theme and scale restoration,
+The browser contract check uses the bundled engine by default. For rendered QA,
+check all four locale choices, theme and scale restoration,
 desktop and narrow layouts, and the first-launch chooser. Native or
 cross-platform claims require rebuilt artifacts and their bounded smoke checks;
 browser evidence alone is not native or cross-platform evidence.

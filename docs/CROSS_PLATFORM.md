@@ -41,11 +41,12 @@ its [installation guide](https://pywebview.flowrl.com/guide/installation) and
 
 ## Build and portable-smoke contract
 
-1. Authenticate the supplied SDAD checkout as supported clean release content and
-   require its engine version to match the Inspector product version. Explicit
-   older supported engines remain available for source inspection.
-2. Copy it to a new stage, excluding Git and bytecode artifacts, then
-   reauthenticate the complete stage.
+1. Authenticate the bundled runtime (default) or an explicit SDAD checkout.
+   The engine version must match the Inspector product version for a native
+   build. Older supported engines remain available for source inspection.
+2. Reuse an existing stage only if it passes authentication for that engine.
+   Otherwise, for 3.3.0, copy the Python files and LICENSE listed by the bundled
+   runtime, write the release marker and verify the staged content again.
 3. Build the frontend and bundle it, the staged engine, pywebview, and the
    generated platform icon with official CPython 3.12.
 4. Produce one executable on the current OS; never cross-compile an execution

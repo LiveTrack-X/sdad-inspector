@@ -4,6 +4,22 @@ import { liveDocumentsFixture, snapshotFixture } from "./test/fixture";
 import type { LiveDocuments, Snapshot } from "./types";
 
 describe("packet work source completeness",()=>{
+  it("does not infer zero when the scanner saw an ambiguous TODO row", () => {
+    const state = {...snapshotFixture.state, ledger: {...snapshotFixture.state.ledger, todo_complete: false}};
+    const source = packetWorkSource({...snapshotFixture, state}, liveDocumentsFixture);
+    expect(source.complete).toBe(false);
+    expect(source.document).toBeTruthy();
+  });
+
+  it.each(["state_path","todo_path"] as const)("rejects mixed revisions for %s", (key) => {
+    const path = snapshotFixture.protocol[key];
+    const snapshot = {...snapshotFixture, evidence: {...snapshotFixture.evidence, files: {[path]: {sha256:"a".repeat(64)}}}};
+    const live = (value:string) => ({...liveDocumentsFixture, documents: liveDocumentsFixture.documents.map(
+      doc => doc.path === path ? {...doc,sha256:value.repeat(64)} : doc
+    )});
+    expect(packetWorkSource(snapshot, live("a")).complete).toBe(true);
+    expect(packetWorkSource(snapshot, live("b"))).toEqual({document:null,complete:false});
+  });
   it("treats a fully read empty TODO as known zero",()=>{
     const documents={...liveDocumentsFixture,documents:liveDocumentsFixture.documents.map(d=>d.path===snapshotFixture.protocol.todo_path?{...d,content:""}:d)};
     const source=packetWorkSource(snapshotFixture,documents);
@@ -30,6 +46,11 @@ describe("packet work source completeness",()=>{
 });
 
 describe("packetWorkItems", () => {
+  it.each(["# History", "# History\n## 2025", " ## History", "## Archive", "## Recently Closed"])("never resumes an old task under %s", heading => {
+    const work = packetWorkItems(["## Active Work", "- [ ] [packet:demo] Current", heading,
+      "### Older work", "- [ ] [packet:demo] [current] [phase:Plan] Old", "- [x] [packet:demo] Done"].join("\n"), "demo");
+    expect(work.map(item => item.text)).toEqual(["Current", "Done"]);
+  });
   it("parses explicit current-phase metadata without displaying marker syntax", () => {
     const work = packetWorkItems(
       "## Active Work\n\n- [ ] [packet:demo] [phase:Implement] [current] Build the exact view.\n  Keep the continuation.",

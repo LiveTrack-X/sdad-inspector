@@ -11,7 +11,7 @@ from typing import Any
 
 from .errors import InspectorError
 from .paths import MAX_CONTROL_BYTES, MAX_CONTROL_LINES, _is_sensitive, safe_project_path
-from .state import SUPPORTED_STATE_SCHEMAS, _load_yaml, load_control_state
+from .state import SUPPORTED_STATE_SCHEMAS, V2_PACKET_ID, _load_yaml, load_control_state
 
 SCHEMA = "sdad.verification-receipt"
 MAX_RECEIPTS = 10
@@ -205,6 +205,14 @@ def _route_index(root: Path) -> tuple[dict[str, Any], list[str]]:
         packet = state.get("active_packet")
         if not isinstance(packet, dict) or not _text(packet.get("id")):
             raise ValueError("Current packet is unavailable.")
+        # Use the same pinned State bytes as the routes. The receipt may belong
+        # to a different packet and must never supply the active plan's ID.
+        plan = state.get("validation_for") if state["version"] == 2 else None
+        if not isinstance(plan, str) or not V2_PACKET_ID.fullmatch(plan):
+            plan = None
+        relation = "unknown"
+        if plan is not None and V2_PACKET_ID.fullmatch(packet["id"]):
+            relation = "matched" if packet["id"] == plan else "mismatch"
         routed = state.get("routed_docs")
         if routed is None:
             routed = []
@@ -217,6 +225,7 @@ def _route_index(root: Path) -> tuple[dict[str, Any], list[str]]:
                     "packet": packet["id"], "paths": routes}
         revision = hashlib.sha256(json.dumps(identity, ensure_ascii=True, sort_keys=True).encode("utf-8")).hexdigest()
         return {"version": 1, "project_root": str(root), "packet": packet["id"],
+                "validation_for": plan, "validation_relation": relation,
                 "read_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"), "revision": revision}, routes
     except (OSError, ValueError, RuntimeError, InspectorError, RecursionError) as exc:
         raise ReceiptNavigationError("Receipt routes could not be read safely from the current state.",

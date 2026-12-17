@@ -108,6 +108,16 @@ class StateSnapshot:
     def scalar(self, key: str) -> LocatedScalar | None:
         return self.scalars.get(key)
 
+    def validation_packet_relation(self) -> str:
+        """Compare the plan's declared packet with the active ID, independently of any run."""
+        packet = self.active_packet.get("id")
+        owner = self.scalar("validation_for")
+        if (packet is None or owner is None
+                or not is_valid_v2_packet_id(packet.value)
+                or not is_valid_v2_packet_id(owner.value)):
+            return "unknown"
+        return "matched" if packet.value == owner.value else "mismatch"
+
 
 @dataclass(frozen=True)
 class StateIssue:

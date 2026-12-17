@@ -33,23 +33,23 @@ export interface VerificationReceipts {
   truncated: boolean;
 }
 
-export interface VerificationReceiptList {
+interface VerificationRoute {
   version: 1;
   project_root: string;
   packet: string | null;
+  validation_for: string | null;
+  validation_relation: "matched" | "mismatch" | "unknown";
   read_at: string;
   revision: string;
+}
+
+export interface VerificationReceiptList extends VerificationRoute {
   offset: number;
   total: number;
   next_offset: number | null;
   paths: string[];
 }
 
-export interface VerificationReceiptInspection {
-  version: 1;
-  project_root: string;
-  packet: string | null;
-  read_at: string;
-  revision: string;
+export interface VerificationReceiptInspection extends VerificationRoute {
   observation: ReceiptObservation;
 }

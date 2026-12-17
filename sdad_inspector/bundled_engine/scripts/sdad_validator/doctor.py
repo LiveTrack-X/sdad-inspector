@@ -95,6 +95,8 @@ STATE_V2_ONLY_FINDING_IDS = frozenset(
         "handoff.structure.invalid-marker",
         "handoff.structure.missing-marker",
         "index.current-handoff-source",
+        "index.router-over-budget",
+        "state.routes.over-budget",
         "validation.packet-mismatch",
     }
 ) | V2_LEDGER_CONDITIONAL_IDS
@@ -164,7 +166,9 @@ WARNING_ONLY_FINDING_IDS = frozenset(
         "state.updated.future",
         "path.too-large",
         "path.duplicate-route",
+        "state.routes.over-budget",
         "index.current-handoff-source",
+        "index.router-over-budget",
         "validation.unknown-key",
         "gate.q5-review",
         "review.structure.missing-section",

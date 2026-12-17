@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: LiveTrack-X/spec-driven-ai-development
-          ref: 27384dc8cae0c2b2944e67c14ce870eaad379f98
+          ref: 0a757cf049414d52655e2b8ba3361a231cf6232f
           path: .ci/sdad-receipts
       - name: Set up Python
         uses: actions/setup-python@v6

@@ -68,6 +68,12 @@ RELEASES = {
         "commit": "27384dc8cae0c2b2944e67c14ce870eaad379f98",
         "capture_checkout_mode": "clean archive of annotated tag",
     },
+    "3.3.1": {
+        "tag": "v3.3.1",
+        "tag_object": "baa771a14e816251ce9358d73f664f9df10b22c6",
+        "commit": "0a757cf049414d52655e2b8ba3361a231cf6232f",
+        "capture_checkout_mode": "clean archive of annotated tag",
+    },
 }
 MISSING_HEADING = "exit-1-strict-missing-todo-heading"
 RECOVERED_HEADING = "exit-0-strict-restored-todo-heading"
@@ -147,7 +153,7 @@ def _validate_report(
     errors: list[str],
 ) -> None:
     scenario = entry.get("scenario")
-    contracts = SCENARIOS_3_3 if version == "3.3.0" else SCENARIOS
+    contracts = SCENARIOS_3_3 if version in {"3.3.0", "3.3.1"} else SCENARIOS
     expected = contracts.get(str(scenario))
     if expected is None:
         errors.append(f"{version}: unknown scenario {scenario!r}")
@@ -261,7 +267,7 @@ def validate_manifest() -> int:
             errors.append(f"{version}: reports must be a list")
             continue
         scenarios = [entry.get("scenario") for entry in reports if isinstance(entry, dict)]
-        expected_scenarios = SCENARIOS_3_3 if version == "3.3.0" else SCENARIOS
+        expected_scenarios = SCENARIOS_3_3 if version in {"3.3.0", "3.3.1"} else SCENARIOS
         _require(set(scenarios) == set(expected_scenarios), f"{version}: scenario set mismatch", errors)
         _require(len(scenarios) == len(expected_scenarios), f"{version}: duplicate scenario", errors)
 

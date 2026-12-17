@@ -4,10 +4,43 @@ import { getVerificationReceiptList, inspectVerificationReceipt, revealPath } fr
 import { useI18n } from "../i18n";
 import { formatAbsolute } from "../time";
 import type { Snapshot } from "../types";
-import type { VerificationReceiptInspection, VerificationReceiptList } from "../verificationReceipts";
+import type { ReceiptObservation, VerificationReceiptInspection, VerificationReceiptList } from "../verificationReceipts";
 import { verificationCopy } from "../verificationCopy";
-import { explainVerificationReason } from "../verificationDetails";
+import { explainVerificationReason, sourceObservations } from "../verificationDetails";
 import "./VerificationRecords.css";
+
+function ValidationWarning({ item }: { item: VerificationReceiptInspection }) {
+  const { locale } = useI18n();
+  const c = verificationCopy[locale];
+  if (item.validation_relation === "matched") return null;
+  return <div className="verification-caution">
+    {item.validation_relation === "mismatch" ? <>
+      <span>{c.planMismatch}</span>
+      <small>{c.current}: <code>{item.packet}</code> · validation_for: <code>{item.validation_for}</code></small>
+    </> : c.planUnknown}
+  </div>;
+}
+
+function EvidenceCheck({ entry, field, labeled = false }: {
+  entry: ReceiptObservation;
+  field: "source" | "log";
+  labeled?: boolean;
+}) {
+  const { locale } = useI18n();
+  const c = verificationCopy[locale];
+  const { current, notes } = field === "source"
+    ? sourceObservations(entry, c)
+    : { current: entry.log_match, notes: [] as string[] };
+  if (field === "log" && entry.receipt) {
+    const { log } = entry.receipt;
+    if (log.truncated) notes.push(log.bytes === 0 ? c.logNotRetained : c.logPartial);
+    if (!log.complete) notes.push(c.logIncomplete);
+  }
+  return <div className={current !== "matched" || notes.length ? "verification-caution" : undefined}>
+    <span>{labeled && `${c[field]}: `}{c[current]}</span>
+    {notes.map(note => <small key={note}>{note}</small>)}
+  </div>;
+}
 
 function Records({ snapshot }: { snapshot: Snapshot }) {
   const { locale } = useI18n();
@@ -65,6 +98,7 @@ function Records({ snapshot }: { snapshot: Snapshot }) {
       const result = await inspectVerificationReceipt(snapshot.project.root, path, records.revision);
       if (generation.current !== request) return;
       if (!belongs(result) || result.revision !== records.revision || result.observation.path !== path) throw new Error(c.wrongProject);
+      if (result.validation_for !== records.validation_for || result.validation_relation !== records.validation_relation) throw new Error(c.listChanged);
       setSelected(result);
       setCompared(previous => [...previous.filter(item => item.observation.path !== path), result].slice(-2));
     } catch (reason) {
@@ -82,12 +116,18 @@ function Records({ snapshot }: { snapshot: Snapshot }) {
     }
   }
   const comparisonRows: Array<{ label: string; value: (item: VerificationReceiptInspection) => ReactNode }> = [
-    { label: c.packetLabel, value: item => item.observation.receipt ? <>{item.observation.receipt!.packet}<small>{item.observation.receipt!.packet === packet ? c.current : c.historical}</small></> : c.unknown },
+    { label: c.outcomeLabel, value: ({ observation: { receipt } }) => receipt
+      ? <><strong className={receipt.outcome === "passed" ? undefined : "verification-caution"}>{c[receipt.outcome]}</strong>
+          <small>{c.exit}: {receipt.exit_code ?? c.notRecorded}</small></> : c.unknown },
+    { label: c.packetLabel, value: ({ observation: { receipt } }) => receipt
+      ? <><span className={receipt.packet === packet ? undefined : "verification-caution"}>{receipt.packet === packet ? c.current : c.historical}</span>
+          <small>{receipt.packet}</small></> : c.unknown },
+    ...(compared.some(item => item.validation_relation !== "matched")
+      ? [{ label: c.validationPlan, value: (item: VerificationReceiptInspection) => <ValidationWarning item={item} /> }] : []),
+    { label: c.source, value: item => <EvidenceCheck entry={item.observation} field="source" /> },
+    { label: c.log, value: item => <EvidenceCheck entry={item.observation} field="log" /> },
     { label: c.requirement, value: item => item.observation.receipt?.requirement ?? c.unknown },
     { label: c.scope, value: item => item.observation.receipt?.scope ?? c.unknown },
-    { label: c.outcomeLabel, value: item => item.observation.receipt ? <>{c[item.observation.receipt!.outcome]}<small>{c.exit}: {item.observation.receipt!.exit_code ?? c.notRecorded}</small></> : c.unknown },
-    { label: c.source, value: item => <>{c[item.observation.source_match]}{item.observation.receipt?.source_stability === "changed" && <small>{c.duringRun}</small>}{item.observation.receipt?.source_stability === "unknown" && <small>{c.unknownRun}</small>}</> },
-    { label: c.log, value: item => <>{c[item.observation.log_match]}{item.observation.receipt?.log.truncated && <small>{c.logPartial}</small>}{item.observation.receipt && !item.observation.receipt.log.complete && <small>{c.logIncomplete}</small>}</> },
     { label: c.ran, value: item => item.observation.receipt ? <time dateTime={item.observation.receipt.ended_at}>{formatAbsolute(item.observation.receipt.ended_at, locale)}</time> : c.notRecorded },
     { label: c.observed, value: item => <time dateTime={item.read_at}>{formatAbsolute(item.read_at, locale)}</time> },
   ];
@@ -137,15 +177,25 @@ function Records({ snapshot }: { snapshot: Snapshot }) {
     </details>
     {entry && selected && <article className="verification-selected" aria-label={c.selected} ref={selectedPanel} tabIndex={-1}>
       <div className="section-heading-row"><h3>{c.selected}</h3><button type="button" disabled={busy || !eligible} onClick={() => void inspect(entry.path)}>{c.compareAgain}</button></div>
+      {entry.error && <p role="alert">{entry.error}</p>}
+      {selected.validation_relation !== "matched" &&
+        <div className="verification-badges verification-checks"><ValidationWarning item={selected} /></div>}
+      {entry.receipt && <>
+        <div className="verification-badges">
+          <strong className={entry.receipt.outcome === "passed" ? undefined : "verification-caution"}>{c[entry.receipt.outcome]}</strong>
+          <span className={entry.receipt.packet === packet ? undefined : "verification-caution"}>{entry.receipt.packet === packet ? c.current : c.historical}: {entry.receipt.packet}</span>
+        </div>
+        <div className="verification-badges verification-checks">
+          <EvidenceCheck entry={entry} field="source" labeled />
+          <EvidenceCheck entry={entry} field="log" labeled />
+        </div>
+        <p className="verification-limit">{c.notProof}</p>
+        <p><strong>{c.requirement}:</strong> {entry.receipt.requirement}</p><p><strong>{c.scope}:</strong> {entry.receipt.scope}</p>
+      </>}
       <button type="button" className="verification-source-path" onClick={() => void reveal(entry.path)} title={c.openReceipt}>{entry.path}</button>
       <p className="verification-observed">{c.observed}: <time dateTime={selected.read_at}>{formatAbsolute(selected.read_at, locale)}</time></p>
-      {entry.error && <p role="alert">{entry.error}</p>}
       {entry.receipt && <>
-        <div className="verification-badges"><strong>{c[entry.receipt.outcome]}</strong><span>{entry.receipt.packet === packet ? c.current : c.historical}: {entry.receipt.packet}</span></div>
-        <p><strong>{c.requirement}:</strong> {entry.receipt.requirement}</p><p><strong>{c.scope}:</strong> {entry.receipt.scope}</p>
-        <div className="verification-badges"><span>{c.source}: {c[entry.source_match]}</span><span>{c.log}: {c[entry.log_match]}</span></div>
         <p>{c.ran}: <time dateTime={entry.receipt.ended_at}>{formatAbsolute(entry.receipt.ended_at, locale)}</time> · {c.exit}: {entry.receipt.exit_code ?? "—"}</p>
-        {entry.receipt.source_stability !== "stable" && <p role="status">{entry.receipt.source_stability === "changed" ? c.duringRun : c.unknownRun}</p>}
         <details><summary>{c.details}</summary>
           <h4>{c.commandLabel}</h4>
           <code className="verification-command">{JSON.stringify(entry.receipt.command.argv)}</code>
@@ -155,12 +205,9 @@ function Records({ snapshot }: { snapshot: Snapshot }) {
           </>}</li>)}</ul>
           <h4>{c.captureLabel}</h4>
           <p>{c.retained}: {entry.receipt.log.bytes} · {c.total}: {entry.receipt.log.total_bytes}</p>
-          {entry.receipt.log.truncated && <p>{c.logPartial}</p>}
-          {!entry.receipt.log.complete && <p role="status">{c.logIncomplete}</p>}
           <button type="button" onClick={() => void reveal(entry.receipt!.log.path)}>{c.openLog}</button>
           {entry.receipt.limits.length > 0 && <><h4>{c.originalLimits}</h4><ul>{entry.receipt.limits.map((limit, index) => <li key={index}>{limit}</li>)}</ul></>}
         </details>
-        <p className="verification-limit">{c.notProof}</p>
       </>}
       <details className="verification-raw"><summary>{c.rawEvidence}</summary><pre>{JSON.stringify(selected, null, 2)}</pre></details>
     </article>}
@@ -169,6 +216,6 @@ function Records({ snapshot }: { snapshot: Snapshot }) {
 
 export function VerificationRecords({ snapshot }: { snapshot: Snapshot }) {
   const context = JSON.stringify([snapshot.project.identity, snapshot.project.root, snapshot.inspection_id,
-    snapshot.inspection_status, snapshot.state.active_packet?.id, snapshot.state.routed_docs]);
+    snapshot.inspection_status, snapshot.state.active_packet?.id, snapshot.state.validation_for, snapshot.state.routed_docs]);
   return <Records key={context} snapshot={snapshot} />;
 }

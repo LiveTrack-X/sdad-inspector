@@ -79,7 +79,10 @@ def check_reader(fixture, corpus, case, root, *, already_registered=False):
                 raise AssertionError("Unsafe/unregistered selection was accepted")
             return
         require(path in page["paths"], "Registered receipt is missing from list")
-        observation = inspect_verification_receipt(root, path=path, revision=page["revision"])["observation"]
+        inspected = inspect_verification_receipt(root, path=path, revision=page["revision"])
+        for field in ("validation_for", "validation_relation"):
+            require(inspected[field] == page[field], f"Plan changed between list and inspection: {field}")
+        observation = inspected["observation"]
         legacy = load_verification_receipts(root)
         require(set(legacy) == {"project_root", "packet", "read_at", "receipts", "truncated"}, "Legacy response keys changed")
         require(legacy["receipts"] == [observation], "Legacy and selected observations disagree")
@@ -89,20 +92,46 @@ def check_reader(fixture, corpus, case, root, *, already_registered=False):
             require(observation["source_match"] == expected, "Wrong current source comparison")
             require(observation["log_match"] == case.get("log_match", "matched"), "Wrong retained-log comparison")
             require(observation["receipt"] == value, "Outcome, historical packet or capture limits were changed")
+        return inspected
     finally:
         require(fixture.fingerprint(root) == before, "Reader changed the inspected fixture")
 
 
-def preview_cli(protocol, fixture, root, path):
+def receipt_cli(protocol, fixture, root, path, option="--preview-connection"):
     before = fixture.fingerprint(root)
     result = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", str(protocol / "scripts" / "sdad_evidence.py"),
-                             "--project", str(root), "--preview-connection", path],
+                             "--project", str(root), option, path],
                             capture_output=True, text=True, encoding="utf-8", timeout=15, cwd=protocol)
-    require(fixture.fingerprint(root) == before, "Protocol preview wrote to the inspected fixture")
+    require(fixture.fingerprint(root) == before, f"Protocol {option} wrote to the inspected fixture")
     return result
 
 
-def run_checks(protocol_checkout=None):
+def check_review(protocol, fixture, root, path, inspected, *, plan="P1"):
+    result = receipt_cli(protocol, fixture, root, path, "--review-receipt")
+    require(result.returncode == 0, "Protocol could not review the registered receipt: " + result.stderr[-1000:])
+    review = json.loads(result.stdout)
+    observation = inspected["observation"]
+    receipt = observation["receipt"]
+    require(review.get("mode") == "receipt_review" and review.get("version") == 1, "Unexpected review format")
+    require(review.get("current_packet") == "P1" and review.get("receipt_packet") == receipt["packet"],
+            "Review relabeled a packet")
+    require(review.get("packet_relation") == ("current" if receipt["packet"] == "P1" else "historical"),
+            "Wrong packet relation")
+    require(review.get("validation_for") == inspected["validation_for"] == plan,
+            "Review and Inspector must preserve the current plan's packet ID")
+    require(review.get("validation_relation") == inspected["validation_relation"]
+            == ("matched" if plan == "P1" else "mismatch"), "Wrong active validation plan relation")
+    for field in ("source_match", "sources", "log_match"):
+        require(review.get(field) == observation[field], f"Review/Inspector mismatch: {field}")
+    for field in ("id", "requirement", "scope", "outcome", "exit_code", "ended_at", "source_stability"):
+        require(field in review and review[field] == receipt[field], f"Review changed the recorded {field}")
+    for field in ("bytes", "total_bytes", "complete", "truncated"):
+        require(review.get("log", {}).get(field) == receipt["log"][field], f"Review changed log {field}")
+
+
+def run_checks(protocol_checkout=None, *, check_reviews=False):
+    if check_reviews and protocol_checkout is None:
+        raise ValueError("--check-reviews requires --protocol-checkout")
     fixture, corpus = load_fixture()
     protocol = None
     if protocol_checkout is not None:
@@ -113,6 +142,8 @@ def run_checks(protocol_checkout=None):
         for name in ("manifest.json", "cases.json", "fixture_helper.py"):
             require((CORPUS / name).read_bytes() == (authoritative / name).read_bytes(), "Protocol/Inspector corpus copy drift: " + name)
     results = []
+    reviews = 0
+    mismatched_plan_checked = False
     for case in corpus["cases"]:
         try:
             with tempfile.TemporaryDirectory(prefix="sdad-receipt-conformance-") as directory:
@@ -121,7 +152,7 @@ def run_checks(protocol_checkout=None):
                 with tempfile.TemporaryDirectory(prefix="sdad-preview-reader-") as directory:
                     root = Path(directory).resolve()
                     value, path = fixture.materialize(root, corpus, case)
-                    result = preview_cli(protocol, fixture, root, path)
+                    result = receipt_cli(protocol, fixture, root, path)
                     if case["preview"] == "reject":
                         require(result.returncode == 2 and not result.stdout.strip(), "Invalid preview did not reject without proposal")
                     else:
@@ -130,14 +161,28 @@ def run_checks(protocol_checkout=None):
                         require(preview["current_packet"] == "P1" and preview["receipt_packet"] == value["packet"], "Preview relabeled a packet")
                         require(preview["receipt_sha256"] == fixture.sha256((root / path).read_bytes()), "Preview receipt identity changed")
                         fixture.apply_preview(root, preview)
-                        check_reader(fixture, corpus, case, root, already_registered=True)
-                        again = preview_cli(protocol, fixture, root, path)
+                        inspected = check_reader(fixture, corpus, case, root, already_registered=True)
+                        if check_reviews:
+                            check_review(protocol, fixture, root, path, inspected)
+                            reviews += 1
+                        again = receipt_cli(protocol, fixture, root, path)
                         require(again.returncode == 0 and json.loads(again.stdout)["registration"] == "already_registered"
                                 and json.loads(again.stdout)["suggestion"] is None, "Preview is not idempotent")
+                        if check_reviews and case["id"] == "current":
+                            # Derive one plan conflict in the temporary copy only.
+                            state = root / "sdad-state.yaml"
+                            state.write_bytes(state.read_bytes().replace(b"validation_for: P1", b"validation_for: P2"))
+                            conflict = check_reader(fixture, corpus, case, root, already_registered=True)
+                            require(conflict["revision"] != inspected["revision"], "Plan change did not invalidate revision")
+                            require(conflict["observation"] == inspected["observation"], "Plan change rewrote the original run")
+                            check_review(protocol, fixture, root, path, conflict, plan="P2")
+                            mismatched_plan_checked = True
             results.append({"case": case["id"], "status": "passed"})
         except (AssertionError, ValueError, OSError, ReceiptNavigationError, subprocess.TimeoutExpired) as exc:
             results.append({"case": case["id"], "status": "failed", "reason": str(exc)})
     return {"version": 1, "manifest_sha256": MANIFEST_SHA256, "protocol_preview_executed": protocol is not None,
+            "registered_reviews_compared": reviews,
+            "mismatched_plan_checked": mismatched_plan_checked,
             "cases": results, "passed": sum(item["status"] == "passed" for item in results),
             "failed": sum(item["status"] == "failed" for item in results),
             "limits": ["Synthetic cross-checkout observations, not user productivity or release acceptance.",
@@ -147,9 +192,10 @@ def run_checks(protocol_checkout=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--protocol-checkout", type=Path, help="Explicit trusted local Protocol source checkout; never fetched")
+    parser.add_argument("--check-reviews", action="store_true", help="Also compare a checkout supporting --review-receipt with Inspector")
     args = parser.parse_args(argv)
     try:
-        result = run_checks(args.protocol_checkout)
+        result = run_checks(args.protocol_checkout, check_reviews=args.check_reviews)
     except (AssertionError, OSError, ValueError) as exc:
         print(json.dumps({"error": str(exc)}))
         return 1

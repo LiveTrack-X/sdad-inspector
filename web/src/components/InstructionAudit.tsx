@@ -5,8 +5,15 @@ import { useI18n } from "../i18n";
 import type { InstructionAuditReport } from "../types";
 
 const sources = [
-  "AGENTS.md", "CLAUDE.md", "GEMINI.md",
-  ".github/copilot-instructions.md", ".cursor/rules/spec-driven-ai-development.mdc",
+  "AGENTS.md",
+  "CLAUDE.md",
+  ".claude/rules/sdad.md",
+  "GEMINI.md",
+  ".agents/rules/sdad.md",
+  ".github/copilot-instructions.md",
+  ".cursor/rules/spec-driven-ai-development.mdc",
+  ".windsurf/rules/sdad.md",
+  ".clinerules/sdad.md",
   "AI-SESSION-INSTRUCTIONS.md",
 ];
 type AuditError = "missing" | "unavailable" | "changed" | "unsupported";
@@ -67,6 +74,12 @@ export function InstructionAudit({ projectRoot }: { projectRoot: string }) {
       <button type="button" disabled={busy} onClick={() => void review()}>{c.run}</button>
     </div>
     <p role="status">{status}</p>
+    {report?.project_rules_status === "preserved" && <p className="project-rules-note">{c.rulesPreserved}</p>}
+    {report?.project_rules_status === "empty" && <p className="project-rules-note">{c.rulesEmpty}</p>}
+    {report?.project_rules_status === "malformed" && <p className="project-rules-note">{c.rulesMalformed}</p>}
+    {report?.overlapping_rule_files && report.overlapping_rule_files.length > 1 && (
+      <p className="project-rules-note">{c.overlapWarning}: <code>{report.overlapping_rule_files.join(", ")}</code></p>
+    )}
     {report && report.findings.length > 0 && <ol className="instruction-audit-findings">
       {report.findings.map(finding => <li key={`${finding.line}:${finding.rule}`}>
         <strong>{c.line} {finding.line} · <code>{finding.rule}</code></strong>

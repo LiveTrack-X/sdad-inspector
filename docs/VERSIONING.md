@@ -8,11 +8,11 @@ repository, artifact, schema or verification result.
 
 | Item | Current fact |
 | --- | --- |
-| Default engine in Inspector 3.3.0 | SDAD Protocol 3.3.0, authenticated runtime files from released tag `v3.3.0` at `27384dc8cae0c2b2944e67c14ce870eaad379f98` |
+| Default engine in Inspector 3.3.1 source candidate | SDAD Protocol 3.3.1, authenticated runtime files from released tag `v3.3.1` at `0a757cf049414d52655e2b8ba3361a231cf6232f` |
 | Published Inspector | [3.3.0](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.0) with SDAD Protocol 3.3.0 |
 | Previous Inspector release | [3.2.4](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.2.4) with SDAD Protocol 3.2.4 |
 | Historical releases | Original tags, assets, checksums, notes and results stay unchanged |
-| Explicit source-mode engine selection | Authenticated releases 3.2.1–3.2.4 and 3.3.0 |
+| Explicit source-mode engine selection | Authenticated releases 3.2.1–3.2.4, 3.3.0 and 3.3.1 |
 | State / Doctor report / Inspector snapshot schemas | State 1–2, report 1–2, snapshot 2; no migration introduced |
 
 The jump from Inspector 0.0.5 to 3.2.4 aligns numbering with the existing Protocol
@@ -29,7 +29,7 @@ the [integration contract](SDAD_INTEGRATION_CONTRACT.md) documents this boundary
 Runtime observations must continue to show the engine actually selected, even
 when its version differs from the Inspector product.
 
-Inspector 3.3.0 includes the pinned Protocol runtime in
+Inspector 3.3.1 includes the pinned Protocol runtime in
 `sdad_inspector/bundled_engine`. Its manifest identifies the released tag, peeled commit and runtime layout.
 The full Protocol checkout and its bundled subset have separate expected digests.
 Source inspection can select older authenticated checkouts explicitly with

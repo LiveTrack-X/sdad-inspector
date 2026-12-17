@@ -1,7 +1,7 @@
 # SDAD Integration Contract
 
 Status: Active
-Updated: 2026-12-10
+Updated: 2026-12-13
 
 ## Project Attachment Contract
 
@@ -12,7 +12,12 @@ ledgers, an existing declared handoff, and Markdown paths in `routed_docs` throu
 bounded, repository-contained reads. These documents can be opened in the local
 read-only viewer; availability is not verification or owner acceptance.
 
-An inspected project may optionally identify the exact current work for display:
+For a Standard state-v2 packet, keep `docs/INDEX.md` alongside the TODO ledger.
+Doctor reports `path.missing` if the router is absent, even when it is not
+listed in `routed_docs`. See the [sample project](../tests/fixture-projects/state-v2).
+
+Inside the TODO ledger's `## Active Work` section, a project can optionally
+identify the current work for display:
 
 ```markdown
 - [ ] [packet:APP-001] [phase:Implement] [current] Implement the bounded change.
@@ -126,7 +131,7 @@ and bounded platform claims.
 
 ## Engine identities
 
-Inspector 3.3.0 bundles the executable subset of the released Protocol tag in
+Inspector 3.3.1 bundles the executable subset of the released Protocol tag in
 `sdad_inspector/bundled_engine`. Inspector checks the release tag, commit and
 digest for that layout before execution. Use `--sdad-checkout` for a supported
 clean Git checkout or an authenticated full release tree.
@@ -138,18 +143,22 @@ clean Git checkout or an authenticated full release tree.
 | SDAD 3.2.3 | `v3.2.3` | `707cc8861df0340b2a2bb7c9761d3529ca387684` | `https://github.com/LiveTrack-X/spec-driven-ai-development/tree/v3.2.3` |
 | SDAD 3.2.4 | `v3.2.4` | `bd5dd30ca88fa4c2f234d0fcdd295ffaa1f15c2d` | `https://github.com/LiveTrack-X/spec-driven-ai-development/tree/v3.2.4` |
 | SDAD 3.3.0 | `v3.3.0` | `27384dc8cae0c2b2944e67c14ce870eaad379f98` | `https://github.com/LiveTrack-X/spec-driven-ai-development/tree/v3.3.0` |
+| SDAD 3.3.1 | `v3.3.1` | `0a757cf049414d52655e2b8ba3361a231cf6232f` | `https://github.com/LiveTrack-X/spec-driven-ai-development/tree/v3.3.1` |
 
-The v3.3.0 annotated tag object is `358c9b2d65bff2c7bd056a3849155223f2ad44ec`.
-Its full normalized tree digest is `d37736e35a01fc7a65857dad36f79bb033be5523ab3af3912a04d4054c3b9cea`.
+The v3.3.1 annotated tag object is `baa771a14e816251ce9358d73f664f9df10b22c6`.
+Its full normalized tree digest is `a023c6cc744373d600be15ec3cd3490d01fc0eea5ec4f65a5d50fd3bbe60df96`.
 The bundled runtime has its own digest,
-`64f89e065809df4eb003bb8e7d3502f6b7e054397246e29b24b784231dbf128c`.
+`5d7528b57a6a156ab6bd35e9960a65096d20574556c2e9c59072f22f0c9eae9d`.
+(For v3.3.0, the annotated tag object is `358c9b2d65bff2c7bd056a3849155223f2ad44ec`,
+full tree digest `d37736e35a01fc7a65857dad36f79bb033be5523ab3af3912a04d4054c3b9cea`,
+runtime digest `64f89e065809df4eb003bb8e7d3502f6b7e054397246e29b24b784231dbf128c`.)
 Golden reports come from clean released-tag checkouts or tag archives.
 
 ## Version And Schema Separation
 
-- Doctor version, state schema version, report schema version, and future
-  Inspector snapshot schema are independent contracts.
-- All five released engines recognize state schemas 1 and 2.
+- Doctor version, state schema, report schema and Inspector snapshot schema
+  are independent contracts. The current snapshot schema is 2.
+- All six released engines recognize state schemas 1 and 2.
 - Unguarded state-v1 and unguarded missing-state reports retain report schema 1.
 - A matching `--require-version` guard or effective state v2 selects report schema 2.
 - Report schema 2 includes `doctor_version` and `state_version`; report schema 1 does not.
@@ -157,22 +166,22 @@ Golden reports come from clean released-tag checkouts or tag archives.
 - Exit 1 means completed findings failed the selected strictness; it is not a CLI diagnostic error.
 - Exit 2 means invocation/root/version diagnostics prevented a completed project inspection.
 
-Inspector 3.2.4 aligns its product number with its default bundled engine; this
+Inspector 3.3.1, like 3.3.0 and 3.2.4, matches its default bundled engine version. This
 does not introduce state v3, change report/snapshot schemas, or relabel an older
 selected engine. Native release builds require matching product and engine
 versions as well as authenticated content. See [versioning](VERSIONING.md).
 
 ## Compatibility Fixture Set
 
-Each of the five engine versions has four golden reports:
+Each of the six engine versions has four golden reports:
 
 1. exit 0, valid state v1, unguarded, report schema 1;
 2. exit 0, valid state v2, matching guard, report schema 2;
 3. exit 1, missing state, unguarded, report schema 1;
 4. exit 2, invalid guarded invocation, report schema 2.
 
-Two additional strict cases bring the total to 22. Given a TODO missing
-`## Active Work`, Doctor 3.3.0 returns exit 1 with the finding
+Two additional strict cases on 3.3.0 and 3.3.1 bring the total to 28. Given a TODO missing
+`## Active Work`, Doctor 3.3.0 and 3.3.1 return exit 1 with the finding
 `todo.structure.missing-section` and names the exact heading. Restoring that
 heading and rescanning returns exit 0 with zero findings on the fixture.
 Inspector preserves the finding's project-relative path, evidence and suggested
@@ -187,9 +196,9 @@ declared state date. The live Inspector recovery test uses a disposable copy
 with a current state date and checks the project tree before and after each scan.
 
 Run `python scripts/validate_sdad_compatibility.py --runtime sdad_inspector/bundled_engine`
-to validate all 22 frozen reports and replay the six bundled 3.3.0 reports.
-Add `--sdad-repo <CHECKOUT> --recapture` to also verify all five annotated
-release tags and replay their 22 reports from a local Protocol repository.
+to validate all 28 frozen reports and replay the six bundled 3.3.1 reports.
+Add `--sdad-repo <CHECKOUT> --recapture` to also verify all six annotated
+release tags and replay their 28 reports from a local Protocol repository.
 
 Unsupported-state, version-mismatch, malformed/truncated JSON, unusual path,
 and handoff relationship fixtures remain an explicitly deferred expansion for
@@ -236,7 +245,9 @@ loopback session/Host/Origin checks. POST requires the exact current project roo
 no inspected-project writes or arbitrary destination paths are supported. Requests are sealed before clipboard exposure; `sealed` means copy success is
 unconfirmed. Sealed/copied requests are immutable, and only a successful
 clipboard result advances the copy state. A new correction gets a new UUID and supersedes pointer.
-Draft persistence is bounded (40 records / 512 KiB UTF-8), explicit and independent of port.
+Saving is explicit and independent of port. Active drafts share a limit of
+40 records and 512 KiB across projects. [Archived records](CORRECTION_HISTORY.md)
+do not count against that limit.
 The byte limit is checked before replacement. An app-side OS file lock serializes
 read-modify-write across instances/processes. Optional nonnegative `revision`
 (default 0 for legacy rows) enables compare-and-save; a stale edit is rejected
@@ -264,6 +275,7 @@ continuation body and one-based source line; they do not add a wire schema or
 new repository authority. Cross-project documents never populate Plan details.
 No background reads, project writes, inferred hidden plan or execution signals
 are introduced by detail navigation.
+
 ## Plain item correction requests
 
 Objective and TODO correction copy is a local text-composition action, separate

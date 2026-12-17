@@ -154,8 +154,8 @@ class DesktopResourceTests(WorkspaceCase):
             "'utf8':sys.flags.utf8_mode,'isolated':sys.flags.isolated},ensure_ascii=False))\n",
             encoding="utf-8",
         )
-        with patch.object(engine_module.sys, "frozen", False, create=True), patch.dict(
-            os.environ, {"PYTHONUTF8": "0", "PYTHONIOENCODING": "ascii"}
+        with patch.object(engine_module.sys, "frozen", False, create=True), patch.object(
+            os, "environ", {**os.environ, "PYTHONUTF8": "0", "PYTHONIOENCODING": "ascii"}
         ):
             result = _run(_engine_argv(script, "프로젝트 日本語 é"), timeout=10)
         self.assertEqual(result.returncode, 0, result.stderr)

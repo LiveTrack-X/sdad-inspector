@@ -18,6 +18,7 @@ class LiveWorkspaceTests(WorkspaceCase):
     def git(self, *arguments: str) -> None:
         subprocess.run(
             ["git", "-C", str(self.project), *arguments],
+            env=os.environ.copy(),
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -174,9 +175,11 @@ class LiveWorkspaceTests(WorkspaceCase):
         renamed_from.write_bytes(b"bounded\r\n")
         system_config = self.root / "git-system-config"
         system_config.write_text("[core]\n\tautocrlf = true\n", encoding="utf-8")
-        with patch.dict(
-            os.environ,
-            {"GIT_CONFIG_SYSTEM": str(system_config), "GIT_CONFIG_NOSYSTEM": "0"},
+        # Restoring all of os.environ drops inherited empty variables on Windows.
+        # Pass a copy to both the fixture Git commands and the activity probe.
+        with patch.object(
+            os, "environ",
+            {**os.environ, "GIT_CONFIG_SYSTEM": str(system_config), "GIT_CONFIG_NOSYSTEM": "0"},
         ):
             self.git("init", "-q")
             self.git("config", "user.name", "Fixture")
