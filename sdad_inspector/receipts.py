@@ -1,7 +1,7 @@
 """Read explicitly routed, unsigned verification receipts; never execute commands."""
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -10,6 +10,7 @@ import re
 from typing import Any
 
 from .errors import InspectorError
+from .evaluation import EvaluationContext
 from .paths import MAX_CONTROL_BYTES, MAX_CONTROL_LINES, _is_sensitive, safe_project_path
 from .state import SUPPORTED_STATE_SCHEMAS, V2_PACKET_ID, _load_yaml, load_control_state
 
@@ -129,13 +130,18 @@ def _read(root: Path, relative: str, maximum: int) -> bytes:
 
 
 
-def _inspect_receipt(root: Path, relative: str, budget: int) -> tuple[dict[str, Any], int]:
+def _inspect_receipt(root: Path, relative: str, budget: int, *,
+                     selection: EvaluationContext | None = None) -> tuple[dict[str, Any], int]:
     result = {"path": relative, "receipt": None, "source_match": "unknown", "log_match": "unknown", "sources": [], "error": None}
     try:
-        value = validate_receipt(json.loads(_read(root, relative, MAX_RECEIPT_BYTES).decode("utf-8"), object_pairs_hook=_no_duplicates))
+        raw = _read(root, relative, MAX_RECEIPT_BYTES)
+        value = validate_receipt(json.loads(raw.decode("utf-8"), object_pairs_hook=_no_duplicates))
         result["receipt"] = value
-        if value["log"]["path"] == relative or value["log"]["path"] in {s["path"] for s in value["sources"]} or relative in {s["path"] for s in value["sources"]}:
+        paths = {s["path"].casefold() for s in value["sources"]}
+        if value["log"]["path"].casefold() in paths | {relative.casefold()} or relative.casefold() in paths:
             raise ValueError("Receipt, log and sources must be distinct.")
+        compare = selection is not None and value["requirement"].startswith("eval:")
+        spec = None
         for source in value["sources"]:
             comparison = {"path": source["path"], "match": "unknown", "reason": None}
             try:
@@ -154,6 +160,8 @@ def _inspect_receipt(root: Path, relative: str, budget: int) -> tuple[dict[str, 
                     comparison.update(match="changed", reason="changed_during_run")
                 elif current == source["after"]:
                     comparison.update(match="matched", reason="declared_bytes_match")
+                    if compare and source["path"] == selection.active_spec:
+                        spec = data
                 else:
                     comparison.update(match="changed", reason="changed_since_run")
             except (OSError, ValueError, RuntimeError, InspectorError):
@@ -162,10 +170,16 @@ def _inspect_receipt(root: Path, relative: str, budget: int) -> tuple[dict[str, 
         result["source_match"] = "changed" if any(s["match"] == "changed" for s in result["sources"]) else "unknown" if any(s["match"] == "unknown" for s in result["sources"]) else "matched"
         try:
             log = value["log"]
-            data = _read(root, log["path"], MAX_LOG_BYTES)
-            result["log_match"] = "matched" if len(data) == log["bytes"] and hashlib.sha256(data).hexdigest() == log["sha256"] else "changed"
+            retained = _read(root, log["path"], MAX_LOG_BYTES)
+            result["log_match"] = "matched" if len(retained) == log["bytes"] and hashlib.sha256(retained).hexdigest() == log["sha256"] else "changed"
         except (OSError, ValueError, RuntimeError, InspectorError):
-            result["log_match"] = "unknown"
+            retained = None
+        if compare:
+            if _read(root, relative, MAX_RECEIPT_BYTES) != raw:
+                raise ValueError("Receipt changed during comparison.")
+            result["evaluation"] = selection.compare(
+                path=relative, receipt=value, spec=spec, source_match=result["source_match"],
+                log_match=result["log_match"], retained=retained)
     except (OSError, ValueError, RuntimeError, InspectorError, RecursionError):
         result.update(receipt=None, source_match="unknown", log_match="unknown", error="Receipt missing, unsafe, oversized, malformed or unsupported.")
     return result, budget
@@ -183,7 +197,7 @@ def load_verification_receipts(root: Path, *, state: dict | None = None) -> dict
         result, budget = _inspect_receipt(root, relative, budget)
         results.append(result)
     return {"project_root": str(root), "packet": (state.get("active_packet") or {}).get("id"),
-            "read_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"), "receipts": results, "truncated": len(routes) > MAX_RECEIPTS}
+            "read_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"), "receipts": results, "truncated": len(routes) > MAX_RECEIPTS}
 
 
 def _registered_path(value: Any) -> bool:
@@ -191,7 +205,7 @@ def _registered_path(value: Any) -> bool:
             and not any(_is_sensitive(part) for part in value.split("/")))
 
 
-def _route_index(root: Path) -> tuple[dict[str, Any], list[str]]:
+def _route_index(root: Path) -> tuple[dict[str, Any], list[str], EvaluationContext]:
     """Read only bounded state bytes, never receipt, log or source metadata/content."""
     try:
         root = root.resolve(strict=True)
@@ -199,7 +213,7 @@ def _route_index(root: Path) -> tuple[dict[str, Any], list[str]]:
         text = data.decode("utf-8")
         if len(text.splitlines()) > MAX_CONTROL_LINES:
             raise ValueError("State exceeds the line budget.")
-        state = _load_yaml(text)
+        state = _load_yaml(text, unique_controls=True)
         if type(state.get("version")) is not int or state["version"] not in SUPPORTED_STATE_SCHEMAS:
             raise ValueError("Unsupported state schema.")
         packet = state.get("active_packet")
@@ -224,9 +238,11 @@ def _route_index(root: Path) -> tuple[dict[str, Any], list[str]]:
         identity = {"project_root": str(root), "state_sha256": hashlib.sha256(data).hexdigest(),
                     "packet": packet["id"], "paths": routes}
         revision = hashlib.sha256(json.dumps(identity, ensure_ascii=True, sort_keys=True).encode("utf-8")).hexdigest()
+        spec = state.get("active_spec") if state["version"] == 2 else None
+        context = EvaluationContext(text, packet["id"], relation, spec if _path(spec) else None)
         return {"version": 1, "project_root": str(root), "packet": packet["id"],
                 "validation_for": plan, "validation_relation": relation,
-                "read_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"), "revision": revision}, routes
+                "read_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"), "revision": revision}, routes, context
     except (OSError, ValueError, RuntimeError, InspectorError, RecursionError) as exc:
         raise ReceiptNavigationError("Receipt routes could not be read safely from the current state.",
                                      "receipt_navigation_unavailable") from exc
@@ -245,7 +261,7 @@ def _check_revision(revision: Any, current: str, *, required: bool) -> None:
 def list_verification_receipts(root: Path, *, offset: Any = 0, revision: Any = None) -> dict[str, Any]:
     if type(offset) is not int or offset < 0:
         raise ReceiptNavigationError("Receipt offset must be a non-negative integer.", "receipt_navigation_invalid")
-    result, routes = _route_index(root)
+    result, routes, _ = _route_index(root)
     _check_revision(revision, result["revision"], required=offset > 0)
     if offset > len(routes):
         raise ReceiptNavigationError("Receipt offset exceeds the registered list.", "receipt_navigation_invalid")
@@ -257,14 +273,15 @@ def list_verification_receipts(root: Path, *, offset: Any = 0, revision: Any = N
 def inspect_verification_receipt(root: Path, *, path: Any, revision: Any) -> dict[str, Any]:
     if not _registered_path(path):
         raise ReceiptNavigationError("A safe registered JSON receipt path is required.", "receipt_navigation_invalid")
-    result, routes = _route_index(root)
+    result, routes, context = _route_index(root)
     _check_revision(revision, result["revision"], required=True)
     if path not in routes:
         raise ReceiptNavigationError("This receipt is not registered in the current routes.",
                                      "receipt_navigation_unregistered")
-    observation, _ = _inspect_receipt(root.resolve(strict=True), path, MAX_TOTAL_SOURCE_BYTES)
+    observation, _ = _inspect_receipt(root.resolve(strict=True), path, MAX_TOTAL_SOURCE_BYTES,
+                                      selection=context)
     # An external editor can change state while source comparison runs. Do not
     # return the observation under the earlier registration/packet declaration.
-    current, _ = _route_index(root)
+    current, _, _ = _route_index(root)
     _check_revision(result["revision"], current["revision"], required=True)
     return {**result, "read_at": current["read_at"], "observation": observation}

@@ -1,21 +1,25 @@
-![SDAD Inspector 3.3。SDAD の 5 段階、Doctor の指摘、エージェント指示の確認に対応した読み取り専用ビューアー](web/public/sdad-inspector-banner.png)
+![SDAD Inspector 3.3.2 · 読み取り専用ビューア、Doctor、実測結果](web/public/sdad-inspector-banner.png)
 
 > **言語:** [English](README.md) | [한국어](README.ko.md) | **[日本語](README.ja.md)** | [简体中文](README.zh-CN.md)
 
 # SDAD Inspector
 
-<!-- inspector-source-version -->Source version: `v3.3.1`<!-- /inspector-source-version -->
+<!-- inspector-source-version -->Source version: `v3.3.2`<!-- /inspector-source-version -->
 
 [![Cross-platform checks](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml/badge.svg)](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml)
 [![Latest release](https://img.shields.io/github/v/release/LiveTrack-X/sdad-inspector?label=release)](https://github.com/LiveTrack-X/sdad-inspector/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/Sponsor-LiveTrack--X-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/LiveTrack-X)
 
-[3.3.1 をダウンロード](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SHA256SUMS) · [変更点](docs/releases/v3.3.1.md) · [SDAD 3.3 日本語ガイド](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.1/docs/user-guide.ja.md)
+> 3.3.2 のソースは検証中です。ダウンロード先は検証済みの前バージョンです。
+
+[3.3.1 をダウンロード](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SHA256SUMS) · [変更点](docs/releases/v3.3.1.md) · [SDAD 3.3 日本語ガイド](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.2/docs/user-guide.ja.md)
 
 SDAD Inspector は、AI と進める開発で「今の作業は何か」「何を確認済みか」「誰の判断が必要か」を、手元のリポジトリから読み取るビューアーです。プロジェクトを開くと、現在の仕様書（SPEC）、作業範囲（パケット）、TODO と検証の根拠をたどれます。
 
-SDAD（SPEC-Directed AI Development）は、期待する結果、作業の制約、確かめ方、オーナーの判断をリポジトリに記録するための取り決めです。Inspector 3.3.1 は [SDAD Protocol 3.3.1](https://github.com/LiveTrack-X/spec-driven-ai-development/tree/v3.3.1) を内蔵し、オフラインでも Doctor による構造検査を実行できます。**対象のリポジトリは読み取り専用**です。Inspector はプロジェクトが宣言した検証コマンドを実行せず、ファイルも書き換えません。
+SDAD（SPEC-Directed AI Development）は、期待する結果、作業の制約、確かめ方、オーナーの判断をリポジトリに記録するための取り決めです。Inspector 3.3.2 は [SDAD Protocol 3.3.2](https://github.com/LiveTrack-X/spec-driven-ai-development/tree/v3.3.2) を内蔵し、オフラインでも Doctor による構造検査を実行できます。**対象のリポジトリは読み取り専用**です。Inspector はプロジェクトが宣言した検証コマンドを実行せず、ファイルも書き換えません。
+
+**3.3.2 の新機能** · 検証記録を選択すると、[実測結果](docs/VERIFICATION_RECEIPTS.md#measured-criteria)を有効な SPEC の目標と必須条件に照らして確認できます。コマンド自体の実行結果も表示されます。
 
 **3.3 では**、確認できる成果と目的、アクセスの範囲を明示し、その範囲内で使うツールはエージェントが選びます。指示を簡潔にしたときは、同じ代表的な作業で変更前後の結果を比較します。リスクや受け入れ条件に応じて第三者による確認も行います。
 
@@ -65,11 +69,11 @@ grep 'linux-x64' SHA256SUMS | sha256sum -c -
 
 ## 開発フローと TODO の見方
 
-![韓国語の開発フロー画面。左にナビゲーション、中央に作業段階と TODO、右に出典が並ぶ例](docs/assets/sdad-inspector-overview-ko.png)
+![Inspector 3.3.2 で、コマンドの成功と行の欠落による必須条件違反を確認する画面](docs/assets/sdad-inspector-overview-ja.png)
 
-*画面構成を示す旧版の例です。韓国語 UI で SDAD 3.2.2 のサンプルプロジェクトを開いています。*
+*Inspector 3.3.2 でサンプルの JSON 出力を検査した例です。コマンドは成功し、出力は 9 バイトから 5 バイトに縮みましたが、1 行が欠落したため必須条件を満たしていません。*
 
-[SDAD の作業の流れ](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.1/docs/ai-work-loop.md) は **Plan → Route → Implement → Verify → Report** です。目標を定め、必要な資料を選び、実装し、結果を確かめ、根拠と残る課題を報告します。保護された操作の前にはオーナーの判断（Owner Gate）が必要です。別の担当者やセッションが引き継ぐ場合は Handoff を使います。
+[SDAD の作業の流れ](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.2/docs/ai-work-loop.md) は **Plan → Route → Implement → Verify → Report** です。目標を定め、必要な資料を選び、実装し、結果を確かめ、根拠と残る課題を報告します。保護された操作の前にはオーナーの判断（Owner Gate）が必要です。別の担当者やセッションが引き継ぐ場合は Handoff を使います。
 
 [サンプル](tests/fixture-projects/state-v2)と同様に `docs/INDEX.md` も用意してください。`docs/TODO-Open-Items.md` の次の例は、`active_packet.id` が `APP-001` のときに実装段階を示します。
 
@@ -100,16 +104,16 @@ grep 'linux-x64' SHA256SUMS | sha256sum -c -
 
 ### Rule 5 で指示を確認し、ルールを提案する
 
-- **指示の確認**  標準の Doctor 3.3.1 で検査が完了したら、**Rule 5提案 → エージェント指示の確認** でプロジェクトにある `AGENTS.md` や `CLAUDE.md` などを一つ選び、**ファイルを確認** を押します。提案候補が 0 件でも利用できます。英語と韓国語の特定の表現について、行番号、理由、修正案を表示します。[検査対象の表現](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.1/docs/instruction-audit.md)には限りがあり、読み取り失敗と該当なしは区別されます。結果は Doctor の判定や承認状態に影響しません。
+- **指示の確認**  標準の Doctor 3.3.2 で検査が完了したら、**Rule 5提案 → エージェント指示の確認** でプロジェクトにある `AGENTS.md` や `CLAUDE.md` などを一つ選び、**ファイルを確認** を押します。提案候補が 0 件でも利用できます。英語と韓国語の特定の表現について、行番号、理由、修正案を表示します。[検査対象の表現](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.2/docs/instruction-audit.md)には限りがあり、読み取り失敗と該当なしは区別されます。結果は Doctor の判定や承認状態に影響しません。
 - **ルールの提案**  繰り返す問題や重大な失敗に対し、`review-findings.md` の未解決の指摘から候補を選びます。原因や再発防止策、検証の根拠などを記入し、**ルールを抽出** を押します。Markdown と SHA-256 を確認してチェックを入れ、**ローカル.mdを保存** でリポジトリ外の保存先を指定します。提案は自動適用されません。
 
 ## 対応バージョンと更新
 
-| 契約 | 3.3.1 |
+| 契約 | 3.3.2 |
 | --- | --- |
-| 内蔵エンジン | SDAD Protocol `3.3.1`、リリースコミット `0a757cf` |
+| 内蔵エンジン | SDAD Protocol `3.3.2`、リリースコミット `b5f99ee` |
 | 既定アダプター | `official-sdad-3` |
-| Doctor 互換性検査 | 公開済みの 3.2.1～3.2.4、3.3.1、3.3.1 から取得した 28 件のレポート |
+| Doctor 互換性検査 | 公開済みの 3.2.1～3.2.4 と 3.3.0～3.3.2 から取得した 34 件のレポート |
 | state schema | 1, 2 |
 | Doctor report schema | 1, 2 |
 | Inspector snapshot schema | 2 |
@@ -125,7 +129,7 @@ grep 'linux-x64' SHA256SUMS | sha256sum -c -
 Git、Python 3.10 以上、Node.js 22.x（22.13.0 以降）を用意します。配布用の単一ファイルのビルドには CPython 3.12 が必要です。Doctor は同梱されています。
 
 ```bash
-git clone --branch v3.3.1 --depth 1 https://github.com/LiveTrack-X/sdad-inspector.git
+git clone --branch v3.3.2 --depth 1 https://github.com/LiveTrack-X/sdad-inspector.git
 cd sdad-inspector
 python -m venv .venv
 ```

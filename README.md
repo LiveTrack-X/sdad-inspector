@@ -1,10 +1,10 @@
-![SDAD Inspector 3.3 · Read-only viewer, Doctor and instruction audit · Plan → Route → Implement → Verify → Report](web/public/sdad-inspector-banner.png)
+![SDAD Inspector 3.3.2 · Read-only viewer, Doctor and measured results](web/public/sdad-inspector-banner.png)
 
 > **Languages:** **[English](README.md)** | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md)
 
 # SDAD Inspector
 
-<!-- inspector-source-version -->Source version: `v3.3.1`<!-- /inspector-source-version -->
+<!-- inspector-source-version -->Source version: `v3.3.2`<!-- /inspector-source-version -->
 
 [![Cross-platform checks](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml/badge.svg)](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml)
 [![Latest release](https://img.shields.io/github/v/release/LiveTrack-X/sdad-inspector?label=release)](https://github.com/LiveTrack-X/sdad-inspector/releases/latest)
@@ -13,11 +13,15 @@
 
 **SDAD Inspector** is a read-only desktop and browser viewer for AI-assisted development. Open a project folder to compare the original request with the active SPEC, outstanding tasks and recorded checks. Inspector leaves the project untouched and never runs the validation commands it declares.
 
-[Download 3.3.1](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SHA256SUMS) · [Release notes](docs/releases/v3.3.1.md) · [SDAD user guide](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.1/docs/user-guide.md)
+> Source 3.3.2 is under verification. Download links below refer to the previous verified release.
+
+[Download 3.3.1](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SHA256SUMS) · [Release notes](docs/releases/v3.3.1.md) · [SDAD user guide](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.2/docs/user-guide.md)
 
 ## How to read an SDAD project
 
-**SDAD** stands for **SPEC-Directed AI Development**. It records the desired outcome, scope, evidence and decisions in the repository. Inspector 3.3.1 bundles the authenticated Doctor runtime from [SDAD Protocol 3.3.1](https://github.com/LiveTrack-X/spec-driven-ai-development/releases/tag/v3.3.1) for offline inspection.
+**SDAD** stands for **SPEC-Directed AI Development**. It records the desired outcome, scope, evidence and decisions in the repository. Inspector 3.3.2 bundles the authenticated Doctor runtime from [SDAD Protocol 3.3.2](https://github.com/LiveTrack-X/spec-driven-ai-development/releases/tag/v3.3.2) for offline inspection.
+
+**New in 3.3.2** · Open **Read verification records → Inspect record** to see [measured criteria](docs/VERIFICATION_RECEIPTS.md#measured-criteria). Compare an observed value with its goal and check the conditions that must hold. The recorded command result stays visible.
 
 **What changed in 3.3?** Specify a result someone can observe, why it matters and what the agent may access. Let the agent choose tools within those limits. When changing instructions, compare the outcomes on the same representative task. Keep independent review where the risk or acceptance criteria call for it.
 
@@ -114,9 +118,9 @@ from the folder control in the command bar.
 
 ## Reading the interface
 
-![Korean Development Flow example with navigation, the work loop and source details](docs/assets/sdad-inspector-overview-ko.png)
+![A successful command with one missing row fails a required condition in Inspector 3.3.2](docs/assets/sdad-inspector-overview-en.png)
 
-*This example shows Development Flow with a synthetic SDAD 3.2.2 project. Open Rule 5 for instruction review in 3.3. The language menu supports English, 한국어, 日本語 and 简体中文.*
+*Inspector 3.3.2 shows a synthetic JSON export. The command succeeded and the output shrank from 9 bytes to 5. One row was lost, so the required condition failed.*
 
 - **Overview** — compare the original request and the agent's interpretation when recorded. Expand a current, other open, checked or deferred TODO to inspect its details and source.
 - **Verification and resume** — select two inspected records to compare them. To compare later scans against a starting point, explicitly save a resume baseline. Subsequent scans preserve it until you replace or clear it.
@@ -153,11 +157,11 @@ Inspector can attach to a product repository that follows
 has `sdad-state.yaml` at its root. It is not limited to inspecting the SDAD
 framework repository itself.
 
-| Contract | 3.3.1 |
+| Contract | 3.3.2 |
 | --- | --- |
-| Bundled runtime | SDAD Protocol `3.3.1`, release commit `0a757cf` |
+| Bundled runtime | SDAD Protocol `3.3.2`, release commit `b5f99ee` |
 | Built-in protocol adapter | `official-sdad-3` |
-| Doctor compatibility fixtures | 28 reports across released 3.2.1–3.2.4, 3.3.1 and 3.3.1 |
+| Doctor compatibility fixtures | 34 reports from releases 3.2.1–3.2.4 and 3.3.0–3.3.2 |
 | SDAD state schema | 1, 2 |
 | Doctor report schema | 1, 2 |
 | Inspector snapshot schema | 2 |
@@ -172,7 +176,7 @@ the engine, invokes Doctor, normalizes report/state schemas, selects control
 paths and evidence documents, and exposes optional Rule 5 behavior through
 Inspector snapshot schema 2. The UI also requests bounded documents and optional records from the loopback service.
 
-The 3.3.1 source ships its authenticated Doctor runtime. For a historical comparison, pass `--sdad-checkout /path/to/checkout` to a source inspection command and select an authenticated 3.2.1–3.2.4 checkout. The snapshot records the engine actually used.
+The 3.3.2 source ships its authenticated Doctor runtime. For a historical comparison, pass `--sdad-checkout /path/to/checkout` to a source inspection command and select an authenticated 3.2.1–3.2.4 or 3.3.0–3.3.1 checkout. The snapshot records the engine actually used.
 
 Source-mode hosts can implement `ProtocolAdapter`, register an already imported
 instance with `register_protocol_adapter(...)`, and select it through
@@ -316,10 +320,10 @@ Icon display is separate from executable behavior and SHA-256 verification.
 
 ## Run from source
 
-Use Git, Python 3.10+ and Node.js 22.x (22.13.0 or later). Use CPython 3.12 for packaging. The source includes the 3.3.1 engine.
+Use Git, Python 3.10+ and Node.js 22.x (22.13.0 or later). Use CPython 3.12 for packaging. The source includes the 3.3.2 engine.
 
 ```bash
-git clone --branch v3.3.1 --depth 1 https://github.com/LiveTrack-X/sdad-inspector.git
+git clone --branch v3.3.2 --depth 1 https://github.com/LiveTrack-X/sdad-inspector.git
 cd sdad-inspector
 ```
 
@@ -370,7 +374,7 @@ run, validates Host and Origin, and applies `no-store` to API responses.
 ```mermaid
 flowchart LR
     Repo["Selected SDAD repository\nread-only bounded files"] --> Adapter["ProtocolAdapter\nofficial-sdad-3"]
-    Engine["Authenticated SDAD 3.3.1\nDoctor runtime"] --> Adapter
+    Engine["Authenticated SDAD 3.3.2\nDoctor runtime"] --> Adapter
     Adapter --> Snapshot["Inspector snapshot schema 2"]
     Snapshot --> Service["Token-authenticated\n127.0.0.1 service"]
     Service --> UI["React UI\nbrowser or pywebview"]
@@ -401,7 +405,7 @@ update is separate from engine acquisition and project migration.
   product/engine identities, and publication boundaries
 - [`docs/releases/v3.3.1.md`](docs/releases/v3.3.1.md) — current published release
 - [Verification receipts and comparison](docs/VERIFICATION_RECEIPTS.md) · [Correction history and recovery](docs/CORRECTION_HISTORY.md)
-- [Previous release 3.2.4](docs/releases/v3.2.4.md) · [All release notes](docs/releases/)
+- [3.2.4 release notes](docs/releases/v3.2.4.md) · [All release notes](docs/releases/)
 
 ## Build and validation
 

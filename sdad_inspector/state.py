@@ -4,7 +4,7 @@ from .interactions import project_interactions
 
 import hashlib
 import re
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
@@ -64,7 +64,7 @@ def _mapping_nodes(node: yaml.Node | None) -> dict[str, yaml.Node]:
     return {key.value: value for key, value in node.value if isinstance(key, yaml.ScalarNode)}
 
 
-def _read_state_document(text: str) -> Any:
+def _read_state_document(text: str, *, unique_controls: bool = False) -> Any:
     loader = yaml.SafeLoader(text)
     try:
         document = loader.get_single_node()
@@ -76,6 +76,12 @@ def _read_state_document(text: str) -> Any:
             # Protocol IDs are lexical. Preserve 001, TRUE and date-like IDs before
             # SafeLoader converts them. Leave explicit tags and anchors untouched.
             packet = _mapping_nodes(fields.get("active_packet"))
+            # PyYAML otherwise keeps the last duplicate. A comparison cannot
+            # select a SPEC, receipt route or packet from ambiguous declarations.
+            if unique_controls:
+                for node, mapping in ((document, fields), (fields.get("active_packet"), packet)):
+                    if isinstance(node, yaml.MappingNode) and len(mapping) != len(node.value):
+                        raise ValueError("Ambiguous State v2 control keys")
             for node in (packet.get("id"), fields.get("validation_for")):
                 if (isinstance(node, yaml.ScalarNode)
                         and V2_PACKET_ID.fullmatch(node.value)
@@ -86,9 +92,9 @@ def _read_state_document(text: str) -> Any:
         loader.dispose()
 
 
-def _load_yaml(text: str) -> dict[str, Any]:
+def _load_yaml(text: str, *, unique_controls: bool = False) -> dict[str, Any]:
     try:
-        value = _read_state_document(text)
+        value = _read_state_document(text, unique_controls=unique_controls)
     except (yaml.YAMLError, ValueError) as exc:
         raise BoundedReadError("sdad-state.yaml is malformed YAML.") from exc
     return _mapping(value, field="root")
@@ -340,7 +346,7 @@ def load_live_documents(root: Path) -> dict[str, Any]:
     if (documents[0].get("error") or
             file_metadata(root, "sdad-state.yaml") != evidence["sdad-state.yaml"]):
         raise BoundedReadError("State changed while loading documents. Refresh the project.")
-    read_at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
+    read_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     return {
         "project_root": str(root), "read_at": read_at,
         "documents": documents, "truncated": truncated,

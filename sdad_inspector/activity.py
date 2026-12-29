@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import subprocess
 import time
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
@@ -20,11 +20,11 @@ StateLoader = Callable[[Path], tuple[dict[str, Any], dict[str, dict[str, object]
 
 
 def _now() -> str:
-    return datetime.now(UTC).isoformat().replace("+00:00", "Z")
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
 def _iso_from_timestamp(value: float) -> str:
-    return datetime.fromtimestamp(value, UTC).isoformat().replace("+00:00", "Z")
+    return datetime.fromtimestamp(value, timezone.utc).isoformat().replace("+00:00", "Z")
 
 
 def _git_environment() -> dict[str, str]:

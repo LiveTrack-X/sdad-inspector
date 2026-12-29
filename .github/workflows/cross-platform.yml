@@ -31,8 +31,18 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: LiveTrack-X/spec-driven-ai-development
-          ref: 0a757cf049414d52655e2b8ba3361a231cf6232f
+          ref: b5f99ee3c704d9f21b7b41a45ca868aa58f329cb
           path: .ci/sdad-receipts
+      - name: Set up the minimum supported source interpreter
+        if: runner.os == 'Linux'
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+      - name: Verify source inspection on Python 3.10
+        if: runner.os == 'Linux'
+        run: |
+          python -m pip install "PyYAML>=6,<7"
+          python -B -m unittest discover -s tests -p test_evaluation.py -v
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
@@ -79,7 +89,7 @@ jobs:
       - name: Replay bundled Doctor compatibility fixtures
         run: python scripts/validate_sdad_compatibility.py --runtime sdad_inspector/bundled_engine
       - name: Check actual Protocol preview and Inspector receipt compatibility
-        run: python scripts/validate_receipt_compatibility.py --protocol-checkout .ci/sdad-receipts
+        run: python scripts/validate_receipt_compatibility.py --protocol-checkout .ci/sdad-receipts --check-reviews --check-evaluations
       - name: Typecheck frontend
         run: npm --prefix web run typecheck
       - name: Test frontend

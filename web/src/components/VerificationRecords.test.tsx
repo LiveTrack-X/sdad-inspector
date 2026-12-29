@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getVerificationReceiptList, inspectVerificationReceipt, revealPath } from "../api";
 import { I18nProvider, LOCALE_STORAGE_KEY } from "../i18n";
@@ -45,6 +45,52 @@ describe("verification receipt navigation", () => {
     vi.mocked(getVerificationReceiptList).mockReset();
     vi.mocked(inspectVerificationReceipt).mockReset();
     vi.mocked(revealPath).mockClear();
+  });
+  it.each(["en", "ko", "ja", "zh-CN"] as const)("shows a failed guard beside a successful command in %s", async locale => {
+    localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+    const c = verificationCopy[locale];
+    const sample = fixture();
+    sample.observation.source_match = "matched";
+    sample.observation.sources[0].match = "matched";
+    const receipt = sample.observation.receipt!;
+    receipt.requirement = "eval:size";
+    receipt.log = { ...receipt.log, bytes: 100, truncated: false };
+    sample.observation.evaluation = {
+      status: "guard_failed", principle: "행 보존 우선", spec: "SPEC.md", line: 12,
+      metrics: [
+        { name: "tokens", op: "<=", target: "500", baseline: "6605", observed: "314", met: true },
+        { name: "lost", op: "=", target: "0", baseline: "0", observed: "1", met: false },
+      ],
+    };
+    vi.mocked(getVerificationReceiptList).mockResolvedValue(list());
+    vi.mocked(inspectVerificationReceipt).mockResolvedValue(sample);
+    show();
+    fireEvent.click(screen.getByRole("button", { name: c.read }));
+    fireEvent.click(await screen.findByRole("button", { name: c.inspect + ": evidence/run.json" }));
+    const view = within(await screen.findByRole("region", { name: c.evaluation }));
+    expect(screen.getByText(c.passed)).toBeVisible();
+    for (const value of [c.guard_failed, c.goal, c.guard, "행 보존 우선", "SPEC.md · L12", "6605", "314", c.met, c.missed]) {
+      expect(view.getByText(value)).toBeVisible();
+    }
+    expect(view.queryByText(c.target_met)).not.toBeInTheDocument();
+    expect(view.getByText(c.numericLimit)).toBeVisible();
+  });
+
+  it("keeps stale evidence unverified and an ordinary receipt unscored in comparison", async () => {
+    const stale = fixture("old.json");
+    stale.observation.evaluation = { status: "unverified", reason: "sources" };
+    vi.mocked(getVerificationReceiptList).mockResolvedValue(list(["old.json", "other.json"]));
+    vi.mocked(inspectVerificationReceipt).mockResolvedValueOnce(stale).mockResolvedValueOnce(fixture("other.json"));
+    show();
+    await read();
+    await select("old.json");
+    const c = verificationCopy.en;
+    expect(screen.getByText(c.evaluationReason.sources)).toBeVisible();
+    await select("other.json");
+    const row = screen.getByRole("rowheader", { name: c.evaluation }).closest("tr")!;
+    expect(within(row).getByText(c.unverified)).toBeVisible();
+    expect(within(row).getByText(c.notRecorded)).toBeVisible();
+    expect(within(screen.getByRole("article")).queryByText(c.evaluation)).not.toBeInTheDocument();
   });
   it("lists only on demand, then compares only the selected record without inferring current success", async () => {
     vi.mocked(getVerificationReceiptList).mockResolvedValue(list());
@@ -250,7 +296,7 @@ describe("verification receipt navigation", () => {
     expect(table.querySelector('time[datetime="2026-09-20T06:00:00Z"]')).toBeVisible();
     expect(table.querySelector('time[datetime="2026-09-20T07:00:00Z"]')).toBeVisible();
     expect(screen.getByText(/not a simultaneous check or a combined completion result/)).toBeVisible();
-    expect(table.parentElement).toHaveFocus();
+    await waitFor(() => expect(table.parentElement).toHaveFocus());
     expect(inspectVerificationReceipt).toHaveBeenCalledTimes(2);
     expect(getVerificationReceiptList).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Recorded command and sources").closest("details")).not.toHaveAttribute("open");

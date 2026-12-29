@@ -1,8 +1,8 @@
 {
-  "doctor_version": "3.3.1",
+  "doctor_version": "3.3.2",
   "source": "https://github.com/LiveTrack-X/spec-driven-ai-development",
-  "release_tag": "v3.3.1",
-  "peeled_commit": "0a757cf049414d52655e2b8ba3361a231cf6232f",
+  "release_tag": "v3.3.2",
+  "peeled_commit": "b5f99ee3c704d9f21b7b41a45ca868aa58f329cb",
   "layout": "runtime",
-  "tree_sha256": "5d7528b57a6a156ab6bd35e9960a65096d20574556c2e9c59072f22f0c9eae9d"
+  "tree_sha256": "62b489780e03f6416914aaf634d0a6b4752346bb758d50d2683bc5dd27d78f2c"
 }

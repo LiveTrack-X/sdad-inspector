@@ -131,7 +131,7 @@ and bounded platform claims.
 
 ## Engine identities
 
-Inspector 3.3.1 bundles the executable subset of the released Protocol tag in
+Inspector 3.3.2 bundles the executable subset of the released Protocol tag in
 `sdad_inspector/bundled_engine`. Inspector checks the release tag, commit and
 digest for that layout before execution. Use `--sdad-checkout` for a supported
 clean Git checkout or an authenticated full release tree.
@@ -144,6 +144,15 @@ clean Git checkout or an authenticated full release tree.
 | SDAD 3.2.4 | `v3.2.4` | `bd5dd30ca88fa4c2f234d0fcdd295ffaa1f15c2d` | `https://github.com/LiveTrack-X/spec-driven-ai-development/tree/v3.2.4` |
 | SDAD 3.3.0 | `v3.3.0` | `27384dc8cae0c2b2944e67c14ce870eaad379f98` | `https://github.com/LiveTrack-X/spec-driven-ai-development/tree/v3.3.0` |
 | SDAD 3.3.1 | `v3.3.1` | `0a757cf049414d52655e2b8ba3361a231cf6232f` | `https://github.com/LiveTrack-X/spec-driven-ai-development/tree/v3.3.1` |
+| SDAD 3.3.2 | `v3.3.2` | `b5f99ee3c704d9f21b7b41a45ca868aa58f329cb` | `https://github.com/LiveTrack-X/spec-driven-ai-development/tree/v3.3.2` |
+
+The v3.3.2 annotated tag object is `eff03bcbaf965b51fce62aa6389c6301a81cb1c5`.
+Its full normalized tree digest is `dff556640550b0aa51c896f17037cfec6a950ef7386266f93babef60866eb764`.
+The bundled runtime digest is `62b489780e03f6416914aaf634d0a6b4752346bb758d50d2683bc5dd27d78f2c`.
+The selected receipt reader uses this bundle's pure State v2 and measurement
+functions even when a different Doctor is selected for historical inspection.
+It authenticates the bundle before loading those functions. The application
+never imports from the project or a user-selected engine.
 
 The v3.3.1 annotated tag object is `baa771a14e816251ce9358d73f664f9df10b22c6`.
 Its full normalized tree digest is `a023c6cc744373d600be15ec3cd3490d01fc0eea5ec4f65a5d50fd3bbe60df96`.
@@ -158,7 +167,7 @@ Golden reports come from clean released-tag checkouts or tag archives.
 
 - Doctor version, state schema, report schema and Inspector snapshot schema
   are independent contracts. The current snapshot schema is 2.
-- All six released engines recognize state schemas 1 and 2.
+- All seven released engines recognize state schemas 1 and 2.
 - Unguarded state-v1 and unguarded missing-state reports retain report schema 1.
 - A matching `--require-version` guard or effective state v2 selects report schema 2.
 - Report schema 2 includes `doctor_version` and `state_version`; report schema 1 does not.
@@ -166,23 +175,23 @@ Golden reports come from clean released-tag checkouts or tag archives.
 - Exit 1 means completed findings failed the selected strictness; it is not a CLI diagnostic error.
 - Exit 2 means invocation/root/version diagnostics prevented a completed project inspection.
 
-Inspector 3.3.1, like 3.3.0 and 3.2.4, matches its default bundled engine version. This
+Inspector 3.3.2 matches its default bundled engine version. This
 does not introduce state v3, change report/snapshot schemas, or relabel an older
 selected engine. Native release builds require matching product and engine
 versions as well as authenticated content. See [versioning](VERSIONING.md).
 
 ## Compatibility Fixture Set
 
-Each of the six engine versions has four golden reports:
+Each of the seven engine versions has four baseline reports.
 
 1. exit 0, valid state v1, unguarded, report schema 1;
 2. exit 0, valid state v2, matching guard, report schema 2;
 3. exit 1, missing state, unguarded, report schema 1;
 4. exit 2, invalid guarded invocation, report schema 2.
 
-Two additional strict cases on 3.3.0 and 3.3.1 bring the total to 28. Given a TODO missing
-`## Active Work`, Doctor 3.3.0 and 3.3.1 return exit 1 with the finding
-`todo.structure.missing-section` and names the exact heading. Restoring that
+Two extra strict cases for each 3.3.x engine bring the total to 34. Given a TODO missing
+`## Active Work`, Doctor 3.3.0 through 3.3.2 return exit 1 with the finding
+`todo.structure.missing-section` and name the exact heading. Restoring that
 heading and rescanning returns exit 0 with zero findings on the fixture.
 Inspector preserves the finding's project-relative path, evidence and suggested
 remediation. File editing and project validation remain separate actions.
@@ -196,9 +205,9 @@ declared state date. The live Inspector recovery test uses a disposable copy
 with a current state date and checks the project tree before and after each scan.
 
 Run `python scripts/validate_sdad_compatibility.py --runtime sdad_inspector/bundled_engine`
-to validate all 28 frozen reports and replay the six bundled 3.3.1 reports.
-Add `--sdad-repo <CHECKOUT> --recapture` to also verify all six annotated
-release tags and replay their 28 reports from a local Protocol repository.
+to validate all 34 frozen reports and replay the six bundled 3.3.2 reports.
+Add `--sdad-repo <CHECKOUT> --recapture` to also verify all seven annotated
+release tags and replay their 34 reports from a local Protocol repository.
 
 Unsupported-state, version-mismatch, malformed/truncated JSON, unusual path,
 and handoff relationship fixtures remain an explicitly deferred expansion for
@@ -299,6 +308,10 @@ to 1,000,000 bytes, pages to 500 lines/50,000 serialized bytes; the UI requests
 Optional ledger completeness flags distinguish bounded counts from full totals.
 
 `POST /api/verification-receipts` reads explicitly routed optional receipts.
+In Inspector 3.3.2, the selected-record endpoint can also report a
+[measured criterion](VERIFICATION_RECEIPTS.md#measured-criteria) using that
+record's declared SPEC and retained output. The list, legacy batch, Doctor
+report, State v2 and acceptance remain independent of this comparison.
 The [receipt contract](VERIFICATION_RECEIPTS.md) owns recording, bounds and claim
 limits. Inspector does not execute the recorded command. Recorded outcomes,
 current source identity and retained log identity are separate observations;

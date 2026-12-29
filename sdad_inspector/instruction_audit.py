@@ -77,7 +77,7 @@ def _overlapping_rule_files(root: Path, selected_path: str) -> list[str]:
 
 def audit_instruction(root: Path, engine: EngineInfo, adapter: ProtocolAdapter,
                       path: object, *, timeout: float) -> dict[str, Any]:
-    if adapter.descriptor.adapter_id != DEFAULT_PROTOCOL_ADAPTER_ID or engine.doctor_version not in {"3.3.0", "3.3.1"}:
+    if adapter.descriptor.adapter_id != DEFAULT_PROTOCOL_ADAPTER_ID or engine.doctor_version not in {"3.3.0", "3.3.1", "3.3.2"}:
         raise UnsupportedContractError("This adapter and engine do not provide the 3.3 instruction audit.")
     if not isinstance(path, str) or path not in ADAPTER_PATHS:
         raise InstructionAuditError("Choose one supported project instruction file.")

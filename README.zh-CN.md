@@ -1,21 +1,25 @@
-![SDAD Inspector 3.3 只读查看器，展示 SDAD 五步流程、Doctor 诊断和代理指令审查](web/public/sdad-inspector-banner.png)
+![SDAD Inspector 3.3.2 · 只读查看器、Doctor 和实测结果](web/public/sdad-inspector-banner.png)
 
 > **语言：** [English](README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | **[简体中文](README.zh-CN.md)**
 
 # SDAD Inspector
 
-<!-- inspector-source-version -->Source version: `v3.3.1`<!-- /inspector-source-version -->
+<!-- inspector-source-version -->Source version: `v3.3.2`<!-- /inspector-source-version -->
 
 [![Cross-platform checks](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml/badge.svg)](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml)
 [![Latest release](https://img.shields.io/github/v/release/LiveTrack-X/sdad-inspector?label=release)](https://github.com/LiveTrack-X/sdad-inspector/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/Sponsor-LiveTrack--X-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/LiveTrack-X)
 
-[下载 3.3.1](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SHA256SUMS) · [版本说明](docs/releases/v3.3.1.md) · [SDAD 3.3 中文指南](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.1/docs/user-guide.zh.md)
+> 3.3.2 源码正在验证中。下方下载链接指向上一版已验证的正式发布包。
+
+[下载 3.3.1](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SHA256SUMS) · [版本说明](docs/releases/v3.3.1.md) · [SDAD 3.3 中文指南](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.2/docs/user-guide.zh.md)
 
 SDAD Inspector 是一款本地查看器。打开项目后，你可以查看项目把哪项任务标为当前工作、依据哪份规格说明（SPEC）、有哪些验证记录，以及哪些操作还需要项目所有者批准。
 
-SDAD（SPEC-Directed AI Development）是一套在仓库中记录预期结果、工作范围、验证方法和所有者决策的协作约定。Inspector 3.3.1 内置 [SDAD Protocol 3.3.1](https://github.com/LiveTrack-X/spec-driven-ai-development/tree/v3.3.1)，可离线运行 Doctor 检查项目结构。Inspector 对所选仓库**只读**，不会执行项目声明的验证命令，也不会改写项目文件。
+SDAD（SPEC-Directed AI Development）是一套在仓库中记录预期结果、工作范围、验证方法和所有者决策的协作约定。Inspector 3.3.2 内置 [SDAD Protocol 3.3.2](https://github.com/LiveTrack-X/spec-driven-ai-development/tree/v3.3.2)，可离线运行 Doctor 检查项目结构。Inspector 对所选仓库**只读**，不会执行项目声明的验证命令，也不会改写项目文件。
+
+**3.3.2 新功能** · 选择验证记录，即可将[实测结果](docs/VERIFICATION_RECEIPTS.md#measured-criteria)与当前 SPEC 的目标和必要条件进行比较。原始命令的执行结果会单独显示。
 
 **3.3 强调可观察的结果。** 先说清目标、用途和允许访问的范围，再由代理在范围内选择工具。精简指令后，用同一个典型任务对比修改前后的结果。如果风险或验收标准要求独立复核，仍需保留这一步。
 
@@ -65,11 +69,11 @@ grep 'linux-x64' SHA256SUMS | sha256sum -c -
 
 ## 阅读开发流程和 TODO
 
-![韩语版开发流程示例，左侧为仓库导航，中间为工作阶段与 TODO，右侧为来源信息](docs/assets/sdad-inspector-overview-ko.png)
+![Inspector 3.3.2 同时显示命令成功和丢失一行导致的必要条件未满足](docs/assets/sdad-inspector-overview-zh-CN.png)
 
-*这张旧版截图使用 SDAD 3.2.2 示例项目和韩语界面，用于说明三栏布局。*
+*Inspector 3.3.2 中的 JSON 导出示例。命令执行成功，输出从 9 字节缩小到 5 字节，但丢失了一行，因此违反了必要条件。*
 
-[SDAD 工作流程](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.1/docs/ai-work-loop.md)为 **Plan → Route → Implement → Verify → Report**。先明确结果，选择相关资料，再实施变更、验证结果并报告依据与遗留问题。遇到受保护操作，需要先获得所有者批准（Owner Gate）。需要其他人或新会话接续工作时，再提供交接记录（Handoff）。
+[SDAD 工作流程](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.2/docs/ai-work-loop.md)为 **Plan → Route → Implement → Verify → Report**。先明确结果，选择相关资料，再实施变更、验证结果并报告依据与遗留问题。遇到受保护操作，需要先获得所有者批准（Owner Gate）。需要其他人或新会话接续工作时，再提供交接记录（Handoff）。
 
 请参照[示例项目](tests/fixture-projects/state-v2)准备好 `docs/INDEX.md`。假设当前工作包（界面中的“活动数据包”）的 `active_packet.id` 是 `APP-001`，以下 `docs/TODO-Open-Items.md` 条目可标明正在实施的任务。
 
@@ -100,16 +104,16 @@ grep 'linux-x64' SHA256SUMS | sha256sum -c -
 
 ### 使用 Rule 5 审查指令和提取规则
 
-- **审查指令**　使用默认的 Doctor 3.3.1 完成项目检查后，打开 **Rule 5 提案 → 审查代理指令**，选择项目中已有的一份指令文件（如 `AGENTS.md` 或 `CLAUDE.md`），点击**审查文件**。没有规则候选时也可使用。工具只匹配[部分英语和韩语表述](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.1/docs/instruction-audit.md)，列出行号、原因和修改建议，并区分“读取失败”和“没有匹配项”。结果不影响 Doctor 诊断或审批状态。
+- **审查指令**　使用默认的 Doctor 3.3.2 完成项目检查后，打开 **Rule 5 提案 → 审查代理指令**，选择项目中已有的一份指令文件（如 `AGENTS.md` 或 `CLAUDE.md`），点击**审查文件**。没有规则候选时也可使用。工具只匹配[部分英语和韩语表述](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.2/docs/instruction-audit.md)，列出行号、原因和修改建议，并区分“读取失败”和“没有匹配项”。结果不影响 Doctor 诊断或审批状态。
 - **提取规则**　遇到反复出现的问题或一次高风险失败，可从 `review-findings.md` 的未解决问题中选择候选项。填写根因、预防措施和回归验证依据等必填项，点击**提取规则**。检查 Markdown 预览与 SHA-256，勾选确认，再点击**保存本地 .md**，将提案保存到所选仓库之外。保存后规则不会自动生效。
 
 ## 兼容版本和自动更新
 
-| 契约 | 3.3.1 |
+| 契约 | 3.3.2 |
 | --- | --- |
-| 内置引擎 | SDAD Protocol `3.3.1`，发布提交 `0a757cf` |
+| 内置引擎 | SDAD Protocol `3.3.2`，发布提交 `b5f99ee` |
 | 默认适配器 | `official-sdad-3` |
-| Doctor 兼容性检查 | 已发布的 3.2.1 至 3.2.4、3.3.1 和 3.3.1 共 28 份报告 |
+| Doctor 兼容性检查 | 已发布的 3.2.1 至 3.2.4 和 3.3.0 至 3.3.2 共 34 份报告 |
 | state schema | 1, 2 |
 | Doctor report schema | 1, 2 |
 | Inspector snapshot schema | 2 |
@@ -125,7 +129,7 @@ grep 'linux-x64' SHA256SUMS | sha256sum -c -
 准备 Git、Python 3.10 或更高版本，以及 Node.js 22.x（22.13.0 或更高的 22.x 版本）。构建单文件发布包需使用 CPython 3.12。源码已包含 Doctor。
 
 ```bash
-git clone --branch v3.3.1 --depth 1 https://github.com/LiveTrack-X/sdad-inspector.git
+git clone --branch v3.3.2 --depth 1 https://github.com/LiveTrack-X/sdad-inspector.git
 cd sdad-inspector
 python -m venv .venv
 ```

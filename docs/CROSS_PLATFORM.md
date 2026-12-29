@@ -9,7 +9,8 @@ loopback service, the native shell, and product-update verification. React/Vite
 produces one static frontend. pywebview opens that same authenticated loopback
 URL in a native window. PyInstaller produces an unsigned one-file executable
 with CPython 3.12, the web bundle, and an authenticated SDAD engine embedded.
-Published Inspector 3.3.1 bundles authenticated SDAD 3.3.1.
+Inspector 3.3.2 bundles authenticated SDAD 3.3.2. The Linux CI job also
+checks the minimum Python 3.10 source interpreter before packaging with 3.12.
 Historical Inspector 0.0.5 embeds SDAD 3.2.3; its artifacts remain unchanged.
 
 Both the isolated source reader and the packaged interpreter explicitly enable
@@ -26,13 +27,13 @@ The renderer receives no general Python bridge, filesystem bridge, or subprocess
 capability. The packaged product updater is exposed only through fixed
 authenticated loopback routes; source/browser mode reports it as unsupported.
 
-## Published release targets
+## Portable build targets
 
 | Platform | UI engine | GitHub runner | Release asset |
 | --- | --- | --- | --- |
-| Windows x64 | Edge Chromium / WebView2 | `windows-latest` | `SDAD-Inspector-3.3.1-windows-x64.zip` |
-| macOS arm64 | Cocoa / WKWebView | `macos-latest` | `SDAD-Inspector-3.3.1-macos-arm64.tar.gz` |
-| Linux x64 | Qt WebEngine; Xvfb in CI | `ubuntu-latest` | `SDAD-Inspector-3.3.1-linux-x64.tar.gz` |
+| Windows x64 | Edge Chromium / WebView2 | `windows-latest` | `SDAD-Inspector-3.3.2-windows-x64.zip` |
+| macOS arm64 | Cocoa / WKWebView | `macos-latest` | `SDAD-Inspector-3.3.2-macos-arm64.tar.gz` |
+| Linux x64 | Qt WebEngine; Xvfb in CI | `ubuntu-latest` | `SDAD-Inspector-3.3.2-linux-x64.tar.gz` |
 
 The table names exact build targets, not every machine supported by the
 operating-system family. pywebview's platform dependencies are documented in
@@ -53,7 +54,8 @@ its [installation guide](https://pywebview.flowrl.com/guide/installation) and
    claim.
 5. Launch that executable against a disposable Unicode-path fixture with isolated app
    preferences. Check receipt pagination through the eleventh record, malformed
-   receipt rejection, selected source/log identity and unchanged project bytes
+   receipt rejection, selected source/log identity, a failed guard on a
+   successful measured command and unchanged project bytes
    through the actual authenticated loopback API, then close the native window
    through the hidden smoke lifecycle. Synthetic receipts are not verification
    evidence for a real project. This is not native visual interaction coverage.

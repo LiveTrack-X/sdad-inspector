@@ -4,7 +4,7 @@ import { getVerificationReceiptList, inspectVerificationReceipt, revealPath } fr
 import { useI18n } from "../i18n";
 import { formatAbsolute } from "../time";
 import type { Snapshot } from "../types";
-import type { ReceiptObservation, VerificationReceiptInspection, VerificationReceiptList } from "../verificationReceipts";
+import type { Evaluation, ReceiptObservation, VerificationReceiptInspection, VerificationReceiptList } from "../verificationReceipts";
 import { verificationCopy } from "../verificationCopy";
 import { explainVerificationReason, sourceObservations } from "../verificationDetails";
 import "./VerificationRecords.css";
@@ -40,6 +40,39 @@ function EvidenceCheck({ entry, field, labeled = false }: {
     <span>{labeled && `${c[field]}: `}{c[current]}</span>
     {notes.map(note => <small key={note}>{note}</small>)}
   </div>;
+}
+
+function MeasuredCriteria({ result, compact = false }: { result: Evaluation; compact?: boolean }) {
+  const { locale } = useI18n();
+  const c = verificationCopy[locale];
+  const status = <strong className={result.status === "target_met" ? undefined : "verification-caution"}>
+    {c[result.status]}
+  </strong>;
+  if (result.status === "unverified") return <div className="verification-evaluation">
+    {!compact && <h4>{c.evaluation}</h4>}{status}
+    <p>{c.evaluationReason[result.reason]}</p>
+  </div>;
+  if (compact) return <div className="verification-evaluation">{status}
+    {result.metrics.map(m => <small key={m.name}><code>{m.name}</code> · {m.observed} ({m.op} {m.target}) · {m.met ? c.met : c.missed}</small>)}
+  </div>;
+  return <section className="verification-evaluation" aria-label={c.evaluation}>
+    <div className="verification-result"><h4>{c.evaluation}</h4>{status}</div>
+    <p><strong>{c.principle}</strong> · <bdi>{result.principle}</bdi></p>
+    <code>{result.spec} · L{result.line}</code>
+    <table>
+      <thead><tr><th scope="col">{c.recordField}</th><th scope="col">{c.baseline}</th>
+        <th scope="col">{c.threshold}</th><th scope="col">{c.observedValue}</th></tr></thead>
+      <tbody>{result.metrics.map((metric, i) => <tr key={metric.name}>
+        <th scope="row"><small>{i === 0 ? c.goal : c.guard}</small><code>{metric.name}</code></th>
+        <td>{metric.baseline ?? c.notRecorded}</td>
+        <td>{metric.op} {metric.target}</td>
+        <td className={metric.met ? undefined : "verification-caution"}>
+          <strong>{metric.observed}</strong><small>{metric.met ? c.met : c.missed}</small>
+        </td>
+      </tr>)}</tbody>
+    </table>
+    <p className="verification-limit">{c.numericLimit}</p>
+  </section>;
 }
 
 function Records({ snapshot }: { snapshot: Snapshot }) {
@@ -126,6 +159,9 @@ function Records({ snapshot }: { snapshot: Snapshot }) {
       ? [{ label: c.validationPlan, value: (item: VerificationReceiptInspection) => <ValidationWarning item={item} /> }] : []),
     { label: c.source, value: item => <EvidenceCheck entry={item.observation} field="source" /> },
     { label: c.log, value: item => <EvidenceCheck entry={item.observation} field="log" /> },
+    ...(compared.some(item => item.observation.evaluation)
+      ? [{ label: c.evaluation, value: ({ observation }: VerificationReceiptInspection) =>
+        observation.evaluation ? <MeasuredCriteria result={observation.evaluation} compact /> : c.notRecorded }] : []),
     { label: c.requirement, value: item => item.observation.receipt?.requirement ?? c.unknown },
     { label: c.scope, value: item => item.observation.receipt?.scope ?? c.unknown },
     { label: c.ran, value: item => item.observation.receipt ? <time dateTime={item.observation.receipt.ended_at}>{formatAbsolute(item.observation.receipt.ended_at, locale)}</time> : c.notRecorded },
@@ -191,6 +227,7 @@ function Records({ snapshot }: { snapshot: Snapshot }) {
         </div>
         <p className="verification-limit">{c.notProof}</p>
         <p><strong>{c.requirement}:</strong> {entry.receipt.requirement}</p><p><strong>{c.scope}:</strong> {entry.receipt.scope}</p>
+        {entry.evaluation && <MeasuredCriteria result={entry.evaluation} />}
       </>}
       <button type="button" className="verification-source-path" onClick={() => void reveal(entry.path)} title={c.openReceipt}>{entry.path}</button>
       <p className="verification-observed">{c.observed}: <time dateTime={selected.read_at}>{formatAbsolute(selected.read_at, locale)}</time></p>

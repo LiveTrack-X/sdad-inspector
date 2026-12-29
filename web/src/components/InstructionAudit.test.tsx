@@ -40,7 +40,7 @@ describe("on-demand instruction review", () => {
     }));
   });
 
-  it("distinguishes a missing file from no matching patterns after retry", async () => {
+  it.each(["3.3.1", "3.3.2"])("distinguishes a missing file from no matching patterns after retry on %s", async (version) => {
     vi.spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(response({ error: { code: "instruction_audit_missing" } }, 404))
       .mockResolvedValueOnce(response({
@@ -52,7 +52,7 @@ describe("on-demand instruction review", () => {
         project_rules_status: "preserved",
         overlapping_rule_files: [".agents/rules/sdad.md", "AGENTS.md"],
       }));
-    render(surface({ ...snapshot, engine: { ...snapshot.engine, doctor_version: "3.3.1" } }));
+    render(surface({ ...snapshot, engine: { ...snapshot.engine, doctor_version: version } }));
     fireEvent.change(screen.getByRole("combobox", { name: "Instruction file" }), { target: { value: ".agents/rules/sdad.md" } });
     fireEvent.click(screen.getByRole("button", { name: "Review file" }));
     expect(await screen.findByText("This instruction file is missing. Select another file.")).toBeVisible();

@@ -12,9 +12,10 @@ from typing import Any
 from .errors import DoctorOutputError, EngineError, UnsupportedContractError
 from .paths import canonical_directory
 
-SUPPORTED_DOCTOR_VERSIONS = ("3.2.1", "3.2.2", "3.2.3", "3.2.4", "3.3.0", "3.3.1")
-PREVIEW_DOCTOR_VERSIONS = ("3.3.0", "3.3.1")
+SUPPORTED_DOCTOR_VERSIONS = ("3.2.1", "3.2.2", "3.2.3", "3.2.4", "3.3.0", "3.3.1", "3.3.2")
+PREVIEW_DOCTOR_VERSIONS = ("3.3.0", "3.3.1", "3.3.2")
 RELEASE_COMMITS = {
+    "3.3.2": "b5f99ee3c704d9f21b7b41a45ca868aa58f329cb",
     "3.3.1": "0a757cf049414d52655e2b8ba3361a231cf6232f",
     "3.3.0": "27384dc8cae0c2b2944e67c14ce870eaad379f98",
     "3.2.4": "bd5dd30ca88fa4c2f234d0fcdd295ffaa1f15c2d",
@@ -23,6 +24,7 @@ RELEASE_COMMITS = {
     "3.2.2": "cd1b1ddb3e6bcb19b531034742c7d67b4257768e",
 }
 RELEASE_TREE_SHA256 = {
+    "3.3.2": "dff556640550b0aa51c896f17037cfec6a950ef7386266f93babef60866eb764",
     "3.3.1": "a023c6cc744373d600be15ec3cd3490d01fc0eea5ec4f65a5d50fd3bbe60df96",
     "3.3.0": "d37736e35a01fc7a65857dad36f79bb033be5523ab3af3912a04d4054c3b9cea",
     "3.2.4": "f584014e894826038ad25ccc88ab95cb74034c1ebb17e7d2d0c53a506731931c",
@@ -31,6 +33,7 @@ RELEASE_TREE_SHA256 = {
     "3.2.2": "a2658b011844a5ee4f3683a90bac3d8135da56579aecf29ef4f3b031ddf79401",
 }
 RUNTIME_TREE_SHA256 = {
+    "3.3.2": "62b489780e03f6416914aaf634d0a6b4752346bb758d50d2683bc5dd27d78f2c",
     "3.3.1": "5d7528b57a6a156ab6bd35e9960a65096d20574556c2e9c59072f22f0c9eae9d",
     "3.3.0": "64f89e065809df4eb003bb8e7d3502f6b7e054397246e29b24b784231dbf128c",
 }

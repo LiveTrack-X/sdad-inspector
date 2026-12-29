@@ -1,5 +1,11 @@
 # Maintaining a release candidate
 
+The 3.3.2 candidate uses the authenticated Protocol 3.3.2 library. The
+portable smoke checks a measurement in the packaged app, including the
+case where the command succeeded but the output lost a required row.
+Check the [release notes](releases/v3.3.2.md) and exact workflow results
+before updating the published download links.
+
 [Inspector 3.3.1](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1)
 bundles SDAD Protocol 3.3.1. Earlier Inspector releases retain their original
 archives and Protocol versions. See the [versioning policy](VERSIONING.md) before

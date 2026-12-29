@@ -1,10 +1,10 @@
-![SDAD Inspector 3.3 · 읽기 전용 뷰어와 Doctor, 지침 검토 · 계획 → 범위 확인 → 구현 → 검증 → 보고](web/public/sdad-inspector-banner.png)
+![SDAD Inspector 3.3.2 · 읽기 전용 뷰어와 Doctor, 실측 결과](web/public/sdad-inspector-banner.png)
 
 > **언어:** [English](README.md) | **[한국어](README.ko.md)** | [日本語](README.ja.md) | [简体中文](README.zh-CN.md)
 
 # SDAD Inspector
 
-<!-- inspector-source-version -->Source version: `v3.3.1`<!-- /inspector-source-version -->
+<!-- inspector-source-version -->Source version: `v3.3.2`<!-- /inspector-source-version -->
 
 [![Cross-platform checks](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml/badge.svg)](https://github.com/LiveTrack-X/sdad-inspector/actions/workflows/cross-platform.yml)
 [![Latest release](https://img.shields.io/github/v/release/LiveTrack-X/sdad-inspector?label=release)](https://github.com/LiveTrack-X/sdad-inspector/releases/latest)
@@ -13,11 +13,15 @@
 
 **SDAD Inspector**는 AI와 함께 개발하는 프로젝트에서 지금 하는 일과 그 근거를 확인하는 읽기 전용 뷰어입니다. 프로젝트 폴더를 열면 요청 원문, 활성 SPEC, 남은 TODO, 검증 기록을 한 화면에서 대조할 수 있습니다. Inspector는 프로젝트 파일을 수정하거나 프로젝트가 선언한 검증 명령을 실행하지 않습니다.
 
-[3.3.1 다운로드](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SHA256SUMS) · [변경 내역](docs/releases/v3.3.1.md) · [SDAD 한국어 가이드](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.1/docs/user-guide.ko.md)
+> 현재 3.3.2 소스를 검증 중입니다. 아래 다운로드 링크는 검증이 끝난 직전 배포판을 가리킵니다.
+
+[3.3.1 다운로드](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SHA256SUMS) · [변경 내역](docs/releases/v3.3.1.md) · [SDAD 한국어 가이드](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.2/docs/user-guide.ko.md)
 
 ## SDAD 3.3으로 작업을 읽는 법
 
-**SDAD**는 **SPEC-Directed AI Development**의 약자입니다. 어떤 결과를 원하는지, 어디까지 바꿔도 되는지, 무엇으로 결과를 확인할지를 저장소에 기록하는 작업 규약입니다. Inspector 3.3.1에는 [SDAD Protocol 3.3.1](https://github.com/LiveTrack-X/spec-driven-ai-development/releases/tag/v3.3.1)의 Doctor가 들어 있어 로컬에서 검사할 수 있습니다.
+**SDAD**는 **SPEC-Directed AI Development**의 약자입니다. 어떤 결과를 원하는지, 어디까지 바꿔도 되는지, 무엇으로 결과를 확인할지를 저장소에 기록하는 작업 규약입니다. Inspector 3.3.2에는 [SDAD Protocol 3.3.2](https://github.com/LiveTrack-X/spec-driven-ai-development/releases/tag/v3.3.2)의 Doctor가 들어 있어 로컬에서 검사할 수 있습니다.
+
+**3.3.2의 새 기능** · **검증 기록 읽기 → 기록 검사**에서 [실측 결과](docs/VERIFICATION_RECEIPTS.md#measured-criteria)를 확인하세요. 명령 실행 결과와 함께 판단 원칙, 목표값, 지켜야 할 조건, 기준값과 실측값을 보여 줍니다.
 
 **3.3에서 달라진 점**은 요청과 검증을 연결하는 방식입니다. 사용자는 눈으로 확인할 수 있는 결과와 목적, 접근 가능한 범위를 정하고 에이전트는 그 안에서 도구를 고릅니다. 지침을 간소화할 때도 같은 작업으로 전후 결과를 비교하고, 위험이나 수락 기준에 따라 독립 검토를 거칩니다.
 
@@ -110,9 +114,9 @@ Inspector 창이 먼저 열립니다. 이전에 열었던 유효한 프로젝트
 
 ## 화면은 이렇게 읽으면 됩니다
 
-![한국어 개발 흐름 화면에서 왼쪽 탐색과 중앙 작업 단계, 오른쪽 출처를 확인하는 예](docs/assets/sdad-inspector-overview-ko.png)
+![Inspector 3.3.2에서 명령 성공과 한 행 누락으로 인한 필수 조건 위반을 구분하는 화면](docs/assets/sdad-inspector-overview-ko.png)
 
-*SDAD 3.2.2 예제 프로젝트의 개발 흐름 화면입니다. 3.3의 지침 검토는 왼쪽 Rule 5 메뉴에서 열 수 있습니다. 상단 언어 메뉴에서 한국어, English, 日本語, 简体中文을 지원합니다.*
+*Inspector 3.3.2에서 예제 JSON 내보내기 기록을 열었습니다. 명령은 성공했고 출력은 9바이트에서 5바이트로 줄었지만, 한 행을 잃어 필수 조건을 위반했습니다.*
 
 - **개요** — 프로젝트에 요청과 AI 해석이 기록돼 있으면 먼저 두 내용을 대조하세요. TODO는 현재 항목, 그 밖의 남은 일, 체크한 일, 보류한 일로 나뉩니다. 항목을 펼치면 세부 내용과 출처가 보입니다.
 - **검증과 재개** — 직접 읽은 검증 기록 두 건을 비교할 수 있습니다. 재개 비교를 사용하려면 현재 검사 결과를 기준점으로 저장하세요. 이후 검사로 기준점이 자동 교체되지는 않습니다.
@@ -143,11 +147,11 @@ Inspector 창이 먼저 열립니다. 이전에 열었던 유효한 프로젝트
 SDAD 프레임워크 저장소만 보는 도구가 아니라, SDAD 방식으로 운영하는 실제 제품
 저장소를 읽는 도구입니다.
 
-| 계약 | 3.3.1 |
+| 계약 | 3.3.2 |
 | --- | --- |
-| 내장 엔진 | SDAD Protocol `3.3.1`, 릴리스 커밋 `0a757cf` |
+| 내장 엔진 | SDAD Protocol `3.3.2`, 릴리스 커밋 `b5f99ee` |
 | 기본 프로토콜 어댑터 | `official-sdad-3` |
-| Doctor 호환성 검증 | 공개 릴리스 3.2.1~3.2.4, 3.3.1 및 3.3.1에서 얻은 보고서 28개 |
+| Doctor 호환성 검증 | 공개 릴리스 3.2.1~3.2.4와 3.3.0~3.3.2에서 얻은 보고서 34개 |
 | SDAD state schema | 1, 2 |
 | Doctor report schema | 1, 2 |
 | Inspector snapshot schema | 2 |
@@ -161,7 +165,7 @@ Inspector UI와 loopback 서버는 특정 SDAD 버전의 파일 규칙을 직접
 report/state 스키마 정규화, 제어 파일 경로, 근거 문서와 선택적 Rule 5 기능을
 Inspector snapshot schema 2로 변환합니다. UI는 스냅샷 외에 문서와 선택한 검증 기록도 로컬 서비스에서 읽습니다.
 
-3.3.1 소스에는 인증된 Doctor가 포함되어 있습니다. 이전 버전과 비교할 때는 소스 검사 명령에 `--sdad-checkout /path/to/checkout`을 붙여 인증된 3.2.1~3.2.4 체크아웃을 지정할 수 있습니다. 스냅샷에는 실제 사용한 엔진이 기록됩니다. 다른 SDAD 계열을 연결하려면 다음 조건을 갖춘 어댑터가 필요합니다.
+3.3.2 소스에는 인증된 Doctor가 포함되어 있습니다. 이전 버전과 비교할 때는 소스 검사 명령에 `--sdad-checkout /path/to/checkout`을 붙여 인증된 3.2.1~3.2.4 또는 3.3.0~3.3.1 체크아웃을 지정할 수 있습니다. 스냅샷에는 실제 사용한 엔진이 기록됩니다. 다른 SDAD 계열을 연결하려면 다음 조건을 갖춘 어댑터가 필요합니다.
 
 - `ProtocolAdapter` 계약을 구현한, 운영자가 설치한 Python 코드
 - 지원 엔진·report/state 스키마와 제어 경로의 명시적 선언
@@ -329,10 +333,10 @@ Windows 탐색기는 실행 파일의 전체 경로를 기준으로 아이콘을
 
 ## 소스에서 실행하기
 
-Git, Python 3.10 이상, Node.js 22.x(22.13.0 이상)을 준비하세요. 포터블 빌드에는 CPython 3.12가 필요합니다. 소스에 3.3.1 엔진이 포함되어 있습니다.
+Git, Python 3.10 이상, Node.js 22.x(22.13.0 이상)을 준비하세요. 포터블 빌드에는 CPython 3.12가 필요합니다. 소스에 3.3.2 엔진이 포함되어 있습니다.
 
 ```bash
-git clone --branch v3.3.1 --depth 1 https://github.com/LiveTrack-X/sdad-inspector.git
+git clone --branch v3.3.2 --depth 1 https://github.com/LiveTrack-X/sdad-inspector.git
 cd sdad-inspector
 ```
 
@@ -445,7 +449,7 @@ docs/                 공개 연동·플랫폼·디자인·현지화·릴리스 
 - [`docs/VERSIONING.md`](docs/VERSIONING.md) — 공통 버전 번호와 각 저장소의 발행 조건
 - [`docs/releases/v3.3.1.md`](docs/releases/v3.3.1.md) — 현재 공개 릴리스
 - [검증 기록 연결과 비교](docs/VERIFICATION_RECEIPTS.md) · [정정 이력과 초안 복구](docs/CORRECTION_HISTORY.md)
-- [직전 릴리스 3.2.4](docs/releases/v3.2.4.md) · [전체 변경 기록](docs/releases/)
+- [3.2.4 릴리스 기록](docs/releases/v3.2.4.md) · [전체 변경 기록](docs/releases/)
 
 ## 빌드와 검증
 

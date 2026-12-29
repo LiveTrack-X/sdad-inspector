@@ -129,9 +129,74 @@ def check_review(protocol, fixture, root, path, inspected, *, plan="P1"):
         require(review.get("log", {}).get(field) == receipt["log"][field], f"Review changed log {field}")
 
 
-def run_checks(protocol_checkout=None, *, check_reviews=False):
+def check_evaluations(protocol, fixture):
+    """Exercise the actual recorder with a fixed local program, never a project command."""
+    for name in ("evaluation.py", "state_contract.py"):
+        relative = Path("scripts/sdad_validator") / name
+        source = protocol / relative
+        reader = ROOT / "sdad_inspector/bundled_engine" / relative
+        require(source.read_bytes() == reader.read_bytes(), f"Protocol/Inspector code drift: {name}")
+    program = """import json, sys
+original = [1, 2, 3]
+new = original[:-1] if sys.argv[1] == "loss" else original
+before = json.dumps(original)
+after = before if sys.argv[1] == "large" else json.dumps(new, separators=(",", ":"))
+def measure(text):
+    return {"bytes": len(text.encode()), "lost": len(original) - len(json.loads(text))}
+print(json.dumps({"eval": "size", "baseline": measure(before), "observed": measure(after)}))
+"""
+    cases = (("small", "target_met", 0), ("large", "target_missed", 1), ("loss", "guard_failed", 1),
+             ("stale", "sources", 2), ("plan", "plan", 2), ("partial", "log", 2),
+             ("history", "criterion", 2), ("state", "state", 2))
+    for name, expected, code in cases:
+        with tempfile.TemporaryDirectory(prefix="sdad-evaluation-") as tmp:
+            root = Path(tmp).resolve()
+            path = "run.json"
+            state = root / "sdad-state.yaml"
+            state.write_text(fixture.register_text(fixture.STATE, path), encoding="utf-8")
+            (root / "check.py").write_text(program, encoding="utf-8")
+            spec = root / "SPEC.md"
+            heading = "## Completion Criteria\n"
+            if name == "history":
+                heading += "\nHistory\n-------\n"
+            spec.write_text(heading + "- [eval:size] Preserve rows | bytes <= 7 | lost = 0\n", encoding="utf-8")
+            run = subprocess.run([
+                sys.executable, "-I", "-B", str(protocol / "scripts/sdad_evidence.py"), "--project", str(root),
+                "--file", "SPEC.md", "--file", "check.py", "--output", path, "--packet", "P1",
+                "--requirement", "eval:size", "--scope", "Paired JSON samples",
+                "--log-bytes", "20" if name == "partial" else "512", "--", sys.executable, "-I", "-B", "check.py", name,
+            ], cwd=protocol, capture_output=True, timeout=20)
+            require(run.returncode == 0, f"Measurement fixture failed: {name}")
+            if name == "stale":
+                spec.write_bytes(spec.read_bytes().replace(b"<= 7", b"<= 6"))
+            if name == "plan":
+                state.write_bytes(state.read_bytes().replace(b"validation_for: P1", b"validation_for: P2"))
+            if name == "state":
+                state.write_bytes(state.read_bytes().replace(b"scale: standard", b"scale: invalid"))
+            before = fixture.fingerprint(root)
+            page = list_verification_receipts(root)
+            result = inspect_verification_receipt(root, path=path, revision=page["revision"])["observation"]
+            cli = receipt_cli(protocol, fixture, root, path, "--review-evaluation")
+            require(cli.returncode == code, f"Unexpected Protocol evaluation exit: {name}")
+            if name == "state":
+                require(not cli.stdout.strip() and "valid current State v2" in cli.stderr,
+                        "Invalid state did not prevent a CLI comparison")
+                comparison = {"status": "unverified", "reason": "state"}
+            else:
+                comparison = json.loads(cli.stdout)["evaluation"]
+            require(result.get("evaluation") == comparison, f"Inspector evaluation differs: {name}")
+            require(comparison.get("reason", comparison["status"]) == expected and
+                    (code != 2 or comparison["status"] == "unverified"), f"Unexpected evaluation: {name}")
+            require(result["receipt"]["outcome"] == "passed" and fixture.fingerprint(root) == before,
+                    f"Changed run or project: {name}")
+    return len(cases)
+
+
+def run_checks(protocol_checkout=None, *, check_reviews=False, compare_evaluations=False):
     if check_reviews and protocol_checkout is None:
         raise ValueError("--check-reviews requires --protocol-checkout")
+    if compare_evaluations and protocol_checkout is None:
+        raise ValueError("--check-evaluations requires --protocol-checkout")
     fixture, corpus = load_fixture()
     protocol = None
     if protocol_checkout is not None:
@@ -182,6 +247,7 @@ def run_checks(protocol_checkout=None, *, check_reviews=False):
             results.append({"case": case["id"], "status": "failed", "reason": str(exc)})
     return {"version": 1, "manifest_sha256": MANIFEST_SHA256, "protocol_preview_executed": protocol is not None,
             "registered_reviews_compared": reviews,
+            "evaluations_compared": check_evaluations(protocol, fixture) if compare_evaluations else 0,
             "mismatched_plan_checked": mismatched_plan_checked,
             "cases": results, "passed": sum(item["status"] == "passed" for item in results),
             "failed": sum(item["status"] == "failed" for item in results),
@@ -193,10 +259,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--protocol-checkout", type=Path, help="Explicit trusted local Protocol source checkout; never fetched")
     parser.add_argument("--check-reviews", action="store_true", help="Also compare a checkout supporting --review-receipt with Inspector")
+    parser.add_argument("--check-evaluations", action="store_true", help="Compare selected measured criteria using a fixed synthetic local program")
     args = parser.parse_args(argv)
     try:
-        result = run_checks(args.protocol_checkout, check_reviews=args.check_reviews)
-    except (AssertionError, OSError, ValueError) as exc:
+        result = run_checks(args.protocol_checkout, check_reviews=args.check_reviews, compare_evaluations=args.check_evaluations)
+    except (AssertionError, OSError, ValueError, subprocess.TimeoutExpired) as exc:
         print(json.dumps({"error": str(exc)}))
         return 1
     print(json.dumps(result, indent=2))

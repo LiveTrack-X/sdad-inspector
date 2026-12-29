@@ -860,9 +860,12 @@ code { font-family: var(--mono); }
   .finding-count-strip { margin-right: 18px; margin-left: 18px; }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 460px) {
   .language-select { position: relative; width: 36px; padding: 0; }
   .language-select select { position: absolute; inset: 0; width: 100%; max-width: none; opacity: 0; }
+}
+
+@media (max-width: 420px) {
   .context-header { grid-template-columns: 34px minmax(0, 1fr); gap: 10px; }
   .context-icon { width: 32px; height: 32px; }
   .context-facts > div { grid-template-columns: minmax(100px, .75fr) minmax(0, 1.25fr); }
@@ -1414,7 +1417,9 @@ body { font-size: 15px; }
 
 @media (max-width: 900px) {
   .recent-project-list { grid-template-columns: 1fr; }
-  .scan-mode-control button { font-size: 11px; }
+  .brand-name { display: none; }
+  .scan-mode-control button { width: 32px; overflow: hidden; padding: 0; }
+  .scan-mode-control button span { display: none; }
 }
 
 @media (max-width: 760px) {
@@ -1422,8 +1427,6 @@ body { font-size: 15px; }
   .workspace { display: block; }
   .pane-resizer { display: none; }
   .scan-mode-control { height: 36px; }
-  .scan-mode-control button { width: 32px; overflow: hidden; padding: 0; }
-  .scan-mode-control button span { display: none; }
   .document-header { padding: 20px 18px 17px; }
   .document-route-list { margin-right: 18px; margin-left: 18px; }
   .document-route-toggle { min-height: 58px; padding: 9px 12px; }

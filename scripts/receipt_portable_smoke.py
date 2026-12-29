@@ -35,7 +35,10 @@ def fixture(root: Path) -> None:
         "validation_for: portable-smoke\nowner_gates: []\nvalidation:\n"
         "  - command: python -V\n    proves: Fixture declaration only\nrouted_docs:\n"
         + "".join("  - " + path + "\n" for path in routes), encoding="utf-8")
-    (root / "SPEC/SPEC-COMPLETE.md").write_text("# Portable smoke\n\nSynthetic fixture only.\n", encoding="utf-8")
+    spec = "SPEC/SPEC-COMPLETE.md"
+    criterion = b"## Completion Criteria\n- [eval:size] Keep every row | bytes <= 7 | lost = 0\n"
+    (root / spec).write_bytes(criterion)
+    spec_identity = {"size": len(criterion), "sha256": hashlib.sha256(criterion).hexdigest()}
     (root / "docs/INDEX.md").write_text("# Project Documentation Router\n\nStatus: Active\n", encoding="utf-8")
     (root / "docs/TODO-Open-Items.md").write_text("# Open Implementation Items\n\nStatus: Active\n\n## Active Work\n\n- [ ] [packet:portable-smoke] [current] [phase:Verify] Read the fixture.\n", encoding="utf-8")
     (root / "review-findings.md").write_text("# Review Findings\n\nStatus: Active\n\n## Active Findings\n\nNone.\n", encoding="utf-8")
@@ -50,6 +53,13 @@ def fixture(root: Path) -> None:
                  "sources": [{"path": "source.txt", "before": identity, "after": identity, "error": None}],
                  "log": {"path": log, "sha256": hashlib.sha256(b"").hexdigest(), "bytes": 0, "total_bytes": 0, "truncated": False, "complete": True},
                  "limits": ["Synthetic test data, not a real verification run."]}
+        if index == 10:
+            # A successful command can still violate a required condition.
+            sample = b'{"eval":"size","baseline":{"bytes":9,"lost":0},"observed":{"bytes":5,"lost":1}}'
+            (root / log).write_bytes(sample)
+            value["requirement"] = "eval:size"
+            value["sources"].append({"path": spec, "before": spec_identity, "after": spec_identity, "error": None})
+            value["log"].update(sha256=hashlib.sha256(sample).hexdigest(), bytes=len(sample), total_bytes=len(sample))
         (root / path).write_text(json.dumps(value), encoding="utf-8")
     (root / routes[0]).write_text("{deliberately malformed fixture", encoding="utf-8")
 
@@ -94,6 +104,11 @@ def check_api(origin: str, project: Path, token: str, *, opener=None, expected_v
     if selected["error"] or selected["source_match"] != "matched" or selected["log_match"] != "matched" or selected["receipt"]["packet"] != "portable-smoke":
         raise ValueError("The packaged selected receipt does not match its fixture")
     checks = ["completed_project_observation", "first_page_10_of_11", "malformed_receipt_rejected", "eleventh_receipt_source_and_log_match"]
+    evaluation = selected.get("evaluation") or {}
+    if (selected["receipt"]["outcome"] != "passed" or evaluation.get("status") != "guard_failed"
+            or [m["met"] for m in evaluation.get("metrics", [])] != [True, False]):
+        raise ValueError("The packaged reader missed a required condition on a successful command")
+    checks.append("measured_guard_failure_preserves_run")
     if expected_version is not None:
         checks.append("matching_product_and_engine_version")
     return checks

@@ -40,7 +40,8 @@ class ReceiptPortableSmokeTests(WorkspaceCase):
 
     def test_helper_uses_real_authenticated_api_and_leaves_fixture_unchanged(self) -> None:
         checks = smoke.check_api(self.server.origin, self.project, self.token)
-        self.assertEqual(checks, ["completed_project_observation", "first_page_10_of_11", "malformed_receipt_rejected", "eleventh_receipt_source_and_log_match"])
+        self.assertEqual(checks, ["completed_project_observation", "first_page_10_of_11", "malformed_receipt_rejected",
+                                  "eleventh_receipt_source_and_log_match", "measured_guard_failure_preserves_run"])
         self.assertEqual(tree_fingerprint(self.project), self.before)
         self.assertEqual(len(list((self.project / "evidence").glob("*.json"))), 11)
 

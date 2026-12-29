@@ -2,14 +2,44 @@
   "schema_version": 1,
   "assets": [
     {
+      "path": "docs/assets/sdad-inspector-overview-en.png",
+      "source": "synthetic-fixture",
+      "contains_personal_paths": false,
+      "contains_private_controls": false,
+      "sha256": "01cae33dfa63d3e26afa485b3067bc972ad0f7fe1984b15dbe53551a3f878a68",
+      "bytes": 315464,
+      "width": 2400,
+      "height": 1530
+    },
+    {
+      "path": "docs/assets/sdad-inspector-overview-ja.png",
+      "source": "synthetic-fixture",
+      "contains_personal_paths": false,
+      "contains_private_controls": false,
+      "sha256": "7477287afa6544bae78f56ea7887b38e94f721d2e80baf658aecd1356b33d97a",
+      "bytes": 347408,
+      "width": 2400,
+      "height": 1530
+    },
+    {
       "path": "docs/assets/sdad-inspector-overview-ko.png",
       "source": "synthetic-fixture",
       "contains_personal_paths": false,
       "contains_private_controls": false,
-      "sha256": "0e138dcf7135f67c68d4cdf3707717d47ddc40d652fb746e2745173d5372a1df",
-      "bytes": 250017,
-      "width": 2560,
-      "height": 1350
+      "sha256": "06f1a5c97ce39aea434639851022932fb9c164085915eba338dc79a856b9a683",
+      "bytes": 252487,
+      "width": 2400,
+      "height": 1530
+    },
+    {
+      "path": "docs/assets/sdad-inspector-overview-zh-CN.png",
+      "source": "synthetic-fixture",
+      "contains_personal_paths": false,
+      "contains_private_controls": false,
+      "sha256": "c6f6fb3c373c4f45c897b46dfbfe3fbec665aea5a2d911788cd460bf0e11f12d",
+      "bytes": 288626,
+      "width": 2400,
+      "height": 1530
     },
     {
       "path": "web/public/sdad-inspector-logo.png",
@@ -26,8 +56,8 @@
       "source": "imagegen-product-asset",
       "contains_personal_paths": false,
       "contains_private_controls": false,
-      "sha256": "10cac89d40bd561cb505242253ca3ce131e67f4de5947076a74abb2650a4cf5f",
-      "bytes": 1470713,
+      "sha256": "9c6657170c03b92a9d84225748ee8f9258d9407a263037a1f5eb9e5f0075cfe2",
+      "bytes": 1436002,
       "width": 2172,
       "height": 724
     }

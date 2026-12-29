@@ -17,7 +17,26 @@ export interface VerificationReceipt {
   log: { path: string; sha256: string; bytes: number; total_bytes: number; truncated: boolean; complete: boolean };
   limits: string[];
 }
+export type EvaluationReason = "state" | "reader" | "criterion" | "packet" | "plan" | "run" | "spec" | "sources" | "log" | "measurement";
+export type Evaluation =
+  | { status: "unverified"; reason: EvaluationReason }
+  | {
+      status: "target_met" | "target_missed" | "guard_failed";
+      spec: string;
+      line: number;
+      principle: string;
+      metrics: Array<{
+        name: string;
+        op: "<=" | ">=" | "=";
+        target: string;
+        baseline: string | null;
+        observed: string;
+        met: boolean;
+      }>;
+    };
+
 export interface ReceiptObservation {
+  evaluation?: Evaluation;
   path: string;
   receipt: VerificationReceipt | null;
   source_match: IdentityMatch;

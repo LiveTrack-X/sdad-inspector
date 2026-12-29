@@ -43,4 +43,21 @@
 }
 .verification-records pre { max-height: 280px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11px; line-height: 1.6; }
 .verification-records h4 { margin: 14px 0 6px; font-size: 12px; }
+.verification-evaluation { font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.verification-selected .verification-evaluation { container-type: inline-size; border-block: 1px solid var(--divider); margin-block: 14px; padding-block: 12px; }
+.verification-result { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.verification-evaluation h4 { margin: 0; font-size: 13px; }
+.verification-evaluation > code, .verification-evaluation th small { color: var(--secondary); font-weight: 400; }
+.verification-evaluation table { width: 100%; table-layout: fixed; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-top: 12px; }
+.verification-evaluation :is(th, td) { text-align: end; padding: 7px 5px; border-bottom: 1px solid var(--divider); }
+.verification-evaluation th:first-child { text-align: start; width: 32%; }
+.verification-evaluation thead { background: var(--surface-soft); }
+.verification-evaluation small { font-size: 12px; }
+.verification-evaluation .verification-caution { padding-block: 3px; padding-inline-end: 7px; }
+.verification-evaluation p { margin-block: 6px; }
+@container (max-width: 440px) {
+  .verification-evaluation table { table-layout: auto; }
+  .verification-evaluation th:first-child { width: auto; }
+  .verification-evaluation :is(th, td) { padding-inline: 2px; }
+}
 @media (max-width: 600px) { .verification-records { padding: 14px; } .verification-records .section-heading-row { align-items: flex-start; flex-direction: column; gap: 10px; } }

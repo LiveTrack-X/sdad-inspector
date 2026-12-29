@@ -6,7 +6,7 @@ executes a command from a receipt or validation declaration.
 
 ## Record an explicitly selected command
 
-Protocol 3.3.0 ships `scripts/sdad_evidence.py` in the engine, including
+Protocol 3.3.2 ships `scripts/sdad_evidence.py` in the engine, including
 [Inspector's bundled copy](../sdad_inspector/bundled_engine/scripts/sdad_evidence.py).
 Recording is a separate Python CLI operation. Opening a project or inspecting a
 receipt does not start the recorder. The examples use a trusted Protocol checkout;
@@ -168,6 +168,70 @@ reason codes have localized explanations, while original codes and complete
 returned JSON remain available. Requirements, commands and limits authored in
 the receipt remain verbatim.
 
+## Measured criteria
+
+Inspector 3.3.2 adds a numeric comparison to the selected record. Receipt v1,
+the bulk endpoint and path listing retain their previous format. To compare
+the same measurement from the command line, use Protocol 3.3.2 and follow the
+[recording example](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.2/docs/verification-receipts.md#compare-a-measured-criterion).
+
+In the active State v2 SPEC, put the following example directly under
+`## Completion Criteria`, outside code fences and comments.
+
+```text
+- [eval:size] Keep every row | bytes <= 7 | lost = 0
+```
+
+Record a trusted measurement with `--requirement eval:size`, the exact
+`active_spec` and relevant files as `--file` arguments. Retain the entire
+output using a suitable `--log-bytes` limit. It must be one UTF-8 JSON object
+of at most 4096 bytes. Keep any sensitive content out of the command and log.
+
+```json
+{"eval":"size","baseline":{"bytes":9,"lost":0},"observed":{"bytes":5,"lost":1}}
+```
+
+After registering the receipt, use **Read verification records → Inspect record**.
+The selected view shows the decision principle and its SPEC line, the first
+metric as a goal and up to four more as required conditions. The two-record
+comparison shows each result at its own observation time. In the example, the
+command may succeed and the output may shrink, yet losing a row fails the
+required condition. The numeric comparison never changes project status.
+
+Only selected `eval:ID` records receive an `observation.evaluation` field.
+Inspector reuses the declared source and log bytes, then rechecks the receipt
+and route revision. It does not read undeclared SPEC files or send log text.
+The comparison checks the same State v2 bytes with the app's authenticated
+Protocol library. A record can be browsable even when its state cannot support
+a comparison. In that case the result is `unverified` with reason `state`.
+If the bundled readers are unavailable, the reason is `reader`. Neither
+condition changes the command's recorded outcome.
+
+| Status | Meaning |
+| --- | --- |
+| `target_met` | Every observed value meets its declared threshold. |
+| `target_missed` | The first metric missed its goal and the required conditions held. |
+| `guard_failed` | At least one required condition failed. |
+| `unverified` | No current comparison is available. The reason identifies the first missing prerequisite. |
+
+Verified numeric comparisons include `spec`, `line`, `principle` and ordered
+`metrics`. Values are decimal strings. An omitted baseline is shown as
+unrecorded and cannot support a claim of improvement. Check the original scope,
+test inputs, methodology and omitted dependencies separately.
+
+Missing or duplicate criteria, ambiguous measurements, a failed command, a
+different packet, a missing or mismatched plan, changed or unknown sources,
+an unpinned or over-64-KiB SPEC, and incomplete or changed output all leave
+the current comparison unverified. A change anywhere in the pinned SPEC calls
+for a fresh run. Reopening a record never runs the command or accepts the work.
+
+For a paired source test, run
+`python scripts/validate_receipt_compatibility.py --protocol-checkout /trusted/protocol --check-reviews --check-evaluations`.
+It compares both bundled modules with the pinned Protocol source and exercises
+eight synthetic cases through the recorder and both readers. These include
+an invalid state file and a historical criterion. No engine download
+or project-wide evidence scan is involved.
+
 ## Shared conformance checks
 
 `tests/fixtures/verification-receipts` is an identical, digest-pinned copy of
@@ -193,7 +257,8 @@ The latter also verifies identical corpus bytes, invokes the real preview CLI,
 applies its hash/line-bound suggestion only inside a temporary synthetic project,
 and verifies listing, selected inspection, the unchanged legacy response, and
 preview idempotence. Preview and reader operations must preserve file fingerprints.
-There is no network fetch, installed-engine import or application runtime coupling.
+The checker needs no network fetch. Explicit Protocol commands run in a
+separate process. Inspector uses its own authenticated measurement library.
 These are compatibility cases; they do not establish productivity, user acceptance
 or platform support without actual platform test runs. Corpus changes originate
 in Protocol and require reviewed manifests and pins; see its copied README.
