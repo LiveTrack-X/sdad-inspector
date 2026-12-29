@@ -1,9 +1,13 @@
 from __future__ import annotations
 
 import copy
+import io
+import json
+from contextlib import redirect_stderr, redirect_stdout
 from html.parser import HTMLParser
 from pathlib import Path
 
+from sdad_inspector.cli import main
 from sdad_inspector.errors import ReportError
 from sdad_inspector.report import render_static_report, write_static_report
 from sdad_inspector.snapshot import inspect_project
@@ -23,6 +27,31 @@ class SurfaceParser(HTMLParser):
 
 
 class StaticReportTests(WorkspaceCase):
+    def test_report_command_returns_json_after_writing_and_rejects_replacement(self) -> None:
+        output = self.root / "inspection.html"
+        before = tree_fingerprint(self.project)
+        args = [
+            "report", str(self.project), "--output", str(output),
+            "--redact-paths", "--redact-evidence",
+        ]
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            self.assertEqual(main(args), 0)
+        self.assertEqual(stderr.getvalue(), "")
+        document = output.read_bytes()
+        self.assertNotIn(str(self.project), document.decode("utf-8"))
+        self.assertEqual(json.loads(stdout.getvalue()), {
+            "output": str(output), "bytes": len(document), "redact_paths": True,
+            "redact_evidence": True, "overwritten": False,
+        })
+        stdout = io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            self.assertEqual(main(args), 2)
+        self.assertEqual(stdout.getvalue(), "")
+        self.assertIn("error", json.loads(stderr.getvalue()))
+        self.assertEqual(output.read_bytes(), document)
+        self.assertEqual(tree_fingerprint(self.project), before)
+
     def snapshot(self):
         return inspect_project(
             self.project,

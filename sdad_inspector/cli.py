@@ -48,6 +48,7 @@ def _parser() -> argparse.ArgumentParser:
         help="explicitly installed protocol adapter ID",
     )
     report = subcommands.add_parser("report", help="write an offline sanitized HTML report")
+    report.set_defaults(pretty=False)
     report.add_argument("project_root", help="SDAD project root to inspect")
     report.add_argument(
         "--sdad-checkout", default=bundled_engine_root(), help="override the bundled Doctor with an authenticated SDAD checkout"
