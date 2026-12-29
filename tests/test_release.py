@@ -11,12 +11,25 @@ from sdad_inspector.errors import PackageError
 from scripts.build_native import require_release_python, resolve_npm_executable
 from scripts.package_release import build_release_archive, normalized_architecture
 from scripts.smoke_release_archive import extract_single_executable
+from scripts.validate_native_contract import linux_runners
 from scripts.write_checksums import write_checksums
 from scripts import validate_release as release_contract
 from scripts.release_metadata import VERSION, SOURCE_START, SOURCE_END, source_version_block
 
 
 class ReleaseDocumentationContractTests(unittest.TestCase):
+    def test_linux_build_does_not_follow_the_moving_smoke_runner(self) -> None:
+        workflow = release_contract._read(".github/workflows/cross-platform.yml")
+        self.assertEqual(linux_runners(workflow), {
+            "preview": "ubuntu-24.04", "portable-smoke": "ubuntu-latest",
+        })
+        with self.assertRaisesRegex(AssertionError, "preview"):
+            linux_runners(workflow.replace("ubuntu-24.04", "ubuntu-latest"))
+        with self.assertRaisesRegex(AssertionError, "preview"):
+            linux_runners(workflow.replace("${{ matrix.os }}", "ubuntu-latest", 1))
+        with self.assertRaisesRegex(AssertionError, "portable-smoke"):
+            linux_runners(workflow.replace("ubuntu-latest", "ubuntu-24.04"))
+
     def test_source_candidate_does_not_require_published_release_claim(self) -> None:
         read = release_contract._read
         def candidate_copy(relative: str) -> str:

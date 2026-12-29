@@ -7,6 +7,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -36,6 +38,19 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
+def linux_runners(workflow: str) -> dict[str, str]:
+    """Keep the packaging baseline independent of the newer execution check."""
+    jobs = yaml.safe_load(workflow)["jobs"]
+    runners = {}
+    for job, expected in (("preview", "ubuntu-24.04"), ("portable-smoke", "ubuntu-latest")):
+        matrix = jobs[job]["strategy"]["matrix"]["include"]
+        linux = [row["os"] for row in matrix if row["platform"] == "linux"]
+        if jobs[job]["runs-on"] != "${{ matrix.os }}" or linux != [expected]:
+            raise AssertionError(f"{job} must use {expected} for Linux, got {linux}")
+        runners[job] = expected
+    return runners
+
+
 def main() -> int:
     arguments = _parser().parse_args()
     checkout = (ROOT / arguments.sdad_checkout).resolve(strict=True)
@@ -44,7 +59,8 @@ def main() -> int:
     workflow = (ROOT / ".github" / "workflows" / "cross-platform.yml").read_text(
         encoding="utf-8"
     )
-    for runner in ("windows-latest", "macos-latest", "ubuntu-latest"):
+    linux = linux_runners(workflow)
+    for runner in ("windows-latest", "macos-latest"):
         if runner not in workflow:
             raise AssertionError(f"missing CI runner: {runner}")
     forbidden = (
@@ -176,7 +192,8 @@ def main() -> int:
                 "engine_release": reprobe.release_tag,
                 "engine_revision": reprobe.revision,
                 "engine_tree_sha256": staged.tree_sha256,
-                "ci_matrix": ["windows-latest", "macos-latest", "ubuntu-latest"],
+                "ci_matrix": ["windows-latest", "macos-latest", linux["preview"]],
+                "linux_archive_smoke": linux["portable-smoke"],
                 "package_mode": "unsigned-one-file-portable",
                 "product_update_mode": "immutable-release verified self-replace",
                 "brand_assets": [asset.relative_to(ROOT).as_posix() for asset in brand_assets],

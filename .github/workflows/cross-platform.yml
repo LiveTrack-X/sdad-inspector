@@ -22,7 +22,8 @@ jobs:
             platform: windows
           - os: macos-latest
             platform: macos
-          - os: ubuntu-latest
+          # Build against the older libc. The downloaded smoke below runs on ubuntu-latest.
+          - os: ubuntu-24.04
             platform: linux
     steps:
       - name: Check out Inspector
