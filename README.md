@@ -63,6 +63,8 @@ UI, and authenticated SDAD 3.3.2 engine embedded.
 | macOS Apple Silicon | [`SDAD-Inspector-3.3.2-macos-arm64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-macos-arm64.tar.gz) | `SDAD-Inspector` |
 | Linux x64 | [`SDAD-Inspector-3.3.2-linux-x64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-linux-x64.tar.gz) | `SDAD-Inspector` |
 
+**Linux x64** · The 3.3.2 portable archive requires glibc 2.43 or later. It ran on Ubuntu 26.04.1. On Ubuntu 24.04, use [browser or CLI mode from source](docs/CROSS_PLATFORM.md#linux-compatibility).
+
 Do not assume that an architecture missing from this table, such as Intel macOS,
 is covered by the published evidence. Source execution may work, but that is not
 the same claim as a released and smoke-tested portable asset.
@@ -319,6 +321,8 @@ Icon display is separate from executable behavior and SHA-256 verification.
   [`docs/CROSS_PLATFORM.md`](docs/CROSS_PLATFORM.md).
 
 ## Run from source
+
+For the `report` command, extract the [corrected source ZIP](https://github.com/LiveTrack-X/sdad-inspector/archive/629fb11fd04a8f7529f6c41f52dbdc47645dfa46.zip) and start in its root instead of cloning the tag below. The original tag can write the HTML file and then exit with an error while printing its JSON summary.
 
 Use Git, Python 3.10+ and Node.js 22.x (22.13.0 or later). Use CPython 3.12 for packaging. The source includes the 3.3.2 engine.
 

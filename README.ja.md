@@ -31,6 +31,8 @@ SDAD（SPEC-Directed AI Development）は、期待する結果、作業の制約
 | macOS Apple Silicon | [`SDAD-Inspector-3.3.2-macos-arm64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-macos-arm64.tar.gz) | `SDAD-Inspector` |
 | Linux x64 | [`SDAD-Inspector-3.3.2-linux-x64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-linux-x64.tar.gz) | `SDAD-Inspector` |
 
+**Linux x64** · 3.3.2 のポータブル版には glibc 2.43 以降が必要です。Ubuntu 26.04.1 で起動を確認しました。Ubuntu 24.04 では[ソース版のブラウザーモードまたは CLI](docs/CROSS_PLATFORM.md#linux-compatibility)をご利用ください。
+
 > 配布ファイルは未署名で、macOS の公証も受けていません。組織のポリシーで実行できない場合は保護機能を維持し、許可された環境でソースから実行してください。Intel Mac 向けの配布ファイルはありません。
 
 ### 展開前の確認
@@ -123,6 +125,8 @@ grep 'linux-x64' SHA256SUMS | sha256sum -c -
 更新後は同じプロジェクトが開きます。成功を確認すると `.previous` バックアップが削除され、置換に失敗すると可能な範囲で旧版を復元して自動再試行を停止します。アプリ本体と内蔵エンジンは一緒に置き換わります。エンジン単体の自動取得やプロジェクトの移行は行いません。ソース版とブラウザー版では自動更新は無効です。Windows x64 では、[3.3.1 から 3.3.2 へのアプリ内更新](docs/VERSIONING.md#update-and-compatibility-limits)を即時再起動と自動再起動の両方で確認しました。
 
 ## ソースから実行
+
+`report` コマンドを使う場合は、下記のタグを複製する代わりに[修正済みのソース ZIP](https://github.com/LiveTrack-X/sdad-inspector/archive/629fb11fd04a8f7529f6c41f52dbdc47645dfa46.zip)を展開し、そのフォルダーから始めてください。元のタグでは HTML 保存後に JSON の概要を出力する際にエラーで終了します。
 
 Git、Python 3.10 以上、Node.js 22.x（22.13.0 以降）を用意します。配布用の単一ファイルのビルドには CPython 3.12 が必要です。Doctor は同梱されています。
 

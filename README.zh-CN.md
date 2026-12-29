@@ -31,6 +31,8 @@ SDAD（SPEC-Directed AI Development）是一套在仓库中记录预期结果、
 | macOS Apple Silicon | [`SDAD-Inspector-3.3.2-macos-arm64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-macos-arm64.tar.gz) | `SDAD-Inspector` |
 | Linux x64 | [`SDAD-Inspector-3.3.2-linux-x64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-linux-x64.tar.gz) | `SDAD-Inspector` |
 
+**Linux x64** · 3.3.2 便携版需要 glibc 2.43 或更高版本，已在 Ubuntu 26.04.1 上验证启动。Ubuntu 24.04 用户请使用[源码版的浏览器模式或命令行](docs/CROSS_PLATFORM.md#linux-compatibility)。
+
 > 便携版未经代码签名，也未通过 macOS 公证。如果组织策略不允许执行未签名程序，请遵守系统保护策略，在获准的环境中从源码运行。当前没有适用于 Intel Mac 的发布包。
 
 ### 解压前校验
@@ -123,6 +125,8 @@ grep 'linux-x64' SHA256SUMS | sha256sum -c -
 更新会重新打开同一项目。启动成功并确认后，程序清理 `.previous` 备份。若替换失败，会尽可能恢复旧版并停止自动重试。更新同时替换应用和内置引擎，不单独下载引擎，也不迁移项目。源码和浏览器模式不自动更新。在 Windows x64 上，已通过立即重启和自动重启两种方式验证[从 3.3.1 升级至 3.3.2 的应用内更新](docs/VERSIONING.md#update-and-compatibility-limits)。
 
 ## 从源码运行
+
+如需使用 `report` 命令，请解压[修正后的源码 ZIP](https://github.com/LiveTrack-X/sdad-inspector/archive/629fb11fd04a8f7529f6c41f52dbdc47645dfa46.zip)，从解压目录开始，跳过下方克隆标签的步骤。原标签中的命令会在写入 HTML 后输出 JSON 摘要时出错退出。
 
 准备 Git、Python 3.10 或更高版本，以及 Node.js 22.x（22.13.0 或更高的 22.x 版本）。构建单文件发布包需使用 CPython 3.12。源码已包含 Doctor。
 

@@ -62,6 +62,8 @@ SDAD 3.3.2 엔진을 담은 포터블 실행 파일 하나가 들어 있습니�
 | macOS Apple Silicon | [`SDAD-Inspector-3.3.2-macos-arm64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-macos-arm64.tar.gz) | `SDAD-Inspector` |
 | Linux x64 | [`SDAD-Inspector-3.3.2-linux-x64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-linux-x64.tar.gz) | `SDAD-Inspector` |
 
+**Linux x64** · 3.3.2 포터블 파일은 glibc 2.43 이상이 필요합니다. Ubuntu 26.04.1에서 실행을 확인했습니다. Ubuntu 24.04에서는 [소스의 브라우저 모드나 CLI](docs/CROSS_PLATFORM.md#linux-compatibility)를 사용하세요.
+
 현재 릴리스에 없는 아키텍처(예: Intel Mac)는 지원된다고 가정하지 마세요. 소스
 실행은 가능할 수 있지만, 공개 릴리스의 빌드·스모크 근거에는 포함되지 않습니다.
 
@@ -328,6 +330,8 @@ Windows 탐색기는 실행 파일의 전체 경로를 기준으로 아이콘을
   있습니다.
 
 ## 소스에서 실행하기
+
+HTML 보고서(`report`)가 필요하면 아래 태그 복제 단계 대신 [수정된 소스 ZIP](https://github.com/LiveTrack-X/sdad-inspector/archive/629fb11fd04a8f7529f6c41f52dbdc47645dfa46.zip)을 풀고 해당 폴더에서 시작하세요. 원본 태그에는 HTML을 저장한 뒤 JSON 요약을 출력할 때 오류로 종료되는 문제가 있습니다.
 
 Git, Python 3.10 이상, Node.js 22.x(22.13.0 이상)을 준비하세요. 포터블 빌드에는 CPython 3.12가 필요합니다. 소스에 3.3.2 엔진이 포함되어 있습니다.
 

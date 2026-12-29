@@ -33,12 +33,45 @@ authenticated loopback routes; source/browser mode reports it as unsupported.
 | --- | --- | --- | --- |
 | Windows x64 | Edge Chromium / WebView2 | `windows-latest` | `SDAD-Inspector-3.3.2-windows-x64.zip` |
 | macOS arm64 | Cocoa / WKWebView | `macos-latest` | `SDAD-Inspector-3.3.2-macos-arm64.tar.gz` |
-| Linux x64 | Qt WebEngine; Xvfb in CI | `ubuntu-latest` | `SDAD-Inspector-3.3.2-linux-x64.tar.gz` |
+| Linux x64 | Qt WebEngine under Xvfb | Ubuntu 26.04.1 for this release | `SDAD-Inspector-3.3.2-linux-x64.tar.gz` |
 
 The table names exact build targets, not every machine supported by the
 operating-system family. pywebview's platform dependencies are documented in
 its [installation guide](https://pywebview.flowrl.com/guide/installation) and
 [web-engine guide](https://pywebview.flowrl.com/guide/web_engine).
+
+## Linux compatibility
+
+The [published Linux x64 archive](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.2)
+requires glibc 2.43 or later. Check the host with `getconf GNU_LIBC_VERSION`.
+The [public download test](https://github.com/LiveTrack-X/sdad-inspector/actions/runs/52549539750/job/162589226432)
+ran on Ubuntu 26.04.1. The same archive failed to open on Ubuntu 24.04.4
+under WSL with glibc 2.39. The loader reported missing `GLIBC_2.43` symbols
+in the bundled `libglib-2.0.so.0`. Installing additional display
+libraries alone cannot resolve that mismatch.
+
+On Ubuntu 24.04, use the [3.3.2 source](https://github.com/LiveTrack-X/sdad-inspector/archive/refs/tags/v3.3.2.zip)
+for JSON inspection or the local browser. From its extracted root, with
+Python 3.10+ and PyYAML 6 available, run the first command for JSON.
+For the browser, use Node 22.13+ in the 22.x series and the last three commands.
+
+```bash
+python3 -B -m sdad_inspector inspect /path/to/project
+npm --prefix web ci
+npm --prefix web run build
+python3 -B -m sdad_inspector serve /path/to/project --no-browser
+```
+
+Open the printed loopback URL. Stop the server with Ctrl+C. These paths
+worked on Ubuntu 24.04.4 with Python 3.12.3, PyYAML 6.0.1 and Node 22.22.2.
+For HTML export, use the [source with the report fix](https://github.com/LiveTrack-X/sdad-inspector/archive/629fb11fd04a8f7529f6c41f52dbdc47645dfa46.zip)
+and run `python3 -B -m sdad_inspector report /path/to/project --output /path/outside/report.html --redact-paths --redact-evidence`.
+The tagged CLI can save HTML and then fail when printing the JSON summary.
+
+After publication the Linux build job moved to `ubuntu-24.04` for its
+direct smoke. A clean `ubuntu-latest` job downloads and runs the same
+archive. This change applies to subsequent builds. The public 3.3.2
+archive and its checksum are unchanged.
 
 ## Build and portable-smoke contract
 
