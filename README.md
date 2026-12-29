@@ -13,9 +13,7 @@
 
 **SDAD Inspector** is a read-only desktop and browser viewer for AI-assisted development. Open a project folder to compare the original request with the active SPEC, outstanding tasks and recorded checks. Inspector leaves the project untouched and never runs the validation commands it declares.
 
-> Source 3.3.2 is under verification. Download links below refer to the previous verified release.
-
-[Download 3.3.1](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SHA256SUMS) · [Release notes](docs/releases/v3.3.1.md) · [SDAD user guide](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.2/docs/user-guide.md)
+[Download 3.3.2](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.2) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SHA256SUMS) · [Release notes](docs/releases/v3.3.2.md) · [SDAD user guide](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.2/docs/user-guide.md)
 
 ## How to read an SDAD project
 
@@ -45,15 +43,15 @@ An **owner gate** requires approval before a protected action. Use a **handoff**
 
 > **To export a rule proposal**, choose an active finding about a recurring problem or a high-risk failure. Complete the required fields, including the cause, control and regression check. Choose **Extract rule**, review and confirm the exact Markdown preview, then **Save local .md** outside the project. Adoption is a separate owner decision.
 
-> **The 3.3.1 portable executables are unsigned and have no notarization.** Verify the archive before running it. Follow your organization’s software policy if it blocks unsigned apps.
+> **The 3.3.2 portable executables are unsigned and have no notarization.** Verify the archive before running it. Follow your organization’s software policy if it blocks unsigned apps.
 
 ## Start in three minutes
 
 You do not need to install Python or Node.js on the destination computer. Every
 archive contains a **single portable executable** with the runtime,
-UI, and authenticated SDAD 3.3.1 engine embedded.
+UI, and authenticated SDAD 3.3.2 engine embedded.
 
-1. Open the [`v3.3.1` release](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1).
+1. Open the [`v3.3.2` release](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.2).
 2. Download the archive for your machine and `SHA256SUMS`.
 3. Verify the archive hash using the command below.
 4. Extract and run the only executable in the archive.
@@ -61,9 +59,9 @@ UI, and authenticated SDAD 3.3.1 engine embedded.
 
 | Computer | Download | Executable inside |
 | --- | --- | --- |
-| Windows x64 | [`SDAD-Inspector-3.3.1-windows-x64.zip`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SDAD-Inspector-3.3.1-windows-x64.zip) | `SDAD-Inspector.exe` |
-| macOS Apple Silicon | [`SDAD-Inspector-3.3.1-macos-arm64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SDAD-Inspector-3.3.1-macos-arm64.tar.gz) | `SDAD-Inspector` |
-| Linux x64 | [`SDAD-Inspector-3.3.1-linux-x64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SDAD-Inspector-3.3.1-linux-x64.tar.gz) | `SDAD-Inspector` |
+| Windows x64 | [`SDAD-Inspector-3.3.2-windows-x64.zip`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-windows-x64.zip) | `SDAD-Inspector.exe` |
+| macOS Apple Silicon | [`SDAD-Inspector-3.3.2-macos-arm64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-macos-arm64.tar.gz) | `SDAD-Inspector` |
+| Linux x64 | [`SDAD-Inspector-3.3.2-linux-x64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-linux-x64.tar.gz) | `SDAD-Inspector` |
 
 Do not assume that an architecture missing from this table, such as Intel macOS,
 is covered by the published evidence. Source execution may work, but that is not
@@ -74,7 +72,7 @@ the same claim as a released and smoke-tested portable asset.
 Windows PowerShell, with the archive and `SHA256SUMS` in the same folder:
 
 ```powershell
-$archive = Get-Item .\SDAD-Inspector-3.3.1-windows-x64.zip
+$archive = Get-Item .\SDAD-Inspector-3.3.2-windows-x64.zip
 $expected = (Select-String .\SHA256SUMS -Pattern $archive.Name).Line.Split()[0]
 $actual = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLower()
 $actual -eq $expected
@@ -273,6 +271,8 @@ This replaces Inspector together with the engine embedded in that verified
 product release. It never downloads an engine independently or writes the
 selected project.
 
+The [Windows x64 upgrade check](docs/VERSIONING.md#update-and-compatibility-limits) covered both immediate and automatic restart from 3.3.1 to 3.3.2.
+
 ## Troubleshooting another computer
 
 ### `Failed to load Python DLL ... _internal\python313.dll`
@@ -282,7 +282,7 @@ The current CPython 3.12 one-file release does not need an adjacent `_internal`
 folder.
 
 1. Do not mix an old launcher or `_internal` folder with the current release.
-2. Download the official `v3.3.1` asset into a new folder.
+2. Download the official `v3.3.2` asset into a new folder.
 3. Verify `SHA256SUMS`.
 4. Extract and run the archive's only executable.
 
@@ -291,16 +291,16 @@ shortcut points to an old copy.
 
 ### Windows Explorer still shows the old Python icon
 
-The v3.3.1 EXE embeds the SDAD Inspector icon and product metadata. Explorer can
+The v3.3.2 EXE embeds the SDAD Inspector icon and product metadata. Explorer can
 cache icons by full path, so manually replacing a different
 `SDAD-Inspector.exe` at the same location may leave old artwork visible before
 the first launch.
 
-1. Run v3.3.1 once. Normal frozen Windows startup notifies the shell about the
+1. Run v3.3.2 once. Normal frozen Windows startup notifies the shell about the
    exact running EXE path and refreshes icon associations.
 2. Select the desktop and press <kbd>F5</kbd>.
 3. Open **Properties → Details** and confirm product name `SDAD Inspector` and
-   product version `3.3.1`.
+   product version `3.3.2`.
 4. For a pre-launch comparison, extract the release into a new folder whose path
    has no previous icon-cache history.
 
@@ -403,7 +403,7 @@ update is separate from engine acquisition and project migration.
   verbatim repository-evidence boundary
 - [`docs/VERSIONING.md`](docs/VERSIONING.md) — shared release numbers, distinct
   product/engine identities, and publication boundaries
-- [`docs/releases/v3.3.1.md`](docs/releases/v3.3.1.md) — current published release
+- [`docs/releases/v3.3.2.md`](docs/releases/v3.3.2.md) — current published release
 - [Verification receipts and comparison](docs/VERIFICATION_RECEIPTS.md) · [Correction history and recovery](docs/CORRECTION_HISTORY.md)
 - [3.2.4 release notes](docs/releases/v3.2.4.md) · [All release notes](docs/releases/)
 
@@ -446,8 +446,10 @@ portable smokes without rebuilding. It publishes the three archives,
 `SHA256SUMS`, and a candidate provenance manifest with GitHub attestations only
 after all gates pass. Existing tags and Releases are never replaced. See
 [release maintenance](docs/RELEASING.md) for the version authority, retention and
-retry rules. Consult the published `v3.3.1` release and candidate manifest for
-its exact hosted results. After publication, the workflow downloads, checks and launches each public archive again.
+retry rules. The [3.3.2 publication run](https://github.com/LiveTrack-X/sdad-inspector/actions/runs/52549539750)
+downloaded, verified and launched all three public archives. The
+[candidate manifest](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/candidate-manifest.json)
+identifies the source commit, build run and archive hashes.
 
 ## Current limitations
 

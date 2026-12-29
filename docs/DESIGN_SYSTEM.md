@@ -53,14 +53,21 @@ packet heading scales between 19 and 23 px.
   interpretation and current work. Resume comparison and verification records
   precede the Doctor summary. Git and handoff history starts collapsed.
   Validation declarations are marked as not executed.
-- `InstructionAudit`: Rule 5 shows **Review agent instructions** only after a
-  completed inspection with the official SDAD 3 adapter and Doctor 3.3.0.
-  Selecting one of six supported instruction paths does not read the file.
+- **Measured criteria** appear after the reader inspects a selected
+  `eval:ID` record. Keep the command outcome visible alongside the decision
+  principle, SPEC location, goal and required conditions. Show a missing
+  baseline explicitly. A failed required condition takes precedence over
+  a met goal. Explain why a result is unverified when evidence is incomplete.
+  Compare the two selected observations at their respective read times.
+  See [measured criteria](VERIFICATION_RECEIPTS.md#measured-criteria).
+- Rule 5 shows **Review agent instructions** in `InstructionAudit` after a
+  completed inspection with the official SDAD 3 adapter and Doctor 3.3.0–3.3.2.
+  Selecting one of the ten paths in the menu does not read the file.
   **Review file** requests an advisory check of that one file (UTF-8, up to
   50,000 bytes). Show the total count and the first 100 matches with line,
   rule, reason and suggestion. Flag omitted matches and distinguish a missing
-  or unreadable file from zero matches. The review neither edits instructions
-  nor establishes that the project passed Doctor.
+  or unreadable file from zero matches. If other rule paths overlap, show
+  their names and leave the selected file and Doctor result unchanged.
 - `DevelopmentFlow`: a compact exact `Plan → Route → Implement → Verify →
   Report` orientation rail followed by one plain-language current-situation
   statement and a four-row Now / Reason / Caution / Next Check evidence stack.

@@ -13,9 +13,7 @@
 
 **SDAD Inspector**는 AI와 함께 개발하는 프로젝트에서 지금 하는 일과 그 근거를 확인하는 읽기 전용 뷰어입니다. 프로젝트 폴더를 열면 요청 원문, 활성 SPEC, 남은 TODO, 검증 기록을 한 화면에서 대조할 수 있습니다. Inspector는 프로젝트 파일을 수정하거나 프로젝트가 선언한 검증 명령을 실행하지 않습니다.
 
-> 현재 3.3.2 소스를 검증 중입니다. 아래 다운로드 링크는 검증이 끝난 직전 배포판을 가리킵니다.
-
-[3.3.1 다운로드](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SHA256SUMS) · [변경 내역](docs/releases/v3.3.1.md) · [SDAD 한국어 가이드](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.2/docs/user-guide.ko.md)
+[3.3.2 다운로드](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.2) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SHA256SUMS) · [변경 내역](docs/releases/v3.3.2.md) · [SDAD 한국어 가이드](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.2/docs/user-guide.ko.md)
 
 ## SDAD 3.3으로 작업을 읽는 법
 
@@ -45,14 +43,14 @@
 
 > **규칙을 파일로 남기려면** 반복되는 문제나 위험이 큰 실패를 기록한 활성 발견사항을 선택하고 원인, 예방책, 회귀 검증 방법 등 필수 항목을 채우세요. **규칙 추출 → Markdown 미리보기 확인 → 로컬 .md 저장** 순서로 프로젝트 밖에 제안서를 저장합니다. 실제 규칙 채택은 별도 결정입니다.
 
-> **3.3.1은 서명과 공증이 없는 포터블 배포본입니다.** 실행 전 아래 방법으로 압축 파일의 SHA-256을 확인하세요. 조직에서 미서명 앱을 차단하면 정책을 따르세요.
+> **3.3.2 포터블 배포본은 서명과 공증을 받지 않았습니다.** 실행 전 아래 방법으로 압축 파일의 SHA-256을 확인하세요. 조직에서 미서명 앱을 차단하면 정책을 따르세요.
 
 ## 3분 만에 시작하기
 
 Python이나 Node.js를 설치할 필요가 없습니다. 각 압축 파일 안에는 런타임, UI,
-SDAD 3.3.1 엔진을 담은 포터블 실행 파일 하나가 들어 있습니다.
+SDAD 3.3.2 엔진을 담은 포터블 실행 파일 하나가 들어 있습니다.
 
-1. [`v3.3.1` 릴리스](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1)를 엽니다.
+1. [`v3.3.2` 릴리스](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.2)를 엽니다.
 2. 내 컴퓨터에 맞는 압축 파일과 `SHA256SUMS`를 받습니다.
 3. 아래 방법으로 해시를 확인합니다.
 4. 압축을 풀고 실행 파일을 엽니다.
@@ -60,9 +58,9 @@ SDAD 3.3.1 엔진을 담은 포터블 실행 파일 하나가 들어 있습니�
 
 | 컴퓨터 | 받을 파일 | 압축 안의 실행 파일 |
 | --- | --- | --- |
-| Windows x64 | [`SDAD-Inspector-3.3.1-windows-x64.zip`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SDAD-Inspector-3.3.1-windows-x64.zip) | `SDAD-Inspector.exe` |
-| macOS Apple Silicon | [`SDAD-Inspector-3.3.1-macos-arm64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SDAD-Inspector-3.3.1-macos-arm64.tar.gz) | `SDAD-Inspector` |
-| Linux x64 | [`SDAD-Inspector-3.3.1-linux-x64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SDAD-Inspector-3.3.1-linux-x64.tar.gz) | `SDAD-Inspector` |
+| Windows x64 | [`SDAD-Inspector-3.3.2-windows-x64.zip`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-windows-x64.zip) | `SDAD-Inspector.exe` |
+| macOS Apple Silicon | [`SDAD-Inspector-3.3.2-macos-arm64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-macos-arm64.tar.gz) | `SDAD-Inspector` |
+| Linux x64 | [`SDAD-Inspector-3.3.2-linux-x64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-linux-x64.tar.gz) | `SDAD-Inspector` |
 
 현재 릴리스에 없는 아키텍처(예: Intel Mac)는 지원된다고 가정하지 마세요. 소스
 실행은 가능할 수 있지만, 공개 릴리스의 빌드·스모크 근거에는 포함되지 않습니다.
@@ -73,7 +71,7 @@ SDAD 3.3.1 엔진을 담은 포터블 실행 파일 하나가 들어 있습니�
 마지막 결과가 `True`여야 합니다.
 
 ```powershell
-$archive = Get-Item .\SDAD-Inspector-3.3.1-windows-x64.zip
+$archive = Get-Item .\SDAD-Inspector-3.3.2-windows-x64.zip
 $expected = (Select-String .\SHA256SUMS -Pattern $archive.Name).Line.Split()[0]
 $actual = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLower()
 $actual -eq $expected
@@ -258,9 +256,7 @@ routed_docs:
 마이그레이션·수정하지 않습니다. 소스 실행과 브라우저 모드는
 자기 파일을 교체하지 않습니다.
 
-unsigned 포터블 앱의 자동 업데이트는 서명된 설치 프로그램과 같은 보증이 아닙니다. 릴리스
-불변성, GitHub digest, 정확한 자산 계약과 백업으로 범위를 줄였지만, 조직 정책상
-unsigned 코드를 자동 실행할 수 없다면 소스 모드를 사용하세요.
+[Windows x64에서 3.3.1을 3.3.2로 업데이트](docs/VERSIONING.md#update-and-compatibility-limits)해 확인했습니다. 즉시 재시작과 자동 재시작 모두 새 앱에서 같은 프로젝트가 다시 열렸습니다.
 
 ## Inspector가 하는 일 / 하지 않는 일
 
@@ -295,7 +291,7 @@ unsigned 코드를 자동 실행할 수 없다면 소스 모드를 사용하세�
 단일 실행 파일이며 옆에 `_internal` 폴더가 필요하지 않습니다.
 
 1. 기존 복사본과 `_internal` 폴더를 섞어 쓰지 않습니다.
-2. 공식 `v3.3.1` 자산을 새 폴더에 다시 받습니다.
+2. 공식 `v3.3.2` 자산을 새 폴더에 다시 받습니다.
 3. `SHA256SUMS`를 확인합니다.
 4. 압축 속 실행 파일 하나를 꺼내 그 파일을 실행합니다.
 
@@ -304,15 +300,15 @@ unsigned 코드를 자동 실행할 수 없다면 소스 모드를 사용하세�
 
 ### Windows 탐색기에 예전 파이썬 아이콘이 보임
 
-`v3.3.1`의 EXE에는 SDAD Inspector 로고와 제품 버전 정보가 들어 있습니다. 다만
+`v3.3.2`의 EXE에는 SDAD Inspector 로고와 제품 버전 정보가 들어 있습니다. 다만
 Windows 탐색기는 실행 파일의 전체 경로를 기준으로 아이콘을 캐시하기 때문에, 같은
 폴더의 같은 `SDAD-Inspector.exe`를 수동 교체하면 실행 전에는 예전 PyInstaller
 아이콘이 남아 있을 수 있습니다.
 
-1. `v3.3.1`를 한 번 실행합니다. 정상적인 Windows 포터블 시작은 현재 EXE의 정확한
+1. `v3.3.2`를 한 번 실행합니다. 정상적인 Windows 포터블 시작은 현재 EXE의 정확한
    경로와 아이콘 연결을 셸에 다시 알립니다.
 2. 바탕 화면을 선택하고 <kbd>F5</kbd>를 눌러 표시를 새로 고칩니다.
-3. 파일 **속성 → 자세히**에서 제품 이름 `SDAD Inspector`, 제품 버전 `3.3.1`를
+3. 파일 **속성 → 자세히**에서 제품 이름 `SDAD Inspector`, 제품 버전 `3.3.2`를
    확인합니다.
 4. 실행 전부터 확인해야 한다면 릴리스 압축을 새 폴더에 풀어, 캐시 이력이 없는
    경로의 아이콘을 비교합니다.
@@ -447,8 +443,9 @@ docs/                 공개 연동·플랫폼·디자인·현지화·릴리스 
   반응형 동작
 - [`docs/LOCALIZATION.md`](docs/LOCALIZATION.md) — 네 가지 UI 언어와 원문 근거 경계
 - [`docs/VERSIONING.md`](docs/VERSIONING.md) — 공통 버전 번호와 각 저장소의 발행 조건
-- [`docs/releases/v3.3.1.md`](docs/releases/v3.3.1.md) — 현재 공개 릴리스
+- [`docs/releases/v3.3.2.md`](docs/releases/v3.3.2.md) — 현재 공개 릴리스
 - [검증 기록 연결과 비교](docs/VERIFICATION_RECEIPTS.md) · [정정 이력과 초안 복구](docs/CORRECTION_HISTORY.md)
+- [SDAD와 Inspector에서 같은 실측 결과 확인하기](docs/PAIRED-PREVIEW.ko.md)
 - [3.2.4 릴리스 기록](docs/releases/v3.2.4.md) · [전체 변경 기록](docs/releases/)
 
 ## 빌드와 검증
@@ -488,8 +485,7 @@ python scripts/build_native.py --check
 실행 파일을 다시 빌드하지 않으며, 모든 검증을 통과한 세 플랫폼 압축·체크섬·
 후보 출처 manifest를 GitHub attestation과 함께 게시합니다. 기존 태그와 릴리스는
 덮어쓰지 않습니다. 버전 원본·보관 기간·재시도 절차는
-[릴리스 유지보수 안내](docs/RELEASING.md)를 참고하세요. 정확한 호스팅 결과는 공개된
-`v3.3.1` 릴리스와 후보 manifest에서 확인할 수 있습니다. 게시 후에는 세 운영체제에서 공개 압축 파일을 다시 내려받아 해시와 실행을 확인합니다.
+[릴리스 유지보수 안내](docs/RELEASING.md)를 참고하세요. [3.3.2 배포 검사](https://github.com/LiveTrack-X/sdad-inspector/actions/runs/52549539750)에서는 세 운영체제 모두 공개 압축 파일을 다시 내려받아 해시를 대조하고 실행했습니다. 원본 커밋과 빌드 번호, 파일별 해시는 [배포 파일 목록](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/candidate-manifest.json)에서 확인할 수 있습니다.
 
 ## 현재 릴리스의 한계
 

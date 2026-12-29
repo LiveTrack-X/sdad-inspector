@@ -11,9 +11,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/Sponsor-LiveTrack--X-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/LiveTrack-X)
 
-> 3.3.2 源码正在验证中。下方下载链接指向上一版已验证的正式发布包。
-
-[下载 3.3.1](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SHA256SUMS) · [版本说明](docs/releases/v3.3.1.md) · [SDAD 3.3 中文指南](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.2/docs/user-guide.zh.md)
+[下载 3.3.2](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.2) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SHA256SUMS) · [版本说明](docs/releases/v3.3.2.md) · [SDAD 3.3 中文指南](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.2/docs/user-guide.zh.md)
 
 SDAD Inspector 是一款本地查看器。打开项目后，你可以查看项目把哪项任务标为当前工作、依据哪份规格说明（SPEC）、有哪些验证记录，以及哪些操作还需要项目所有者批准。
 
@@ -25,13 +23,13 @@ SDAD（SPEC-Directed AI Development）是一套在仓库中记录预期结果、
 
 ## 下载与启动
 
-将对应平台的压缩包和 [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SHA256SUMS) 下载到同一目录。每个压缩包内只有一个可执行文件，无需另行安装 Python 或 Node.js。
+将对应平台的压缩包和 [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SHA256SUMS) 下载到同一目录。每个压缩包内只有一个可执行文件，无需另行安装 Python 或 Node.js。
 
 | 电脑 | 下载文件 | 压缩包内的可执行文件 |
 | --- | --- | --- |
-| Windows x64 | [`SDAD-Inspector-3.3.1-windows-x64.zip`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SDAD-Inspector-3.3.1-windows-x64.zip) | `SDAD-Inspector.exe` |
-| macOS Apple Silicon | [`SDAD-Inspector-3.3.1-macos-arm64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SDAD-Inspector-3.3.1-macos-arm64.tar.gz) | `SDAD-Inspector` |
-| Linux x64 | [`SDAD-Inspector-3.3.1-linux-x64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SDAD-Inspector-3.3.1-linux-x64.tar.gz) | `SDAD-Inspector` |
+| Windows x64 | [`SDAD-Inspector-3.3.2-windows-x64.zip`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-windows-x64.zip) | `SDAD-Inspector.exe` |
+| macOS Apple Silicon | [`SDAD-Inspector-3.3.2-macos-arm64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-macos-arm64.tar.gz) | `SDAD-Inspector` |
+| Linux x64 | [`SDAD-Inspector-3.3.2-linux-x64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-linux-x64.tar.gz) | `SDAD-Inspector` |
 
 > 便携版未经代码签名，也未通过 macOS 公证。如果组织策略不允许执行未签名程序，请遵守系统保护策略，在获准的环境中从源码运行。当前没有适用于 Intel Mac 的发布包。
 
@@ -42,7 +40,7 @@ SDAD（SPEC-Directed AI Development）是一套在仓库中记录预期结果、
 Windows PowerShell
 
 ```powershell
-$archive = Get-Item .\SDAD-Inspector-3.3.1-windows-x64.zip
+$archive = Get-Item .\SDAD-Inspector-3.3.2-windows-x64.zip
 $expected = (Select-String -Path .\SHA256SUMS -SimpleMatch -Pattern $archive.Name).Line.Split()[0]
 (Get-FileHash -LiteralPath $archive.FullName -Algorithm SHA256).Hash -eq $expected
 ```
@@ -118,11 +116,11 @@ grep 'linux-x64' SHA256SUMS | sha256sum -c -
 | Doctor report schema | 1, 2 |
 | Inspector snapshot schema | 2 |
 
-若要从源码对比旧版，可为检查命令添加 `--sdad-checkout /path/to/checkout`，指定能通过身份校验的 3.2.1 至 3.2.4 版本。快照记录实际使用的引擎版本。其他适配器由应用显式注册，详见[集成约定](docs/SDAD_INTEGRATION_CONTRACT.md)。
+若要从源码对比旧版，可为检查命令添加 `--sdad-checkout /path/to/checkout`，指定能通过身份校验的 3.2.1 至 3.2.4 或 3.3.0 至 3.3.1 版本。快照记录实际使用的引擎版本。其他适配器由应用显式注册，详见[集成约定](docs/SDAD_INTEGRATION_CONTRACT.md)。
 
 便携版启动时和之后每六小时检查一次官方 GitHub Releases。程序只选择更新且已公开的不可变版本，并核对系统和架构、下载来源、大小、SHA-256 以及压缩包中唯一的可执行文件。更新准备就绪且没有正在进行的检查时，程序会在 10 秒后重启并更新。点击**稍后**可在本次运行期间推迟重启。
 
-更新会重新打开同一项目。启动成功并确认后，程序清理 `.previous` 备份。若替换失败，会尽可能恢复旧版并停止自动重试。更新同时替换应用和内置引擎，不单独下载引擎，也不迁移项目。源码和浏览器模式不自动更新。[从 3.2.4 升级至 3.3.0 的应用内更新记录](docs/VERSIONING.md)仅覆盖 Windows x64。
+更新会重新打开同一项目。启动成功并确认后，程序清理 `.previous` 备份。若替换失败，会尽可能恢复旧版并停止自动重试。更新同时替换应用和内置引擎，不单独下载引擎，也不迁移项目。源码和浏览器模式不自动更新。在 Windows x64 上，已通过立即重启和自动重启两种方式验证[从 3.3.1 升级至 3.3.2 的应用内更新](docs/VERSIONING.md#update-and-compatibility-limits)。
 
 ## 从源码运行
 

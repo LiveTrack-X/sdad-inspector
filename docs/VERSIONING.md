@@ -9,8 +9,8 @@ repository, artifact, schema or verification result.
 | Item | Current fact |
 | --- | --- |
 | Default engine in Inspector 3.3.2 | SDAD Protocol 3.3.2, authenticated runtime files from released tag `v3.3.2` at `b5f99ee3c704d9f21b7b41a45ca868aa58f329cb` |
-| Published Inspector | [3.3.1](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1) with SDAD Protocol 3.3.1 |
-| Previous Inspector release | [3.3.0](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.0) with SDAD Protocol 3.3.0 |
+| Published Inspector | [3.3.2](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.2) with SDAD Protocol 3.3.2 |
+| Previous Inspector release | [3.3.1](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1) with SDAD Protocol 3.3.1 |
 | Historical releases | Original tags, assets, checksums, notes and results stay unchanged |
 | Explicit source-mode engine selection | Authenticated releases 3.2.1–3.2.4 and 3.3.0–3.3.2 |
 | State / Doctor report / Inspector snapshot schemas | State 1–2, report 1–2, snapshot 2; no migration introduced |
@@ -72,17 +72,27 @@ otherwise defer the unfinished partner without inventing a completed pair.
 
 ## Update and compatibility limits
 
-On December 11, 2026, the published Windows x64 Inspector 3.2.4 downloaded and
-verified the 3.3.0 release through its in-app updater. Selecting **Restart and
-update** closed 3.2.4 and automatically reopened the same project in a new
-3.3.0 process at the original executable path. The installed executable matched
-the SHA-256 of the executable inside the public 3.3.0 ZIP. The bundled Doctor
-reported 3.3.0, and the project's files and directories were unchanged.
+On December 29, 2026 (UTC), two isolated Windows x64 copies of the
+[3.3.1 portable app](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1)
+downloaded and verified the [3.3.2 archive](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.2).
+One test requested immediate restart through the app's update endpoint.
+The other let the idle app restart automatically. Both reopened the same
+sample project in a new process at the original executable path.
 
-The updater verifies the asset for the running platform before replacement.
-The new executable carries its own bundled engine. The Windows check above
-covers the in-app upgrade. The release workflow also downloaded and ran the
-published archives on Windows, macOS and Linux. [Public download checks](https://github.com/LiveTrack-X/sdad-inspector/actions/runs/48536827203)
+In both tests the replacement matched the executable inside the published ZIP.
+Inspector and Doctor reported 3.3.2. The app acknowledged the update, removed
+the rollback file and preserved all ten files and three subdirectories in
+the sample project. Both recorded commands passed. The reader reported
+`target_met` when every row survived and `guard_failed` when one was lost.
+
+The [public download tests](https://github.com/LiveTrack-X/sdad-inspector/actions/runs/52549539750)
+verified the archives and ran the packaged readers on Windows x64, macOS
+arm64 and Linux x64. The two in-app upgrade tests covered Windows x64 only.
+
+An earlier Windows x64 test on December 11, 2026 verified the in-app upgrade
+from 3.2.4 to 3.3.0, including the executable hash, bundled Doctor version
+and unchanged project. Its [archive tests](https://github.com/LiveTrack-X/sdad-inspector/actions/runs/48536827203)
+covered all three platforms.
 
 Continue to distinguish product version, actual engine version, state schema,
 Doctor report schema, Inspector snapshot schema, command result and user

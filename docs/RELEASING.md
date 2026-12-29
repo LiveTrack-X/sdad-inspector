@@ -1,20 +1,22 @@
-# Maintaining a release candidate
+# Release verification and maintenance
 
-The 3.3.2 candidate uses the authenticated Protocol 3.3.2 library. The
-portable smoke checks a measurement in the packaged app, including the
-case where the command succeeded but the output lost a required row.
-Check the [release notes](releases/v3.3.2.md) and exact workflow results
-before updating the published download links.
+[Inspector 3.3.2](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.2)
+bundles [SDAD Protocol 3.3.2](https://github.com/LiveTrack-X/spec-driven-ai-development/releases/tag/v3.3.2).
+The [candidate build and smoke tests](https://github.com/LiveTrack-X/sdad-inspector/actions/runs/52547967083)
+produced three archives from Inspector commit
+[`404b1d4`](https://github.com/LiveTrack-X/sdad-inspector/commit/404b1d462a1cecdf6fa14601f6211b4cd64284f3).
+The [release workflow](https://github.com/LiveTrack-X/sdad-inspector/actions/runs/52549539750)
+published those archives and then downloaded, verified and launched each
+one on its target operating system. The packaged reader kept the successful
+command result and reported `guard_failed` when a row was lost.
 
-[Inspector 3.3.1](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1)
-bundles SDAD Protocol 3.3.1. Earlier Inspector releases retain their original
-archives and Protocol versions. See the [versioning policy](VERSIONING.md) before
-preparing a paired release.
+Compare your download with [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SHA256SUMS).
+The [candidate manifest](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/candidate-manifest.json)
+identifies the build and exact archive hashes. The executables remain unsigned.
+See the [release notes](releases/v3.3.2.md) and the
+[version and update checks](VERSIONING.md) for compatibility limits.
 
-For 3.3.1, the [candidate build and smoke tests](https://github.com/LiveTrack-X/sdad-inspector/actions/runs/49997315433)
-record the three platform archives from commit `fc69f34`. The
-[publication and public download tests](https://github.com/LiveTrack-X/sdad-inspector/actions/runs/49998355695)
-verified the published hashes and launched each platform's downloaded executable.
+## Version authority
 
 `sdad_inspector/version.py` is the current Inspector version authority. Setuptools,
 the runtime, release checks and CI outputs derive their values from it. To prepare

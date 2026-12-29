@@ -11,9 +11,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/Sponsor-LiveTrack--X-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/LiveTrack-X)
 
-> 3.3.2 のソースは検証中です。ダウンロード先は検証済みの前バージョンです。
-
-[3.3.1 をダウンロード](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.1) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SHA256SUMS) · [変更点](docs/releases/v3.3.1.md) · [SDAD 3.3 日本語ガイド](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.2/docs/user-guide.ja.md)
+[3.3.2 をダウンロード](https://github.com/LiveTrack-X/sdad-inspector/releases/tag/v3.3.2) · [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SHA256SUMS) · [変更点](docs/releases/v3.3.2.md) · [SDAD 3.3 日本語ガイド](https://github.com/LiveTrack-X/spec-driven-ai-development/blob/v3.3.2/docs/user-guide.ja.md)
 
 SDAD Inspector は、AI と進める開発で「今の作業は何か」「何を確認済みか」「誰の判断が必要か」を、手元のリポジトリから読み取るビューアーです。プロジェクトを開くと、現在の仕様書（SPEC）、作業範囲（パケット）、TODO と検証の根拠をたどれます。
 
@@ -25,13 +23,13 @@ SDAD（SPEC-Directed AI Development）は、期待する結果、作業の制約
 
 ## ダウンロードと起動
 
-お使いの環境向けのアーカイブと [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SHA256SUMS) を同じフォルダーに保存します。アーカイブには実行ファイルが一つ入っています。Python や Node.js を別途インストールする必要はありません。
+お使いの環境向けのアーカイブと [SHA256SUMS](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SHA256SUMS) を同じフォルダーに保存します。アーカイブには実行ファイルが一つ入っています。Python や Node.js を別途インストールする必要はありません。
 
 | 環境 | ダウンロード | アーカイブ内の実行ファイル |
 | --- | --- | --- |
-| Windows x64 | [`SDAD-Inspector-3.3.1-windows-x64.zip`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SDAD-Inspector-3.3.1-windows-x64.zip) | `SDAD-Inspector.exe` |
-| macOS Apple Silicon | [`SDAD-Inspector-3.3.1-macos-arm64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SDAD-Inspector-3.3.1-macos-arm64.tar.gz) | `SDAD-Inspector` |
-| Linux x64 | [`SDAD-Inspector-3.3.1-linux-x64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.1/SDAD-Inspector-3.3.1-linux-x64.tar.gz) | `SDAD-Inspector` |
+| Windows x64 | [`SDAD-Inspector-3.3.2-windows-x64.zip`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-windows-x64.zip) | `SDAD-Inspector.exe` |
+| macOS Apple Silicon | [`SDAD-Inspector-3.3.2-macos-arm64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-macos-arm64.tar.gz) | `SDAD-Inspector` |
+| Linux x64 | [`SDAD-Inspector-3.3.2-linux-x64.tar.gz`](https://github.com/LiveTrack-X/sdad-inspector/releases/download/v3.3.2/SDAD-Inspector-3.3.2-linux-x64.tar.gz) | `SDAD-Inspector` |
 
 > 配布ファイルは未署名で、macOS の公証も受けていません。組織のポリシーで実行できない場合は保護機能を維持し、許可された環境でソースから実行してください。Intel Mac 向けの配布ファイルはありません。
 
@@ -42,7 +40,7 @@ SDAD（SPEC-Directed AI Development）は、期待する結果、作業の制約
 Windows PowerShell
 
 ```powershell
-$archive = Get-Item .\SDAD-Inspector-3.3.1-windows-x64.zip
+$archive = Get-Item .\SDAD-Inspector-3.3.2-windows-x64.zip
 $expected = (Select-String -Path .\SHA256SUMS -SimpleMatch -Pattern $archive.Name).Line.Split()[0]
 (Get-FileHash -LiteralPath $archive.FullName -Algorithm SHA256).Hash -eq $expected
 ```
@@ -118,11 +116,11 @@ grep 'linux-x64' SHA256SUMS | sha256sum -c -
 | Doctor report schema | 1, 2 |
 | Inspector snapshot schema | 2 |
 
-ソースから旧版と比較する場合は、検査コマンドに `--sdad-checkout /path/to/checkout` を追加し、認証可能な 3.2.1～3.2.4 のチェックアウトを指定できます。スナップショットには実際に使った版が記録されます。追加のアダプターはアプリ側で明示的に登録します。詳しくは[連携仕様](docs/SDAD_INTEGRATION_CONTRACT.md)を参照してください。
+ソースから旧版と比較する場合は、検査コマンドに `--sdad-checkout /path/to/checkout` を追加し、認証可能な 3.2.1～3.2.4 または 3.3.0～3.3.1 のチェックアウトを指定できます。スナップショットには実際に使った版が記録されます。追加のアダプターはアプリ側で明示的に登録します。詳しくは[連携仕様](docs/SDAD_INTEGRATION_CONTRACT.md)を参照してください。
 
 ポータブル版は起動時と 6 時間ごとに公式 GitHub Releases を確認します。より新しい変更不可の公開リリースについて、OS と CPU、配布元、サイズ、SHA-256、内容が所定の実行ファイル一つであることを検証します。準備が完了して検査中でなければ、10 秒後に再起動して更新します。**後で** を選ぶと今回の起動中は延期できます。
 
-更新後は同じプロジェクトが開きます。成功を確認すると `.previous` バックアップが削除され、置換に失敗すると可能な範囲で旧版を復元して自動再試行を停止します。アプリ本体と内蔵エンジンは一緒に置き換わります。エンジン単体の自動取得やプロジェクトの移行は行いません。ソース版とブラウザー版では自動更新は無効です。[3.2.4 から 3.3.0 へのアプリ内更新の確認記録](docs/VERSIONING.md)は Windows x64 が対象です。
+更新後は同じプロジェクトが開きます。成功を確認すると `.previous` バックアップが削除され、置換に失敗すると可能な範囲で旧版を復元して自動再試行を停止します。アプリ本体と内蔵エンジンは一緒に置き換わります。エンジン単体の自動取得やプロジェクトの移行は行いません。ソース版とブラウザー版では自動更新は無効です。Windows x64 では、[3.3.1 から 3.3.2 へのアプリ内更新](docs/VERSIONING.md#update-and-compatibility-limits)を即時再起動と自動再起動の両方で確認しました。
 
 ## ソースから実行
 

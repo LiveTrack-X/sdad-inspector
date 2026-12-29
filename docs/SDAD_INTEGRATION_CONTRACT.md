@@ -1,7 +1,7 @@
 # SDAD Integration Contract
 
 Status: Active
-Updated: 2026-12-13
+Updated: 2026-12-29
 
 ## Project Attachment Contract
 
@@ -103,9 +103,9 @@ capabilities, supported engine/report/state versions, and the canonical control
 loop. The React renderer uses this metadata for visible engine and source labels;
 it does not import adapter code or access the filesystem.
 
-The built-in adapter is `official-sdad-3`. It is the only adapter shipped in the
-published 0.0.5, 3.2.4 and 3.3.0 portable executables, with
-the exact compatibility lane documented below. A source-mode host may install another adapter by subclassing
+Inspector 3.3.2 ships one adapter, `official-sdad-3`. The compatibility
+table below identifies the supported engines. A source-mode host may install
+another adapter by subclassing
 `sdad_inspector.protocols.ProtocolAdapter`, registering an already imported
 instance, and selecting it explicitly:
 
